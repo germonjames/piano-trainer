@@ -1,28 +1,61 @@
 ---
 name: "piano-lesson-author"
-description: "Crea o revisa una lección del Piano Trainer en JSON a partir del plan de 56 días: ejercicios, metas medibles y pruebas."
+description: "Escribe a pedido lecciones del Piano Trainer (L01 a L67) en JSON a partir del plan de 56 días, las valida, las prueba y las publica. Usala cuando pidan \"escribí el día N\", \"hacé la lección L13\", \"seguí con la semana 2\" o revisar una lección existente."
 ---
 
 # Autor de lecciones del Piano Trainer
 
-Usá esta skill cada vez que haya que escribir o corregir una lección (L1 a L67) de la app de piano.
+Se usa a pedido: "escribí el día 9", "hacé L20 y L21", "seguí con la semana 2", "revisá la L06".
 
-## Pasos
-1. Leé el plan (día, lección, fase) y el brief del proyecto. Confirmá el número de lección y el día.
-2. Leé las lecciones anteriores del mismo día y de la fase, para no repetir y para reutilizar lo ya aprendido.
-3. Elegí los pasos de la lección entre los tipos de ejercicio existentes: tocar tecla, encontrar notas, mezcla al azar, leer en pentagrama, construir acorde, oído, tocar con MIDI. No inventes un tipo nuevo sin pedirlo.
-4. Armá la lección con esta forma: una mini explicación de unos 20 segundos con un ejemplo que suena, 3 a 5 pasos, y una mezcla final que combine lo nuevo con lo ya aprendido.
-5. Definí la puerta de la lección con metas medibles (segundos y errores). Poné metas alcanzables en 3 sesiones de 8 a 10 minutos.
-6. Escribí el JSON en `src/content/dia-XX/leccion-YY.json` y validalo contra el esquema.
-7. Agregá o actualizá las pruebas del contenido (esquema válido, notas existentes, metas definidas).
-8. Corré las pruebas y abrí la lección en el navegador, con viewport de celular, para recorrerla una vez.
+## 1. Ubicar qué escribir
+- El plan está en `src/content/plan.json`: día, fase, si es repaso y el id y título de cada lección. El título del JSON tiene que ser idéntico al del plan.
+- Ver qué ya existe: `ls src/content/dia-*`. Si piden "la semana 2" o "lo que sigue", empezá por la primera lección que falte.
+- Leé las lecciones anteriores de la misma fase para no repetir y para saber qué notas, intervalos y lecturas ya se aprendieron.
 
-## Reglas de pedagogía
-- Texto en español, corto, sin relleno ni guiones largos.
-- Nombres de notas en Do Re Mi con la equivalencia en letras (C D E) a un toque.
-- Mostrar el nombre de la nota solo después de acertar.
-- Los días múltiplos de 7 son de repaso: sin contenido nuevo.
-- Cada lección dura 4 a 5 minutos; el día completo, 25 a 30.
+## 2. Ver si el motor puede
+Leé `referencia/ejercicios.md`: lista lo que el motor sabe hacer hoy, con un ejemplo de JSON de cada cosa.
+- Si la lección necesita algo que no está (armar acordes con varias teclas a la vez, oído, MIDI, tarea fuera de la app), **pará y decilo**. No la simules con otro ejercicio que entrene otra cosa. Proponé el cambio al motor y esperá el visto bueno. No inventes un tipo nuevo sin pedirlo.
+- Si solo falta un detalle chico del motor (una opción nueva dentro de un paso), se puede agregar, con su prueba en `tests/motor.test.ts` antes del cambio, y documentarlo en `referencia/ejercicios.md`.
+
+## 3. Escribir la lección
+Archivo: `src/content/dia-XX/leccion-YY.json` (día con 2 cifras, id sin la L). Forma:
+- `intro.texto`: unos 20 segundos de lectura (máximo 320 caracteres), con `intro.ejemplo` que suena (notas como "C4", y bpm).
+- 3 a 5 pasos (máximo 6), de lo simple a lo combinado. El último es de tipo `mezcla` y es el que decide la meta.
+- `meta`: `paso` (id de la mezcla), `maxPromedioS` y `maxErrores`. Tienen que poder cumplirse en 3 sesiones de 8 a 10 minutos. Referencia de la semana 1: 3 a 3,5 s para ubicar teclas, 4 a 4,5 s para intervalos y lectura, 2 o 3 errores.
+- `introduce`: ítems nuevos de la lección (`nota:`, `intervalo:`, `lectura:`, `acorde:`). Los días múltiplos de 7 son de repaso: `introduce` vacío y nada nuevo.
+- `minutos`: 4 o 5 (hasta 6 en repaso). Calculá unas 50 a 60 rondas en total por lección.
+
+### Reglas de pedagogía
+- Español rioplatense, corto, sin relleno y sin guiones largos (—).
+- Fase 1: Do Re Mi manda y la letra va al lado, "Do (C)". Desde la fase 2 mandan las letras. La app ya lo hace sola: en los textos, nombrá las dos.
+- Acordes: "La menor (Am)".
+- Las pistas ayudan sin decir la respuesta: nunca nombran la nota pedida. Las pruebas lo verifican.
+- El nombre de la nota aparece solo después de acertar (la app lo hace sola).
+
+## 4. Validar
+```bash
+npm test
+```
+Las pruebas de `tests/contenido.test.ts` corren sobre cada archivo: esquema, carpeta y título iguales al plan, notas válidas, mezcla al final, pistas que no revelan, lectura dentro del pentagrama y que cada paso se pueda completar con el teclado de 8 y de 15 blancas.
+
+## 5. Verla en pantalla
+```bash
+npm run build && (npx vite preview --port 4173 >/dev/null 2>&1 &) && sleep 3
+node .claude/skills/piano-lesson-author/scripts/captura.cjs L13 /ruta/a/capturas
+```
+Saca la intro y el primer paso en celular vertical y horizontal. Miralas: que el pedido se lea, que nada quede cortado y que el pentagrama o la tecla marcada estén bien.
+
+Para recorrerla de punta a punta, agregá el caso a la prueba "semana N" de `e2e/leccion.spec.ts` (usa `abrirDia`) y corré:
+```bash
+npx playwright test --trace off --project celular -g "semana"
+```
+
+## 6. Publicar
+Un commit por pedido, con mensaje en español que diga qué lecciones se agregaron. Después:
+```bash
+git push origin main
+npx gh-pages -d dist
+```
 
 ## Al terminar
-Decí qué lección escribiste, qué metas pusiste y cómo la probaste, en 3 líneas.
+Contale al usuario en pocas líneas: qué lecciones escribiste, qué metas pusiste, cómo las probaste, y qué quedó sin hacer y por qué (por ejemplo, lecciones que necesitan un ejercicio que el motor no tiene).
