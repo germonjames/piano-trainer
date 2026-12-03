@@ -15,6 +15,8 @@ export interface Ajustes {
 }
 
 export interface Intento {
+  /** Identificador único, para no duplicar intentos al combinar dispositivos. */
+  id?: string
   fecha: string
   leccionId: string
   pasoId: string
@@ -100,6 +102,7 @@ export function registrarPaso(
   }
 
   const intento: Intento = {
+    id: nuevoId(),
     fecha: hoy,
     leccionId: args.esRepaso ? 'repaso' : leccion.id,
     pasoId: paso.id,
@@ -191,4 +194,9 @@ export function validarImportado(datos: unknown): Progreso | string {
   if (typeof p.version !== 'number' || !p.lecciones || !p.dias || !Array.isArray(p.intentos)) return 'El archivo no tiene un progreso válido.'
   if (p.version > VERSION) return 'El archivo es de una versión más nueva de la app. Actualizá la app primero.'
   return { ...progresoInicial(), ...p, ajustes: { ...progresoInicial().ajustes, ...p.ajustes } } as Progreso
+}
+
+function nuevoId(): string {
+  const c = globalThis.crypto as Crypto | undefined
+  return c?.randomUUID ? c.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }

@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { setSilencio } from './audio/piano'
 import { fechaLocal } from './core/fechas'
+import { fusionar } from './core/fusion'
 import type { Progreso } from './core/progreso'
 import { cargar, guardar } from './store/db'
+import { cargarConfig, conectar, guardarConfig, mensajeDeError, sincronizar, type ConfigSync, type EstadoSync } from './store/sync'
 import { AjustesPantalla } from './screens/Ajustes'
 import { Inicio } from './screens/Inicio'
 import { Sesion } from './screens/Sesion'
@@ -15,23 +17,89 @@ function hoy(): string {
   return q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? q : fechaLocal(new Date())
 }
 
+export interface Sync {
+  config: ConfigSync | null
+  estado: EstadoSync
+  /** Sube el progreso (después de una sesión) o lo trae de GitHub. */
+  ahora: (p?: Progreso) => void
+  conectar: (token: string) => Promise<string | null>
+  desconectar: () => void
+}
+
 export interface Ctx {
   progreso: Progreso
   actualizar: (p: Progreso) => void
   ir: (r: Ruta) => void
   hoy: string
+  sync: Sync
 }
 
 export function App() {
   const [progreso, setProgreso] = useState<Progreso | null>(null)
   const [ruta, setRuta] = useState<Ruta>({ a: 'inicio' })
+  const [config, setConfig] = useState<ConfigSync | null>(null)
+  const [estado, setEstado] = useState<EstadoSync>({ tipo: 'apagado' })
   const [, refrescar] = useState(0)
+  const actual = useRef<Progreso | null>(null)
+  const configRef = useRef<ConfigSync | null>(null)
+  const enCurso = useRef<Promise<void> | null>(null)
+  actual.current = progreso
+  configRef.current = config
+
+  const actualizar = (p: Progreso) => {
+    actual.current = p
+    setProgreso(p)
+    void guardar(p)
+  }
+
+  const fijarConfig = (c: ConfigSync | null) => {
+    configRef.current = c
+    setConfig(c)
+    void guardarConfig(c)
+  }
+
+  const correrSync = async () => {
+    const c = configRef.current
+    if (!c || !actual.current) return
+    setEstado({ tipo: 'subiendo' })
+    try {
+      const r = await sincronizar(c, actual.current)
+      // por si hubo práctica mientras se subía
+      actualizar(fusionar(actual.current, r.progreso))
+      fijarConfig(r.config)
+      setEstado({ tipo: 'ok', cuando: r.config.ultima! })
+    } catch (e) {
+      fijarConfig({ ...c, pendiente: true })
+      setEstado({ tipo: 'error', mensaje: mensajeDeError(e) })
+    }
+  }
+
+  const sincronizarAhora = (p?: Progreso) => {
+    if (p) actual.current = p
+    if (!configRef.current) return
+    // una sola a la vez; si piden otra mientras corre, se encadena
+    enCurso.current = (enCurso.current ?? Promise.resolve()).then(correrSync).finally(() => undefined)
+  }
 
   useEffect(() => {
-    cargar().then(setProgreso)
+    Promise.all([cargar(), cargarConfig()]).then(([p, c]) => {
+      actual.current = p
+      setProgreso(p)
+      configRef.current = c
+      setConfig(c)
+      if (c) {
+        setEstado(c.ultima ? { tipo: 'ok', cuando: c.ultima } : { tipo: 'apagado' })
+        sincronizarAhora()
+      }
+    })
     const vis = () => document.visibilityState === 'visible' && refrescar((x) => x + 1)
+    const online = () => configRef.current?.pendiente && sincronizarAhora()
     document.addEventListener('visibilitychange', vis)
-    return () => document.removeEventListener('visibilitychange', vis)
+    addEventListener('online', online)
+    return () => {
+      document.removeEventListener('visibilitychange', vis)
+      removeEventListener('online', online)
+    }
   }, [])
 
   useEffect(() => {
@@ -49,9 +117,26 @@ export function App() {
     progreso,
     hoy: hoy(),
     ir: setRuta,
-    actualizar: (p) => {
-      setProgreso(p)
-      void guardar(p)
+    actualizar,
+    sync: {
+      config,
+      estado,
+      ahora: sincronizarAhora,
+      conectar: async (token) => {
+        setEstado({ tipo: 'subiendo' })
+        try {
+          fijarConfig(await conectar(token, actual.current!))
+          sincronizarAhora()
+          return null
+        } catch (e) {
+          setEstado({ tipo: 'apagado' })
+          return mensajeDeError(e)
+        }
+      },
+      desconectar: () => {
+        fijarConfig(null)
+        setEstado({ tipo: 'apagado' })
+      },
     },
   }
   switch (ruta.a) {

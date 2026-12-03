@@ -16,7 +16,7 @@ function Opciones<T extends string>({ valor, opciones, onCambio, etiqueta }: { v
   )
 }
 
-export function AjustesPantalla({ progreso, actualizar, ir, hoy }: Ctx) {
+export function AjustesPantalla({ progreso, actualizar, ir, hoy, sync }: Ctx) {
   const a = progreso.ajustes
   const set = (x: Partial<Ajustes>) => actualizar({ ...progreso, ajustes: { ...a, ...x } })
   const archivo = useRef<HTMLInputElement>(null)
@@ -25,6 +25,15 @@ export function AjustesPantalla({ progreso, actualizar, ir, hoy }: Ctx) {
   const [copiado, setCopiado] = useState<string | null>(null)
   const [pegando, setPegando] = useState(false)
   const [pegado, setPegado] = useState('')
+  const [token, setToken] = useState('')
+  const [errorToken, setErrorToken] = useState<string | null>(null)
+  const [conectando, setConectando] = useState(false)
+  const conectarGitHub = async () => {
+    setConectando(true)
+    setErrorToken(await sync.conectar(token))
+    setConectando(false)
+    setToken('')
+  }
 
   const copiar = async () => {
     const texto = comoTexto(progreso, hoy)
@@ -92,6 +101,72 @@ export function AjustesPantalla({ progreso, actualizar, ir, hoy }: Ctx) {
         </p>
       </section>
 
+      <section aria-labelledby="sync-titulo">
+        <h2 id="sync-titulo" style={{ fontSize: '20px', marginBottom: '8px' }}>
+          Guardar en GitHub
+        </h2>
+        {sync.config ? (
+          <div class="tarjeta" style={{ padding: '16px', display: 'grid', gap: '8px' }}>
+            <p>
+              Conectado como <strong>{sync.config.usuario}</strong>. Tu progreso se sube después de cada sesión y se trae al abrir la app.
+            </p>
+            <p class="suave" role="status" style={{ fontSize: '15px' }}>
+              {sync.estado.tipo === 'subiendo'
+                ? 'Sincronizando…'
+                : sync.estado.tipo === 'error'
+                  ? sync.estado.mensaje
+                  : sync.config.ultima
+                    ? `Última sincronización: ${new Date(sync.config.ultima).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.`
+                    : 'Todavía no se sincronizó.'}
+            </p>
+            <button class="boton2" onClick={() => sync.ahora()} disabled={sync.estado.tipo === 'subiendo'}>
+              Sincronizar ahora
+            </button>
+            <button class="enlace" onClick={sync.desconectar}>
+              Desconectar este dispositivo
+            </button>
+          </div>
+        ) : (
+          <div class="tarjeta" style={{ padding: '16px', display: 'grid', gap: '10px' }}>
+            <p>Tu progreso se sube solo a un gist privado de tu cuenta después de cada sesión, y se trae al abrir la app en otro dispositivo.</p>
+            <ol style={{ margin: 0, paddingLeft: '20px', display: 'grid', gap: '4px' }}>
+              <li>
+                Creá un token en GitHub con el permiso <strong>gist</strong>:{' '}
+                <a href="https://github.com/settings/tokens/new?scopes=gist&description=Piano%20Trainer" target="_blank" rel="noopener">
+                  crear token
+                </a>
+                . En vencimiento podés elegir "No expiration".
+              </li>
+              <li>Copialo y pegalo acá. Hacé lo mismo en cada dispositivo.</li>
+            </ol>
+            <label for="token" style={{ fontWeight: 700 }}>
+              Token de GitHub
+            </label>
+            <input
+              id="token"
+              class="texto-progreso"
+              type="password"
+              autocomplete="off"
+              spellcheck={false}
+              value={token}
+              onInput={(e) => setToken((e.target as HTMLInputElement).value)}
+              placeholder="ghp_…"
+            />
+            <button class="boton" onClick={conectarGitHub} disabled={!token.trim() || conectando}>
+              {conectando ? 'Conectando…' : 'Conectar'}
+            </button>
+            {errorToken && (
+              <p role="alert" style={{ color: 'var(--bad)', fontWeight: 700 }}>
+                {errorToken}
+              </p>
+            )}
+            <p class="suave" style={{ fontSize: '14px' }}>
+              El token queda guardado solo en este dispositivo y no se incluye al copiar o exportar el progreso.
+            </p>
+          </div>
+        )}
+      </section>
+
       <section>
         <h2 style={{ fontSize: '20px', marginBottom: '8px' }}>Tu progreso</h2>
         <p class="suave" style={{ fontSize: '15px', marginBottom: '8px' }}>
@@ -141,6 +216,7 @@ export function AjustesPantalla({ progreso, actualizar, ir, hoy }: Ctx) {
                 class="boton"
                 onClick={() => {
                   actualizar(pendiente)
+                  sync.ahora(pendiente)
                   setPendiente(null)
                   setMensaje('Progreso importado.')
                 }}

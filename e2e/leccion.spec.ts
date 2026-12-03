@@ -242,3 +242,85 @@ test('copiar y pegar el progreso lo pasa a otro dispositivo', async ({ browser }
   await origen.close()
   await destino.close()
 })
+
+/** GitHub simulado: un usuario y sus gists en memoria. */
+function githubFalso() {
+  const gists = new Map<string, { id: string; description: string; files: Record<string, { content: string }> }>()
+  let patches = 0
+  const instalar = async (ctx: import('@playwright/test').BrowserContext) => {
+    await ctx.route('https://api.github.com/**', async (route) => {
+      const req = route.request()
+      const url = new URL(req.url())
+      const json = (status: number, body: unknown) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) })
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } })
+      if (req.headers()['authorization'] !== 'Bearer ghp_bueno') return json(401, { message: 'Bad credentials' })
+      if (url.pathname === '/user') return json(200, { login: 'pianista' })
+      if (url.pathname === '/gists' && req.method() === 'GET') return json(200, [...gists.values()])
+      if (url.pathname === '/gists' && req.method() === 'POST') {
+        const b = req.postDataJSON()
+        const g = { id: `g${gists.size + 1}`, description: b.description, files: b.files }
+        gists.set(g.id, g)
+        return json(201, g)
+      }
+      const m = /^\/gists\/(\w+)$/.exec(url.pathname)
+      if (m && gists.has(m[1])) {
+        const g = gists.get(m[1])!
+        if (req.method() === 'PATCH') {
+          patches++
+          Object.assign(g.files, req.postDataJSON().files)
+        }
+        return json(200, g)
+      }
+      return json(404, { message: 'Not Found' })
+    })
+  }
+  return { instalar, gists, patches: () => patches }
+}
+
+test('el progreso se sube solo a GitHub después de cada sesión y se trae en otro dispositivo', async ({ browser }) => {
+  const gh = githubFalso()
+  const opciones = { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true }
+  const celu = await browser.newContext(opciones)
+  await gh.instalar(celu)
+  const a = await celu.newPage()
+  await a.goto('./?hoy=2026-12-03')
+
+  // token inválido: mensaje claro
+  await a.getByRole('button', { name: 'Ajustes' }).click()
+  await a.getByLabel('Token de GitHub').fill('ghp_malo')
+  await a.getByRole('button', { name: 'Conectar' }).click()
+  await expect(a.getByRole('alert')).toContainText('GitHub rechazó el token')
+
+  await a.getByLabel('Token de GitHub').fill('ghp_bueno')
+  await a.getByRole('button', { name: 'Conectar' }).click()
+  await expect(a.getByText('Conectado como')).toBeVisible()
+  await expect(a.getByText(/Última sincronización/)).toBeVisible()
+  expect(gh.gists.size).toBe(1)
+  await a.getByRole('button', { name: 'Volver' }).click()
+
+  const antes = gh.patches()
+  await a.getByRole('button', { name: 'Empezar sesión 1' }).click()
+  await jugarHastaResumen(a)
+  await expect(a.getByText('Progreso guardado en GitHub.')).toBeVisible()
+  expect(gh.patches()).toBeGreaterThan(antes)
+  const subido = JSON.parse([...gh.gists.values()][0].files['piano-trainer-progreso.json'].content)
+  expect(subido.progreso.sesiones['2026-12-03']).toBe(1)
+  expect(JSON.stringify(subido)).not.toContain('ghp_bueno')
+
+  // otro dispositivo: al conectar con el mismo token, aparece el progreso
+  const compu = await browser.newContext(opciones)
+  await gh.instalar(compu)
+  const b = await compu.newPage()
+  await b.goto('./?hoy=2026-12-03')
+  await expect(b.locator('.racha-chip')).toHaveText('0')
+  await b.getByRole('button', { name: 'Ajustes' }).click()
+  await b.getByLabel('Token de GitHub').fill('ghp_bueno')
+  await b.getByRole('button', { name: 'Conectar' }).click()
+  await expect(b.getByText(/Última sincronización/)).toBeVisible()
+  expect(gh.gists.size).toBe(1)
+  await b.getByRole('button', { name: 'Volver' }).click()
+  await expect(b.locator('.racha-chip')).toHaveText('1')
+  await expect(b.locator('.puntos-sesion i.hecha')).toHaveCount(1)
+  await celu.close()
+  await compu.close()
+})

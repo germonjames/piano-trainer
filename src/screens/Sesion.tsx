@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { Ctx } from '../app'
+import type { EstadoSync } from '../store/sync'
 import { aprendidoAntes, lecciones, pistas, plan } from '../content'
 import { prepararAudio, sonidoAcierto, tocarNota, tocarSecuencia } from '../audio/piano'
 import { Ejercicio, type Resultado, type EvaluacionMeta } from '../core/motor'
@@ -65,6 +66,7 @@ export function Sesion(ctx: Ctx & { dia: number }) {
       setEvaluacion(r.evaluacion)
       p = completarSesion(p, hoy)
       actualizar(p)
+      ctx.sync.ahora(p)
       setI(etapas.findIndex((e) => e.tipo === 'resumen'))
       return
     }
@@ -154,6 +156,7 @@ export function Sesion(ctx: Ctx & { dia: number }) {
           insignias={insignias}
           nombres={nombres}
           racha={calcularRacha(progreso.fechasMeta, hoy).dias}
+          sync={ctx.sync.config ? textoSync(ctx.sync.estado) : null}
           onReintentar={() => ir({ a: 'sesion', dia: ctx.dia, id: Date.now() })}
           onInicio={() => ir({ a: 'inicio' })}
         />
@@ -388,6 +391,7 @@ function Resumen(props: {
   insignias: string[]
   nombres: Nombres
   racha: number
+  sync: string | null
   onReintentar: () => void
   onInicio: () => void
 }) {
@@ -450,6 +454,11 @@ function Resumen(props: {
           ))}
         </section>
       )}
+      {props.sync && (
+        <p class="suave" role="status" style={{ textAlign: 'center', fontSize: '15px' }}>
+          {props.sync}
+        </p>
+      )}
       {props.insignias.length > 0 && (
         <section class="tarjeta" style={{ padding: '12px 16px' }}>
           <h3 style={{ fontSize: '20px' }}>Insignias nuevas</h3>
@@ -482,4 +491,11 @@ function Resumen(props: {
       )}
     </>
   )
+}
+
+function textoSync(e: EstadoSync): string {
+  if (e.tipo === 'subiendo') return 'Guardando tu progreso en GitHub…'
+  if (e.tipo === 'ok') return 'Progreso guardado en GitHub.'
+  if (e.tipo === 'error') return e.mensaje
+  return ''
 }
