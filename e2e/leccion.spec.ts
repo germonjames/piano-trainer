@@ -19,12 +19,14 @@ function claseDeNombre(nombre: string): number | null {
 async function correctas(page: Page): Promise<number[]> {
   const teclas = await page.locator('.tecla[data-midi]').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.midi)))
   const yaOk = await page.locator('.tecla.ok').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.midi)))
-  const escrita = await page.locator('.pedido .pentagrama').getAttribute('data-nota', { timeout: 100 }).catch(() => null)
+  const pent = page.locator('.pedido .pentagrama')
+  const escrita = (await pent.count()) ? await pent.getAttribute('data-nota', { timeout: 100 }).catch(() => null) : null
   if (escrita !== null) return teclas.filter((m) => m % 12 === Number(escrita) % 12 && !yaOk.includes(m))
   const leido = await page.locator('.pedido h1').innerText({ timeout: 500 }).catch(() => null)
   if (leido === null) return []
   const pedido = leido.trim()
-  const ref = await page.locator('.tecla.ref').getAttribute('data-midi', { timeout: 100 }).catch(() => null)
+  const marcada = page.locator('.tecla.ref')
+  const ref = (await marcada.count()) ? await marcada.getAttribute('data-midi', { timeout: 100 }).catch(() => null) : null
   if (ref !== null) {
     const r = Number(ref)
     const dir = pedido.endsWith('abajo') ? -1 : 1
