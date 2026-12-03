@@ -5,10 +5,9 @@ import type { Progreso } from './core/progreso'
 import { cargar, guardar } from './store/db'
 import { AjustesPantalla } from './screens/Ajustes'
 import { Inicio } from './screens/Inicio'
-import { Mapa } from './screens/Mapa'
 import { Sesion } from './screens/Sesion'
 
-export type Ruta = { a: 'inicio' } | { a: 'mapa' } | { a: 'ajustes' } | { a: 'sesion'; dia: number; id: number }
+export type Ruta = { a: 'inicio' } | { a: 'ajustes' } | { a: 'sesion'; dia: number; id: number }
 
 /** Fecha de hoy. Para probar se puede forzar con ?hoy=AAAA-MM-DD. */
 function hoy(): string {
@@ -56,8 +55,6 @@ export function App() {
     },
   }
   switch (ruta.a) {
-    case 'mapa':
-      return <Mapa {...ctx} />
     case 'ajustes':
       return <AjustesPantalla {...ctx} />
     case 'sesion':

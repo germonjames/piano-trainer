@@ -36,3 +36,9 @@ export function fechaCorta(f: string) {
   const [a, m, d] = f.split('-').map(Number)
   return new Date(a, m - 1, d).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })
 }
+export const METAS_FASE: Record<number, string> = {
+  1: 'Nombrar cualquier tecla en menos de 2 segundos, leer de Do a Sol, armar acordes mayores y menores y distinguirlos de oído.',
+  2: 'Tocar Do, Sol, La menor y Fa en 3 tonalidades a 80 bpm, sin parar y sin mirar las manos.',
+  3: 'Tocar ii-V-I y i-VI-III-VII con la izquierda acompañando, y una melodía de 8 compases.',
+  4: 'Escribir y grabar en Ableton un tema de 16 compases con acordes y melodía.',
+}

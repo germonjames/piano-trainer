@@ -46,9 +46,10 @@ async function jugarHastaResumen(page: Page) {
 
 test('día 1: lección 1 completa, con error, pista, resumen y progreso guardado', async ({ page }) => {
   await page.goto('./?hoy=2026-12-03')
-  await expect(page.getByRole('heading', { name: /Día 1/ })).toBeVisible()
-  await expect(page.getByText('Negras y Do')).toBeVisible()
-  await expect(page.getByText('0', { exact: true })).toBeVisible() // racha
+  await expect(page.locator('.hoy-panel')).toContainText('Día 1')
+  await expect(page.locator('.hoy-panel')).toContainText('Negras y Do')
+  await expect(page.locator('.racha-chip')).toHaveText('0')
+  await expect(page.locator('.globo')).toHaveText('Hoy')
   await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
 
   // Mini explicación con ejemplo
@@ -79,9 +80,12 @@ test('día 1: lección 1 completa, con error, pista, resumen y progreso guardado
 
   // Inicio: sesión 1 marcada, racha 1, L01 cumplida, L02 pendiente. Persiste al recargar.
   await page.reload()
-  await expect(page.locator('.sesion.hecha')).toHaveCount(1)
-  await expect(page.getByText('día de racha')).toBeVisible()
-  await expect(page.getByText('Pendiente')).toHaveCount(1)
+  await expect(page.locator('.puntos-sesion i.hecha')).toHaveCount(1)
+  await expect(page.locator('.racha-chip')).toHaveText('1')
+  await page.getByRole('button', { name: /^Día 1:/ }).click()
+  await expect(page.getByRole('dialog')).toContainText('Cumplida')
+  await expect(page.getByRole('dialog').getByText('Pendiente')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Cerrar' }).click()
   await page.screenshot({ path: 'e2e/capturas/4-inicio.png', fullPage: true })
 
   // Segunda sesión: repaso con lo de antes y después L02 (Fa)
@@ -93,22 +97,25 @@ test('día 1: lección 1 completa, con error, pista, resumen y progreso guardado
   await expect(page.getByText(/Día 1 cumplido\. Conviene dejar el día 2 para mañana/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Adelantar el día 2' })).toBeVisible()
 
-  // Mapa: día 2 se abre mañana, día 3 bloqueado, día 7 de repaso
-  await page.getByRole('button', { name: /mapa/ }).click()
-  await expect(page.locator('.dia')).toHaveCount(56)
-  await expect(page.locator('.dia.repaso')).toHaveCount(8)
-  await expect(page.locator('.dia.manana')).toHaveCount(1)
+  // Camino: 56 días, 8 de repaso, el día 2 se abre mañana, el 3 bloqueado con su título visible
+  await expect(page.locator('.nodo')).toHaveCount(56)
+  await expect(page.locator('.nodo.repaso')).toHaveCount(8)
+  await expect(page.locator('.nodo.manana')).toHaveCount(1)
+  await expect(page.locator('.nodo.cumplido')).toHaveCount(1)
+  await page.getByRole('button', { name: /^Día 3:/ }).click()
+  await expect(page.getByRole('dialog')).toContainText('Se abre cuando cumplas el día 2.')
+  await page.getByRole('button', { name: 'Cerrar' }).click()
   await page.screenshot({ path: 'e2e/capturas/5-mapa.png' })
 
   // Al día siguiente se abre el día 2 con la lección 3
   await page.goto('./?hoy=2026-12-04')
-  await expect(page.getByRole('heading', { name: /Día 2/ })).toBeVisible()
-  await expect(page.getByText('Las 7 notas blancas')).toBeVisible()
+  await expect(page.locator('.hoy-panel')).toContainText('Día 2')
+  await expect(page.locator('.hoy-panel')).toContainText('Las 7 notas blancas')
   await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
   await jugarHastaResumen(page)
   await expect(page.locator('.veredicto h2')).toHaveText('Meta cumplida')
   await page.getByRole('button', { name: 'Volver al inicio' }).click()
-  await expect(page.getByText('días de racha')).toBeVisible()
+  await expect(page.locator('.racha-chip')).toHaveText('2')
 })
 
 test('meta no cumplida: lo dice claro aunque haya puntos', async ({ page }) => {
@@ -138,8 +145,8 @@ test('meta no cumplida: lo dice claro aunque haya puntos', async ({ page }) => {
   await expect(page.locator('.veredicto h2')).toHaveText('Meta no cumplida')
   await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible()
   await page.getByRole('button', { name: 'Volver al inicio' }).click()
-  await expect(page.locator('.sesion.hecha')).toHaveCount(1)
-  await expect(page.getByText('días de racha')).toBeVisible() // 0 días
+  await expect(page.locator('.puntos-sesion i.hecha')).toHaveCount(1)
+  await expect(page.locator('.racha-chip')).toHaveText('0')
 })
 
 test('funciona sin conexión después de la primera visita', async ({ page, context }) => {
@@ -148,7 +155,7 @@ test('funciona sin conexión después de la primera visita', async ({ page, cont
   await page.reload()
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByRole('heading', { name: /Día 1/ })).toBeVisible()
+  await expect(page.locator('.hoy-panel')).toContainText('Día 1')
   const audio = await page.evaluate(async () => (await fetch('./audio/C4.mp3')).ok)
   expect(audio).toBe(true)
 })
@@ -179,8 +186,8 @@ test('salir de una sesión pide confirmación dentro de la app', async ({ page }
   await expect(page.getByRole('heading', { name: 'Negras y Do' })).toBeVisible()
   await page.getByRole('button', { name: 'Salir de la sesión' }).click()
   await page.getByRole('button', { name: 'Salir', exact: true }).click()
-  await expect(page.getByRole('heading', { name: /Día 1/ })).toBeVisible()
-  await expect(page.locator('.sesion.hecha')).toHaveCount(0)
+  await expect(page.locator('.hoy-panel')).toContainText('Día 1')
+  await expect(page.locator('.puntos-sesion i.hecha')).toHaveCount(0)
 })
 
 test('se puede adelantar el día 2 el mismo día, una sola vez', async ({ page }) => {
@@ -192,13 +199,13 @@ test('se puede adelantar el día 2 el mismo día, una sola vez', async ({ page }
     await page.getByRole('button', { name: 'Volver al inicio' }).click()
   }
   await page.getByRole('button', { name: 'Adelantar el día 2' }).click()
-  await expect(page.getByRole('heading', { name: /Día 2/ })).toBeVisible()
-  await expect(page.getByText('Las 7 notas blancas')).toBeVisible()
+  await expect(page.locator('.hoy-panel')).toContainText('Día 2')
+  await expect(page.locator('.hoy-panel')).toContainText('Las 7 notas blancas')
   await page.getByRole('button', { name: /Empezar sesión 3/ }).click()
   await jugarHastaResumen(page)
   await expect(page.locator('.veredicto h2')).toHaveText('Meta cumplida')
   await page.getByRole('button', { name: 'Volver al inicio' }).click()
-  await expect(page.getByText(/Hoy ya adelantaste un día: el día 3 se abre mañana/)).toBeVisible()
+  await expect(page.locator('.hoy-panel')).toContainText('El día 3 se abre mañana.')
   await expect(page.getByRole('button', { name: /Adelantar/ })).toHaveCount(0)
-  await expect(page.getByText('1', { exact: true })).toBeVisible() // racha: un solo día de calendario
+  await expect(page.locator('.racha-chip')).toHaveText('1') // un solo día de calendario
 })

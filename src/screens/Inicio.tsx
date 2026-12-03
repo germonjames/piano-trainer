@@ -1,12 +1,19 @@
+import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Ctx } from '../app'
-import { lecciones } from '../content'
-import { plan } from '../content'
-import { diaAdelantable, diaDeHoy, estadoDias, proximaLeccion } from '../core/planificador'
+import { lecciones, plan } from '../content'
+import { diaAdelantable, diaDeHoy, estadoDias, proximaLeccion, type DiaConEstado } from '../core/planificador'
 import { leccionesCumplidas } from '../core/progreso'
 import { calcularRacha } from '../core/racha'
 import { prepararAudio } from '../audio/piano'
-import { Ajustes, Check } from '../ui/Iconos'
-import { FASES, plural, segundos } from '../ui/textos'
+import { Ajustes, Candado, Check, Llama, Repetir } from '../ui/Iconos'
+import { POR_FASE, Trofeo } from '../ui/ilustraciones'
+import { FASES, METAS_FASE, fechaCorta, plural, segundos } from '../ui/textos'
+
+const FILA = 116 // alto de cada día en el camino
+const DESVIO = 58 // px por unidad de desvío lateral
+const ZIGZAG = [0, 0.9, 1.4, 0.9, 0, -0.9, -1.4, -0.9]
+const ANCHO = 360
+const ARRIBA = 44 // lugar para el globo "Hoy" sobre el primer día
 
 export function Inicio({ progreso, hoy, ir, actualizar }: Ctx) {
   const estados = estadoDias(plan, progreso.dias, hoy, progreso.adelantos)
@@ -14,113 +21,263 @@ export function Inicio({ progreso, hoy, ir, actualizar }: Ctx) {
   const cumplidas = leccionesCumplidas(progreso)
   const racha = calcularRacha(progreso.fechasMeta, hoy)
   const sesiones = progreso.sesiones[hoy] ?? 0
-  const siguiente = estados.find((d) => d.dia === dia.dia + 1)
   const proxima = proximaLeccion(dia, cumplidas)
   const escrita = !!lecciones[proxima]
   const diaHecho = dia.estado === 'cumplido'
   const adelantable = diaHecho ? diaAdelantable(estados, progreso.adelantos, hoy) : null
+  const [abierto, setAbierto] = useState<DiaConEstado | null>(null)
+  const actualRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    actualRef.current?.scrollIntoView({ block: 'center' })
+  }, [])
+
+  const empezar = (d: number) => {
+    void prepararAudio()
+    ir({ a: 'sesion', dia: d, id: Date.now() })
+  }
   const adelantar = () => {
-    if (adelantable) actualizar({ ...progreso, adelantos: { ...progreso.adelantos, [adelantable]: hoy } })
+    if (!adelantable) return
+    actualizar({ ...progreso, adelantos: { ...progreso.adelantos, [adelantable]: hoy } })
+    setAbierto(null)
+    requestAnimationFrame(() => actualRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }))
   }
 
-  const empezar = () => {
-    void prepararAudio()
-    ir({ a: 'sesion', dia: dia.dia, id: Date.now() })
-  }
+  const textoBoton = sesiones >= 3 ? 'Practicar otra vez' : diaHecho ? `Repasar: sesión ${sesiones + 1}` : `Empezar sesión ${sesiones + 1}`
 
   return (
-    <main class="pantalla">
-      <header class="barra">
-        <span class="etiqueta" style={{ background: 'transparent', color: 'var(--ink)', paddingLeft: 0, fontSize: '16px' }}>
-          Piano Trainer
-        </span>
+    <main class="home">
+      <header class="home-barra">
+        <div class="racha-chip" aria-label={`${plural(racha.dias, 'día', 'días')} de racha`}>
+          <Llama />
+          <b>{racha.dias}</b>
+        </div>
+        <span class="suave">{progreso.puntos} pts</span>
         <span class="espacio" />
-        <span class="suave" aria-label={`${progreso.puntos} puntos`}>
-          {progreso.puntos} pts
-        </span>
         <button class="icono" aria-label="Ajustes" onClick={() => ir({ a: 'ajustes' })}>
           <Ajustes />
         </button>
       </header>
 
-      <section>
-        <p class="suave">{FASES[dia.fase]}</p>
-        <h1 style={{ fontSize: '44px' }}>
-          Día {dia.dia} <span class="suave" style={{ fontSize: '24px' }}>de 56</span>
-        </h1>
-        {dia.repaso && <span class="etiqueta repaso" style={{ marginTop: '8px' }}>Día de repaso</span>}
-      </section>
-
-      <section class="tarjeta" aria-label="Lecciones de hoy">
-        {dia.lecciones.map((l) => {
-          const lec = lecciones[l.id]
-          const hecha = !!cumplidas[l.id]
+      <div class="camino">
+        {[1, 2, 3, 4].map((fase) => {
+          const dias = estados.filter((d) => d.fase === fase)
+          const ilus = POR_FASE[fase]
+          const alto = dias.length * FILA + ARRIBA
+          const pos = (i: number) => ({ x: ZIGZAG[(dias[i].dia - 1) % 8] * DESVIO, y: ARRIBA + i * FILA + FILA / 2 })
           return (
-            <div class="renglon" key={l.id}>
-              <div>
-                <strong>{l.titulo}</strong>
-                <small class="suave" style={{ display: 'block', fontSize: '15px' }}>
-                  {lec ? `Meta: ${segundos(lec.meta.maxPromedioS * 1000)} por nota y ${plural(lec.meta.maxErrores, 'error', 'errores')} como máximo` : 'Lección en preparación'}
-                </small>
+            <section key={fase} class={`fase fase-${fase}`} aria-label={FASES[fase]}>
+              <div class="fase-banda">
+                <h2>{FASES[fase]}</h2>
+                <p>Meta: {METAS_FASE[fase]}</p>
               </div>
-              <span style={{ color: hecha ? 'var(--ok)' : 'var(--muted)', fontWeight: 700, whiteSpace: 'nowrap' }}>
-                {hecha ? (
-                  <>
-                    <Check /> <span class="sr">Meta cumplida</span>
-                  </>
-                ) : (
-                  'Pendiente'
-                )}
-              </span>
-            </div>
+              <div class="fase-camino" style={{ height: `${alto}px` }}>
+                <svg class="cinta" width={ANCHO} height={alto} viewBox={`${-ANCHO / 2} 0 ${ANCHO} ${alto}`} aria-hidden="true">
+                  {dias.slice(1).map((d, k) => {
+                    const a = pos(k)
+                    const b = pos(k + 1)
+                    const hecho = dias[k].estado === 'cumplido' && d.estado !== 'bloqueado'
+                    const dPath = `M${a.x} ${a.y} C${a.x} ${a.y + FILA / 2} ${b.x} ${b.y - FILA / 2} ${b.x} ${b.y}`
+                    return (
+                      <g key={d.dia}>
+                        <path d={dPath} class="cinta-fondo" />
+                        {hecho && <path d={dPath} class="cinta-hecha" />}
+                      </g>
+                    )
+                  })}
+                </svg>
+                {dias.map((d, i) => {
+                  const { x, y } = pos(i)
+                  const esHoy = d.dia === dia.dia
+                  const examen = d.dia % 14 === 0
+                  const lado = x > 0 ? 'izq' : 'der'
+                  const ilu = (d.dia - 1) % 8 === 4 ? ilus[Math.floor(i / 8) % ilus.length] : null
+                  const Ilu = ilu
+                  return (
+                    <div key={d.dia}>
+                      {Ilu && (
+                        <div class="ilustracion" style={{ top: `${y - 48}px`, right: 'calc(50% + 70px)' }}>
+                          <Ilu />
+                        </div>
+                      )}
+                      <button
+                        ref={esHoy ? actualRef : undefined}
+                        class={`nodo ${d.estado} ${d.repaso ? 'repaso' : ''} ${esHoy ? 'hoy' : ''}`}
+                        style={{ top: `${y - 38}px`, left: `calc(50% + ${x}px - 38px)` }}
+                        aria-label={`Día ${d.dia}: ${d.lecciones.map((l) => l.titulo).join(', ')}. ${ESTADO[d.estado]}${d.repaso ? ', repaso' : ''}${esHoy ? ', hoy' : ''}`}
+                        aria-current={esHoy ? 'step' : undefined}
+                        onClick={() => setAbierto(d)}
+                      >
+                        {examen ? <Trofeo /> : d.repaso ? <Repetir /> : <span class="nodo-num">{d.dia}</span>}
+                        {d.estado === 'cumplido' && (
+                          <span class="nodo-insignia ok">
+                            <Check />
+                          </span>
+                        )}
+                        {d.estado === 'bloqueado' && (
+                          <span class="nodo-insignia">
+                            <Candado />
+                          </span>
+                        )}
+                      </button>
+                      {esHoy && (
+                        <span class="globo" style={{ top: `${y - 74}px`, left: `calc(50% + ${x}px)` }} aria-hidden="true">
+                          Hoy
+                        </span>
+                      )}
+                      <div class={`nodo-texto ${lado} ${d.estado}`} style={{
+                          top: `${y - 26}px`,
+                          ...(lado === 'der'
+                            ? { left: `calc(50% + ${x}px + 56px)`, maxWidth: `min(190px, calc(50% - ${x}px - 68px))` }
+                            : { right: `calc(50% - ${x}px + 56px)`, maxWidth: `min(190px, calc(50% + ${x}px - 68px))` }),
+                        }} aria-hidden="true">
+                        <b>Día {d.dia}</b>
+                        <span>{d.lecciones.map((l) => l.titulo).join(', ')}</span>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
           )
         })}
-      </section>
+        <p class="suave fin">Día 56: examen final y plan siguiente.</p>
+      </div>
 
-      <section aria-label="Sesiones de hoy">
-        <h2 style={{ fontSize: '20px', marginBottom: '8px' }}>Sesiones de hoy</h2>
-        <div class="sesiones">
-          {[1, 2, 3].map((n) => (
-            <div key={n} class={`sesion ${sesiones >= n ? 'hecha' : ''}`}>
-              {sesiones >= n ? '✓ ' : ''}Sesión {n}
-              <small class="suave" style={{ display: 'block', fontWeight: 400 }}>8 a 10 min</small>
-            </div>
-          ))}
+      <footer class="hoy-panel" aria-label="Hoy">
+        <div class="fila" style={{ justifyContent: 'space-between' }}>
+          <div>
+            <b>Día {dia.dia}</b>{' '}
+            <span class="suave">{lecciones[proxima] ? lecciones[proxima].titulo : 'Lección en preparación'}</span>
+          </div>
+          <div class="puntos-sesion" aria-label={`${sesiones} de 3 sesiones hechas hoy`}>
+            {[1, 2, 3].map((n) => (
+              <i key={n} class={sesiones >= n ? 'hecha' : ''} />
+            ))}
+          </div>
         </div>
-      </section>
-
-      <section class="tarjeta fila" style={{ padding: '16px' }} aria-label="Racha">
-        <span class="grande" style={{ fontSize: '40px' }}>{racha.dias}</span>
-        <div>
-          <strong>{racha.dias === 1 ? 'día de racha' : 'días de racha'}</strong>
-          <small class="suave" style={{ display: 'block', fontSize: '15px' }}>
-            {racha.hoyCumplido ? 'Hoy ya suma.' : 'Hoy suma cuando cumplas una meta.'}{' '}
-            {racha.graciaDisponibleEstaSemana ? 'Te queda el día de gracia de esta semana.' : 'Ya usaste el día de gracia de esta semana.'}
-          </small>
+        {diaHecho && (
+          <p class="suave" style={{ fontSize: '15px' }}>
+            {adelantable
+              ? `Día ${dia.dia} cumplido. Conviene dejar el día ${adelantable} para mañana: dormir ayuda a fijar lo nuevo.`
+              : estados.some((d) => d.estado === 'manana')
+                ? `Día ${dia.dia} cumplido. El día ${dia.dia + 1} se abre mañana.`
+                : `Día ${dia.dia} cumplido.`}
+          </p>
+        )}
+        <div class="fila">
+          {adelantable && (
+            <button class="boton2" style={{ flex: 'none' }} onClick={adelantar}>
+              Adelantar el día {adelantable}
+            </button>
+          )}
+          <button class="boton" style={{ flex: 1 }} onClick={() => empezar(dia.dia)} disabled={!escrita}>
+            {textoBoton}
+          </button>
         </div>
-      </section>
+      </footer>
 
-      <span class="espacio" />
-      {diaHecho && siguiente && (
-        <p class="suave" style={{ textAlign: 'center' }}>
-          {adelantable
-            ? `Día ${dia.dia} cumplido. Conviene dejar el día ${siguiente.dia} para mañana: dormir ayuda a fijar lo nuevo. Si tenés ganas, podés adelantarlo.`
-            : siguiente.estado === 'manana'
-              ? `Día ${dia.dia} cumplido. Hoy ya adelantaste un día: el día ${siguiente.dia} se abre mañana.`
-              : `Día ${dia.dia} cumplido.`}
-        </p>
+      {abierto && (
+        <Hoja
+          d={abierto}
+          esHoy={abierto.dia === dia.dia}
+          cumplidas={cumplidas}
+          sesiones={sesiones}
+          textoBoton={textoBoton}
+          adelantable={adelantable === abierto.dia}
+          onAdelantar={adelantar}
+          onEmpezar={() => empezar(abierto.dia)}
+          onCerrar={() => setAbierto(null)}
+        />
       )}
-      {adelantable && (
-        <button class="boton2" onClick={adelantar}>
-          Adelantar el día {adelantable}
-        </button>
-      )}
-      <button class="boton" onClick={empezar} disabled={!escrita}>
-        {sesiones >= 3 ? 'Practicar otra vez' : diaHecho ? `Repasar: sesión ${sesiones + 1}` : `Empezar sesión ${sesiones + 1}`}
-      </button>
-      <button class="enlace" onClick={() => ir({ a: 'mapa' })}>
-        Ver el mapa de los 56 días
-      </button>
     </main>
+  )
+}
+
+const ESTADO: Record<string, string> = { cumplido: 'cumplido', disponible: 'disponible', manana: 'se abre mañana', bloqueado: 'bloqueado' }
+
+function Hoja(props: {
+  d: DiaConEstado
+  esHoy: boolean
+  cumplidas: Record<string, string>
+  sesiones: number
+  textoBoton: string
+  adelantable: boolean
+  onAdelantar: () => void
+  onEmpezar: () => void
+  onCerrar: () => void
+}) {
+  const { d, cumplidas } = props
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    ref.current?.focus()
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && props.onCerrar()
+    addEventListener('keydown', esc)
+    return () => removeEventListener('keydown', esc)
+  }, [])
+  const escrito = d.lecciones.some((l) => lecciones[l.id])
+  let estado: string
+  if (d.estado === 'cumplido') estado = 'Cumplido. Podés volver a practicarlo cuando quieras.'
+  else if (d.estado === 'bloqueado') estado = `Se abre cuando cumplas el día ${d.dia - 1}.`
+  else if (d.estado === 'manana') estado = props.adelantable ? 'Se abre mañana. Si tenés ganas, podés adelantarlo.' : 'Se abre mañana.'
+  else estado = escrito ? 'Disponible.' : 'Lección en preparación.'
+
+  return (
+    <div class="hoja-fondo" onClick={props.onCerrar}>
+      <div class={`hoja fase-${d.fase}`} role="dialog" aria-modal="true" aria-labelledby="hoja-titulo" tabIndex={-1} ref={ref} onClick={(e) => e.stopPropagation()}>
+        <div class="hoja-asa" aria-hidden="true" />
+        <p class="suave">
+          {FASES[d.fase]}, {fechaCorta(d.fecha)}
+        </p>
+        <h2 id="hoja-titulo" style={{ fontSize: '32px', margin: '4px 0 8px' }}>
+          Día {d.dia}
+        </h2>
+        {d.repaso && <span class="etiqueta repaso">Día de repaso, sin contenido nuevo</span>}
+        <p style={{ margin: '8px 0' }}>{estado}</p>
+        <div>
+          {d.lecciones.map((l) => {
+            const lec = lecciones[l.id]
+            return (
+              <div class="renglon" key={l.id}>
+                <div>
+                  <strong>{l.titulo}</strong>
+                  <small class="suave" style={{ display: 'block', fontSize: '15px' }}>
+                    {lec ? `Meta: ${segundos(lec.meta.maxPromedioS * 1000)} por nota y ${plural(lec.meta.maxErrores, 'error', 'errores')} como máximo` : 'En preparación'}
+                  </small>
+                </div>
+                <span style={{ color: cumplidas[l.id] ? 'var(--ok)' : 'var(--muted)', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                  {cumplidas[l.id] ? 'Cumplida' : 'Pendiente'}
+                </span>
+              </div>
+            )
+          })}
+        </div>
+        {props.esHoy && (
+          <div class="sesiones" style={{ marginTop: '12px' }} aria-label="Sesiones de hoy">
+            {[1, 2, 3].map((n) => (
+              <div key={n} class={`sesion ${props.sesiones >= n ? 'hecha' : ''}`}>
+                {props.sesiones >= n ? '✓ ' : ''}Sesión {n}
+                <small class="suave" style={{ display: 'block', fontWeight: 400 }}>8 a 10 min</small>
+              </div>
+            ))}
+          </div>
+        )}
+        <div style={{ display: 'grid', gap: '10px', marginTop: '16px' }}>
+          {props.adelantable && (
+            <button class="boton" onClick={props.onAdelantar}>
+              Adelantar el día {d.dia}
+            </button>
+          )}
+          {(d.estado === 'disponible' || d.estado === 'cumplido') && escrito && (
+            <button class="boton" onClick={props.onEmpezar}>
+              {props.esHoy ? props.textoBoton : 'Practicar este día'}
+            </button>
+          )}
+          <button class="boton2" onClick={props.onCerrar}>
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }
