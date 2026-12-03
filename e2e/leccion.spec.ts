@@ -1,0 +1,170 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const CLASES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+const SOLFEO: Record<string, number> = { Do: 0, Re: 2, Mi: 4, Fa: 5, Sol: 7, La: 9, Si: 11 }
+
+/** Teclas correctas para lo que pide la pantalla. */
+async function correctas(page: Page): Promise<number[]> {
+  const leido = await page.locator('.pedido h1').innerText({ timeout: 500 }).catch(() => null)
+  if (leido === null) return []
+  const pedido = leido.trim()
+  const teclas = await page.locator('.tecla[data-midi]').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.midi)))
+  let ok: (m: number) => boolean
+  if (pedido.includes('grupo de 2')) ok = (m) => [1, 3].includes(m % 12)
+  else if (pedido.includes('grupo de 3')) ok = (m) => [6, 8, 10].includes(m % 12)
+  else if (pedido in SOLFEO) ok = (m) => m % 12 === SOLFEO[pedido]
+  else ok = (m) => CLASES[m % 12] === pedido
+  const yaOk = await page.locator('.tecla.ok').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.midi)))
+  return teclas.filter((m) => ok(m) && !yaOk.includes(m))
+}
+
+async function tocar(page: Page, midi: number) {
+  // la pantalla puede cambiar entre leer y tocar; en ese caso se vuelve a leer
+  await page.locator(`.tecla[data-midi="${midi}"]`).tap({ timeout: 1500 }).catch(() => {})
+}
+
+/** Juega pasos hasta llegar al resumen. */
+async function jugarHastaResumen(page: Page) {
+  for (let n = 0; n < 200; n++) {
+    if (await page.locator('.veredicto').isVisible()) return
+    if (await page.getByRole('button', { name: 'Seguir' }).isVisible()) {
+      await page.getByRole('button', { name: 'Seguir' }).click()
+      continue
+    }
+    if (await page.getByRole('button', { name: 'Empezar', exact: true }).isVisible()) {
+      await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+      continue
+    }
+    const ok = await correctas(page)
+    if (ok.length) {
+      await tocar(page, ok[0])
+      await page.waitForTimeout(ok.length === 1 ? 620 : 60)
+    } else await page.waitForTimeout(100)
+  }
+  throw new Error('No llegó al resumen')
+}
+
+test('día 1: lección 1 completa, con error, pista, resumen y progreso guardado', async ({ page }) => {
+  await page.goto('./?hoy=2026-12-03')
+  await expect(page.getByRole('heading', { name: /Día 1/ })).toBeVisible()
+  await expect(page.getByText('Negras y Do')).toBeVisible()
+  await expect(page.getByText('0', { exact: true })).toBeVisible() // racha
+  await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
+
+  // Mini explicación con ejemplo
+  await expect(page.getByRole('heading', { name: 'Negras y Do' })).toBeVisible()
+  await expect(page.getByText(/grupos de 2 y de 3/)).toBeVisible()
+  await page.getByRole('button', { name: /Escuchar ejemplo/ }).click()
+  await page.screenshot({ path: 'e2e/capturas/1-intro.png' })
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+
+  // Primer paso: un error a propósito (una blanca) muestra la pista y no frena el reloj
+  await expect(page.locator('.pedido h1')).toHaveText('una negra del grupo de 2')
+  const blanca = await page.locator('.blanca').first().getAttribute('data-midi')
+  const t0 = await page.locator('.stat b').first().innerText()
+  await tocar(page, Number(blanca))
+  await expect(page.locator('.aviso.mal')).toContainText('Buscá dos negras juntas')
+  await expect(page.locator('.stat.mal b')).toHaveText('1')
+  await page.screenshot({ path: 'e2e/capturas/2-error.png' })
+  await page.waitForTimeout(1300)
+  expect(await page.locator('.stat b').first().innerText()).not.toBe(t0)
+
+  await jugarHastaResumen(page)
+  await expect(page.locator('.veredicto h2')).toHaveText('Meta cumplida')
+  await expect(page.getByText('Tus errores')).toBeVisible()
+  await expect(page.getByText(/Tocaste una blanca en vez de una negra del grupo de 2/)).toBeVisible()
+  await expect(page.getByText('Primera meta cumplida')).toBeVisible()
+  await page.screenshot({ path: 'e2e/capturas/3-resumen.png', fullPage: true })
+  await page.getByRole('button', { name: 'Volver al inicio' }).click()
+
+  // Inicio: sesión 1 marcada, racha 1, L01 cumplida, L02 pendiente. Persiste al recargar.
+  await page.reload()
+  await expect(page.locator('.sesion.hecha')).toHaveCount(1)
+  await expect(page.getByText('día de racha')).toBeVisible()
+  await expect(page.getByText('Pendiente')).toHaveCount(1)
+  await page.screenshot({ path: 'e2e/capturas/4-inicio.png', fullPage: true })
+
+  // Segunda sesión: repaso con lo de antes y después L02 (Fa)
+  await page.getByRole('button', { name: 'Empezar sesión 2' }).click()
+  await expect(page.getByText(/Repaso de lo anterior/)).toBeVisible()
+  await jugarHastaResumen(page)
+  await expect(page.locator('.veredicto h2')).toHaveText('Meta cumplida')
+  await page.getByRole('button', { name: 'Volver al inicio' }).click()
+  await expect(page.getByText('Día 1 cumplido. El día 2 se abre mañana.')).toBeVisible()
+
+  // Mapa: día 2 se abre mañana, día 3 bloqueado, día 7 de repaso
+  await page.getByRole('button', { name: /mapa/ }).click()
+  await expect(page.locator('.dia')).toHaveCount(56)
+  await expect(page.locator('.dia.repaso')).toHaveCount(8)
+  await expect(page.locator('.dia.manana')).toHaveCount(1)
+  await page.screenshot({ path: 'e2e/capturas/5-mapa.png' })
+
+  // Al día siguiente se abre el día 2 con la lección 3
+  await page.goto('./?hoy=2026-12-04')
+  await expect(page.getByRole('heading', { name: /Día 2/ })).toBeVisible()
+  await expect(page.getByText('Las 7 notas blancas')).toBeVisible()
+  await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
+  await jugarHastaResumen(page)
+  await expect(page.locator('.veredicto h2')).toHaveText('Meta cumplida')
+  await page.getByRole('button', { name: 'Volver al inicio' }).click()
+  await expect(page.getByText('días de racha')).toBeVisible()
+})
+
+test('meta no cumplida: lo dice claro aunque haya puntos', async ({ page }) => {
+  await page.goto('./?hoy=2026-12-03')
+  await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+  // jugar mal en la mezcla: 3 errores por ronda
+  for (let n = 0; n < 300; n++) {
+    if (await page.locator('.veredicto').isVisible()) break
+    if (await page.getByRole('button', { name: 'Seguir' }).isVisible()) {
+      await page.getByRole('button', { name: 'Seguir' }).click()
+      continue
+    }
+    const enMezcla = (await page.locator('.progreso-pasos i.hecho').count()) >= 4
+    if (enMezcla && (await page.locator('.pedido h1').isVisible())) {
+      const ok = await correctas(page)
+      const mal = (await page.locator('.blanca').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.midi)))).find((m) => !ok.includes(m))
+      if (mal !== undefined) await tocar(page, mal)
+      await page.waitForTimeout(80)
+    }
+    const ok = await correctas(page)
+    if (ok.length) {
+      await tocar(page, ok[0])
+      await page.waitForTimeout(620)
+    }
+  }
+  await expect(page.locator('.veredicto h2')).toHaveText('Meta no cumplida')
+  await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible()
+  await page.getByRole('button', { name: 'Volver al inicio' }).click()
+  await expect(page.locator('.sesion.hecha')).toHaveCount(1)
+  await expect(page.getByText('días de racha')).toBeVisible() // 0 días
+})
+
+test('funciona sin conexión después de la primera visita', async ({ page, context }) => {
+  await page.goto('./')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.reload()
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: /Día 1/ })).toBeVisible()
+  const audio = await page.evaluate(async () => (await fetch('./audio/C4.mp3')).ok)
+  expect(audio).toBe(true)
+})
+
+test('sin zoom accidental y teclas de tamaño táctil', async ({ page }) => {
+  await page.goto('./')
+  const vp = await page.locator('meta[name=viewport]').getAttribute('content')
+  expect(vp).toContain('user-scalable=no')
+  await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+  for (const sel of ['.blanca', '.negra']) {
+    const box = (await page.locator(sel).first().boundingBox())!
+    expect(box.width).toBeGreaterThanOrEqual(24)
+    expect(box.height).toBeGreaterThanOrEqual(100)
+  }
+  const boton = (await page.getByRole('button', { name: 'Silenciar' }).boundingBox())!
+  expect(boton.width).toBeGreaterThanOrEqual(44)
+  await page.getByRole('button', { name: 'Silenciar' }).click()
+  await expect(page.getByRole('button', { name: 'Activar sonido' })).toBeVisible()
+})

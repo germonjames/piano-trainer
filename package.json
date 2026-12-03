@@ -1,0 +1,33 @@
+{
+  "name": "piano-trainer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off",
+    "deploy": "npm test && npm run build && gh-pages -d dist",
+    "build:netlify": "BASE=/ npm run build"
+  },
+  "dependencies": {
+    "idb": "^8.0.4",
+    "preact": "^11.2.0"
+  },
+  "devDependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.0",
+    "@fontsource/bricolage-grotesque": "^5.3.0",
+    "@playwright/test": "^1.63.0",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.6",
+    "ajv": "^8.20.0",
+    "fake-indexeddb": "^6.2.8",
+    "gh-pages": "^6.3.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

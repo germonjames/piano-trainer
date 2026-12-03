@@ -1,0 +1,19 @@
+{
+  "id": "L03",
+  "dia": 2,
+  "fase": 1,
+  "titulo": "Las 7 notas blancas",
+  "minutos": 5,
+  "intro": {
+    "texto": "Desde Do, las blancas siguen en orden: Do Re Mi Fa Sol La Si, y vuelve a empezar. En letras: C D E F G A B. Usá Do y Fa como anclas y contá hacia arriba.",
+    "ejemplo": { "notas": ["C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5"], "bpm": 120 }
+  },
+  "pasos": [
+    { "id": "re-mi", "tipo": "tocar-tecla", "consigna": "Encontrá", "objetivos": ["D", "E"], "rondas": 8 },
+    { "id": "sol-la-si", "tipo": "tocar-tecla", "consigna": "Encontrá", "objetivos": ["G", "A", "B"], "rondas": 9 },
+    { "id": "todas", "tipo": "encontrar-notas", "consigna": "Tocá todos los", "objetivos": ["D", "E", "G", "A", "B"], "rondas": 5, "rango": ["C3", "C6"] },
+    { "id": "mezcla", "tipo": "mezcla", "consigna": "Encontrá", "objetivos": ["D", "E", "G", "A", "B"], "incluirAprendido": true, "rondas": 14, "rango": ["C2", "C7"] }
+  ],
+  "meta": { "paso": "mezcla", "maxPromedioS": 3.5, "maxErrores": 3 },
+  "introduce": ["nota:D", "nota:E", "nota:G", "nota:A", "nota:B"]
+}

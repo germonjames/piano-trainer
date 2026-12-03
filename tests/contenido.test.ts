@@ -1,0 +1,80 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import Ajv from 'ajv'
+import { describe, expect, it } from 'vitest'
+import schema from '../src/content/schema/leccion.schema.json'
+import plan from '../src/content/plan.json'
+import pistas from '../src/content/pistas.json'
+import { claseDe, notaAMidi, normalizarClase, nombreClase } from '../src/core/teoria'
+import { Ejercicio, rngSemilla } from '../src/core/motor'
+import type { Leccion } from '../src/core/tipos'
+
+const dir = join(__dirname, '../src/content')
+const archivos = readdirSync(dir).filter((d) => d.startsWith('dia-')).flatMap((d) =>
+  readdirSync(join(dir, d)).map((f) => ({ ruta: `${d}/${f}`, carpeta: d, archivo: f, leccion: JSON.parse(readFileSync(join(dir, d, f), 'utf8')) as Leccion })),
+)
+const validar = new Ajv({ allErrors: true }).compile(schema)
+
+describe('plan', () => {
+  it('tiene 56 días y 67 lecciones únicas', () => {
+    expect(plan.dias).toHaveLength(56)
+    const ids = plan.dias.flatMap((d) => d.lecciones.map((l) => l.id))
+    expect(ids).toHaveLength(67)
+    expect(new Set(ids).size).toBe(67)
+  })
+  it('marca como repaso los múltiplos de 7', () => {
+    for (const d of plan.dias) expect(d.repaso).toBe(d.dia % 7 === 0)
+  })
+  it('las pistas generales no nombran la nota que piden', () => {
+    for (const [c, texto] of Object.entries(pistas)) {
+      if (c === '*') continue
+      expect(texto).not.toContain(nombreClase(c, 'solfeo'))
+      expect(texto).not.toMatch(new RegExp(`\\b${c}\\b`))
+    }
+  })
+})
+
+describe.each(archivos)('lección $ruta', ({ carpeta, archivo, leccion }) => {
+  it('cumple el esquema', () => {
+    const ok = validar(leccion)
+    expect(validar.errors ?? []).toEqual([])
+    expect(ok).toBe(true)
+  })
+  it('está en la carpeta y el día que dice el plan', () => {
+    expect(carpeta).toBe(`dia-${String(leccion.dia).padStart(2, '0')}`)
+    expect(archivo).toBe(`leccion-${leccion.id.slice(1)}.json`)
+    const dia = plan.dias.find((d) => d.dia === leccion.dia)!
+    expect(dia.lecciones.map((l) => l.id)).toContain(leccion.id)
+    expect(dia.fase).toBe(leccion.fase)
+    expect(dia.lecciones.find((l) => l.id === leccion.id)!.titulo).toBe(leccion.titulo)
+  })
+  it('usa notas que existen', () => {
+    for (const n of leccion.intro.ejemplo.notas) expect(() => notaAMidi(n)).not.toThrow()
+    for (const p of leccion.pasos) {
+      for (const o of p.objetivos) expect(normalizarClase(o)).not.toBeNull()
+      for (const n of p.rango ?? []) expect(() => notaAMidi(n)).not.toThrow()
+    }
+  })
+  it('termina con una mezcla y la meta apunta a un paso existente', () => {
+    expect(leccion.pasos.at(-1)!.tipo).toBe('mezcla')
+    expect(leccion.pasos.map((p) => p.id)).toContain(leccion.meta.paso)
+    expect(new Set(leccion.pasos.map((p) => p.id)).size).toBe(leccion.pasos.length)
+  })
+  it('no es día de repaso con contenido nuevo', () => {
+    if (leccion.dia % 7 === 0) expect(leccion.introduce).toEqual([])
+  })
+  it('cada paso se puede completar en vertical y en horizontal', () => {
+    for (const blancas of [8, 15]) {
+      for (const p of leccion.pasos) {
+        const e = new Ejercicio(p, { rng: rngSemilla(5), blancas, aprendido: ['C', 'F'] })
+        let t = 0
+        while (!e.terminado) {
+          const r = e.rondaActual
+          const m = r.pendientes[0] ?? r.ventana.find((x) => r.aceptar.includes(claseDe(x)))
+          expect(m).toBeDefined()
+          e.tocar(m!, (t += 1000))
+        }
+      }
+    }
+  })
+})

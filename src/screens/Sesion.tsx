@@ -1,0 +1,465 @@
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import type { Ctx } from '../app'
+import { aprendidoAntes, lecciones, pistas, plan } from '../content'
+import { prepararAudio, sonidoAcierto, tocarNota, tocarSecuencia } from '../audio/piano'
+import { Ejercicio, type Resultado, type EvaluacionMeta } from '../core/motor'
+import { proximaLeccion } from '../core/planificador'
+import { completarSesion, leccionesCumplidas, nombreInsignia, pasoDeRepaso, registrarPaso } from '../core/progreso'
+import { calcularRacha } from '../core/racha'
+import { blancasEntre, claseDe, esNegra, notaAMidi, ventanaTeclas, type Nombres } from '../core/teoria'
+import type { Leccion, Paso } from '../core/tipos'
+import { Teclado, type Marca } from '../ui/Teclado'
+import { Cerrar, Play, Silencio, Sonido } from '../ui/Iconos'
+import { doble, otro, par, plural, primario, reloj, segundos } from '../ui/textos'
+
+type Etapa = { tipo: 'intro' } | { tipo: 'paso'; paso: Paso; repaso?: boolean } | { tipo: 'resumen' }
+
+interface Hecho {
+  paso: Paso
+  repaso?: boolean
+  resultado: Resultado
+  puntos: number
+}
+
+export function Sesion(ctx: Ctx & { dia: number }) {
+  const { progreso, actualizar, ir, hoy } = ctx
+  const diaPlan = plan.find((d) => d.dia === ctx.dia)!
+  // Lo que se arma al empezar queda fijo durante la sesión.
+  const [{ leccion, etapas }] = useState(() => {
+    const leccion = lecciones[proximaLeccion(diaPlan, leccionesCumplidas(progreso))]
+    const repaso = pasoDeRepaso(progreso, hoy)
+    const etapas: Etapa[] = [
+      ...(repaso ? [{ tipo: 'paso', paso: repaso, repaso: true } as Etapa] : []),
+      { tipo: 'intro' },
+      ...leccion.pasos.map((paso) => ({ tipo: 'paso', paso }) as Etapa),
+      { tipo: 'resumen' },
+    ]
+    return { leccion, etapas }
+  })
+  const [i, setI] = useState(0)
+  const [entre, setEntre] = useState<Hecho | null>(null)
+  const [hechos, setHechos] = useState<Hecho[]>([])
+  const [evaluacion, setEvaluacion] = useState<EvaluacionMeta | undefined>()
+  const [insignias, setInsignias] = useState<string[]>([])
+  const progresoRef = useRef(progreso)
+  progresoRef.current = progreso
+
+  const nombres = primario(progreso.ajustes, leccion.fase)
+  const etapa = etapas[i]
+  const pasosTotales = etapas.filter((e) => e.tipo === 'paso').length
+  const pasoActual = etapas.slice(0, i + 1).filter((e) => e.tipo === 'paso').length
+
+  const avanzar = () => {
+    setEntre(null)
+    setI((x) => x + 1)
+  }
+
+  const terminarPaso = (paso: Paso, resultado: Resultado, repaso?: boolean) => {
+    const r = registrarPaso(progresoRef.current, { leccion, paso, resultado, hoy, plan, esRepaso: repaso })
+    let p = r.progreso
+    const hecho = { paso, repaso, resultado, puntos: r.puntos }
+    setHechos((h) => [...h, hecho])
+    if (r.nuevasInsignias.length) setInsignias((x) => [...x, ...r.nuevasInsignias])
+    if (r.evaluacion) {
+      setEvaluacion(r.evaluacion)
+      p = completarSesion(p, hoy)
+      actualizar(p)
+      setI(etapas.findIndex((e) => e.tipo === 'resumen'))
+      return
+    }
+    actualizar(p)
+    setEntre(hecho)
+  }
+
+  const cambiarNombres = () => actualizar({ ...progreso, ajustes: { ...progreso.ajustes, nombres: otro(nombres) } })
+  const cambiarSonido = () => actualizar({ ...progreso, ajustes: { ...progreso.ajustes, silencio: !progreso.ajustes.silencio } })
+  const salir = () => {
+    if (etapa.tipo === 'resumen' || confirm('¿Salir de la sesión? Lo que hiciste hasta acá queda guardado, pero la sesión no cuenta en el checklist.')) ir({ a: 'inicio' })
+  }
+
+  const barra = (
+    <header class="barra">
+      <button class="icono" aria-label="Salir de la sesión" onClick={salir}>
+        <Cerrar />
+      </button>
+      <div class="progreso-pasos" role="progressbar" aria-label="Pasos de la sesión" aria-valuemin={0} aria-valuemax={pasosTotales} aria-valuenow={pasoActual}>
+        {etapas
+          .filter((e) => e.tipo === 'paso')
+          .map((_, k) => (
+            <i key={k} class={k < pasoActual - (etapa.tipo === 'paso' && !entre ? 1 : 0) ? 'hecho' : ''} />
+          ))}
+      </div>
+      <button class="chip" onClick={cambiarNombres} aria-label={`Mostrar primero ${nombres === 'solfeo' ? 'las letras' : 'Do Re Mi'}`}>
+        {nombres === 'solfeo' ? 'Do = C' : 'C = Do'}
+      </button>
+      <button class="icono" aria-label={progreso.ajustes.silencio ? 'Activar sonido' : 'Silenciar'} aria-pressed={progreso.ajustes.silencio} onClick={cambiarSonido}>
+        {progreso.ajustes.silencio ? <Silencio /> : <Sonido />}
+      </button>
+    </header>
+  )
+
+  if (entre) {
+    return (
+      <main class="pantalla">
+        {barra}
+        <EntrePasos hecho={entre} siguiente={etapas[i + 1]} nombres={nombres} onSeguir={avanzar} />
+      </main>
+    )
+  }
+
+  if (etapa.tipo === 'intro') {
+    return (
+      <main class="pantalla">
+        {barra}
+        <Intro
+          leccion={leccion}
+          onEmpezar={() => {
+            const l = progreso.lecciones[leccion.id]
+            if (!l?.introVista) actualizar({ ...progreso, lecciones: { ...progreso.lecciones, [leccion.id]: { ...l, introVista: true } } })
+            avanzar()
+          }}
+        />
+      </main>
+    )
+  }
+
+  if (etapa.tipo === 'resumen') {
+    return (
+      <main class="pantalla">
+        {barra}
+        <Resumen
+          leccion={leccion}
+          hechos={hechos}
+          evaluacion={evaluacion}
+          insignias={insignias}
+          nombres={nombres}
+          racha={calcularRacha(progreso.fechasMeta, hoy).dias}
+          onReintentar={() => ir({ a: 'sesion', dia: ctx.dia, id: Date.now() })}
+          onInicio={() => ir({ a: 'inicio' })}
+        />
+      </main>
+    )
+  }
+
+  return (
+    <main class="pantalla" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+      {barra}
+      <Jugar
+        key={i}
+        paso={etapa.paso}
+        repaso={etapa.repaso}
+        leccion={leccion}
+        nombres={nombres}
+        onTerminar={(r) => terminarPaso(etapa.paso, r, etapa.repaso)}
+      />
+    </main>
+  )
+}
+
+/** Teclas blancas visibles según la orientación. */
+function blancasVisibles() {
+  return window.innerWidth > window.innerHeight && window.innerWidth >= 640 ? 15 : 8
+}
+
+function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; repaso?: boolean; leccion: Leccion; nombres: Nombres; onTerminar: (r: Resultado) => void }) {
+  const ej = useMemo(
+    () => new Ejercicio(paso, { rng: Math.random, blancas: blancasVisibles(), aprendido: [...aprendidoAntes(leccion.id), ...leccion.introduce.filter((x) => x.startsWith('nota:')).map((x) => x.slice(5))], pistas }),
+    [paso],
+  )
+  // Lo que se ve: la ronda queda en pantalla hasta que termina el destello del acierto.
+  const [vista, setVista] = useState(() => ({ ronda: ej.rondaActual, numero: ej.numeroRonda }))
+  const [marcas, setMarcas] = useState<Record<number, Marca>>({})
+  const [aviso, setAviso] = useState<{ tipo: 'bien' | 'mal'; texto: string } | null>(null)
+  const [bloqueado, setBloqueado] = useState(false)
+  const [ahora, setAhora] = useState(performance.now())
+  const inicio = useRef(performance.now())
+  const errores = useRef(0)
+  const timers = useRef<number[]>([])
+
+  useEffect(() => {
+    ej.iniciarRonda(inicio.current)
+    const t = setInterval(() => setAhora(performance.now()), 250)
+    return () => {
+      clearInterval(t)
+      timers.current.forEach(clearTimeout)
+    }
+  }, [ej])
+
+  const despues = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms))
+  const ronda = vista.ronda
+  const nombreAlAcertar = paso.nombreAlAcertar !== false
+
+  const tocar = (midi: number) => {
+    if (bloqueado) return
+    const ev = ej.tocar(midi, performance.now())
+    if (ev.tipo === 'error') {
+      errores.current++
+      tocarNota(midi, { error: true })
+      setMarcas((m) => ({ ...m, [midi]: { estado: 'mal' } }))
+      setAviso({ tipo: 'mal', texto: ev.pista! })
+      despues(450, () =>
+        setMarcas((m) => {
+          const n = { ...m }
+          if (n[midi]?.estado === 'mal') delete n[midi]
+          return n
+        }),
+      )
+      return
+    }
+    if (ev.tipo === 'repetida') {
+      tocarNota(midi, { duracion: 0.6 })
+      return
+    }
+    sonidoAcierto(midi)
+    const marca: Marca = { estado: 'ok', nombre: nombreAlAcertar ? par(claseDe(midi), nombres) : undefined }
+    setMarcas((m) => ({ ...m, [midi]: marca }))
+    if (ev.tipo === 'parcial') {
+      const faltan = ej.rondaActual.pendientes.length
+      setAviso({ tipo: 'bien', texto: `Bien. ${faltan === 1 ? 'Falta 1' : `Faltan ${faltan}`}.` })
+      return
+    }
+    setAviso({
+      tipo: 'bien',
+      texto: nombreAlAcertar ? `¡Eso! ${doble(claseDe(midi), nombres)}, ${segundos(ev.tiempoMs!)}.` : `¡Eso! ${segundos(ev.tiempoMs!)}.`,
+    })
+    setBloqueado(true)
+    despues(ev.terminado ? 700 : 550, () => {
+      setBloqueado(false)
+      setMarcas({})
+      if (ev.terminado) onTerminar(ej.resultado())
+      else {
+        ej.iniciarRonda(performance.now())
+        setVista({ ronda: ej.rondaActual, numero: ej.numeroRonda })
+      }
+    })
+  }
+
+  const tiempo = Math.max(0, ahora - inicio.current)
+  const pedido = paso.textoObjetivo ?? par(ronda.clase, nombres)[0]
+  const equivalente = paso.textoObjetivo ? '' : par(ronda.clase, nombres)[1]
+
+  return (
+    <>
+      <div class="stats">
+        <div class="stat">
+          <b>{reloj(tiempo)}</b>
+          <span>tiempo</span>
+        </div>
+        <div class={`stat ${errores.current ? 'mal' : ''}`}>
+          <b>{errores.current}</b>
+          <span>{errores.current === 1 ? 'error' : 'errores'}</span>
+        </div>
+        <div class="stat">
+          <b>
+            {vista.numero}/{ej.totalRondas}
+          </b>
+          <span>ronda</span>
+        </div>
+      </div>
+      <div class="pedido" aria-live="polite">
+        <p class="consigna">{repaso ? `Repaso de lo anterior. ${paso.consigna}` : paso.consigna}</p>
+        <h1 class={paso.textoObjetivo ? 'texto' : ''}>{pedido}</h1>
+        <p class="equivalente">{equivalente}</p>
+      </div>
+      <div class={`aviso ${aviso ? aviso.tipo : 'vacio'}`} role="status">
+        {aviso && (
+          <>
+            <span aria-hidden="true">{aviso.tipo === 'mal' ? '💡' : '✓'}</span>
+            <span>{aviso.texto}</span>
+          </>
+        )}
+      </div>
+      <span class="espacio" />
+      <Teclado teclas={ronda.ventana} marcas={marcas} onTocar={tocar} deshabilitado={bloqueado} />
+    </>
+  )
+}
+
+function Intro({ leccion, onEmpezar }: { leccion: Leccion; onEmpezar: () => void }) {
+  const notas = leccion.intro.ejemplo.notas.map(notaAMidi)
+  const desde = Math.min(...notas) - (Math.min(...notas) % 12)
+  const hasta = Math.max(...notas)
+  const teclas = ventanaTeclas(desde, Math.min(15, Math.max(8, blancasEntre(desde, hasta).length)))
+  const [sonando, setSonando] = useState<number | null>(null)
+  const timers = useRef<number[]>([])
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+
+  const escuchar = async () => {
+    await prepararAudio()
+    tocarSecuencia(notas, leccion.intro.ejemplo.bpm)
+    const paso = 60000 / leccion.intro.ejemplo.bpm
+    notas.forEach((m, k) => timers.current.push(window.setTimeout(() => setSonando(m), k * paso)))
+    timers.current.push(window.setTimeout(() => setSonando(null), notas.length * paso + 200))
+  }
+  const marcas: Record<number, Marca> = sonando !== null ? { [sonando]: { estado: 'ok' } } : {}
+
+  return (
+    <>
+      <section class="tarjeta">
+        <span class="etiqueta">
+          Día {leccion.dia}, lección {Number(leccion.id.slice(1))}
+        </span>
+        <h2 style={{ fontSize: '34px', margin: '14px 0 10px' }}>{leccion.titulo}</h2>
+        <p style={{ fontSize: '18px' }}>{leccion.intro.texto}</p>
+        <div style={{ marginTop: '16px' }} aria-hidden="true">
+          <Teclado teclas={teclas} marcas={marcas} onTocar={(m) => tocarNota(m)} alto="110px" />
+        </div>
+      </section>
+      <button class="boton2 fila" style={{ justifyContent: 'center' }} onClick={escuchar}>
+        <Play /> Escuchar ejemplo
+      </button>
+      <span class="espacio" />
+      <p class="suave" style={{ textAlign: 'center' }}>
+        {plural(leccion.pasos.length, 'paso', 'pasos')}, unos {leccion.minutos} minutos
+      </p>
+      <button class="boton" onClick={onEmpezar}>
+        Empezar
+      </button>
+    </>
+  )
+}
+
+function EntrePasos({ hecho, siguiente, nombres, onSeguir }: { hecho: Hecho; siguiente: Etapa | undefined; nombres: Nombres; onSeguir: () => void }) {
+  const r = hecho.resultado
+  const prom = r.tiemposMs.length ? r.tiemposMs.reduce((a, b) => a + b, 0) / r.tiemposMs.length : 0
+  const prox = siguiente?.tipo === 'paso' ? siguiente.paso : null
+  const textoProx = prox ? `${prox.consigna} ${prox.textoObjetivo ?? prox.objetivos.map((o) => par(o, nombres)[0]).join(', ')}` : null
+  return (
+    <>
+      <section class="tarjeta">
+        <h2 style={{ fontSize: '32px' }}>{hecho.repaso ? 'Repaso listo' : 'Paso listo'}</h2>
+        <div style={{ marginTop: '12px' }}>
+          <div class="renglon">
+            <span>Tiempo</span>
+            <b>{reloj(r.duracionMs)}</b>
+          </div>
+          <div class="renglon">
+            <span>Errores</span>
+            <b>{r.errores}</b>
+          </div>
+          <div class="renglon">
+            <span>Promedio por respuesta</span>
+            <b>{segundos(prom)}</b>
+          </div>
+          <div class="renglon">
+            <span>Puntos</span>
+            <b>{hecho.puntos}</b>
+          </div>
+        </div>
+      </section>
+      {textoProx && (
+        <p class="suave" style={{ textAlign: 'center' }}>
+          Sigue: {textoProx}
+          {prox?.tipo === 'mezcla' ? '. Esta mezcla decide la meta.' : ''}
+        </p>
+      )}
+      <span class="espacio" />
+      <button class="boton" onClick={onSeguir} autoFocus>
+        Seguir
+      </button>
+    </>
+  )
+}
+
+function Resumen(props: {
+  leccion: Leccion
+  hechos: Hecho[]
+  evaluacion?: EvaluacionMeta
+  insignias: string[]
+  nombres: Nombres
+  racha: number
+  onReintentar: () => void
+  onInicio: () => void
+}) {
+  const { leccion, hechos, evaluacion: ev, nombres } = props
+  const meta = leccion.meta
+  const total = hechos.reduce((a, h) => a + h.resultado.duracionMs, 0)
+  const errores = hechos.reduce((a, h) => a + h.resultado.errores, 0)
+  const puntos = hechos.reduce((a, h) => a + h.puntos, 0)
+
+  // Errores agrupados: "Tocaste Re (D) en vez de Do (C)".
+  const grupos = new Map<string, number>()
+  for (const h of hechos) {
+    for (const e of h.resultado.erroresDetalle) {
+      const pedido = h.paso.textoObjetivo ?? doble(e.pedido, nombres)
+      const tocado = h.paso.textoObjetivo ? (esNegra(notaAMidi(`${e.tocado}4`)) ? 'una negra del otro grupo' : 'una blanca') : doble(e.tocado, nombres)
+      const k = `Tocaste ${tocado} en vez de ${pedido}`
+      grupos.set(k, (grupos.get(k) ?? 0) + 1)
+    }
+  }
+  const lista = [...grupos.entries()].sort((a, b) => b[1] - a[1])
+  const cumplida = !!ev?.cumplida
+  const promTxt = ev ? segundos(ev.promedioS * 1000) : '-'
+
+  return (
+    <>
+      <section class={`veredicto ${cumplida ? 'bien' : 'mal'}`} role="status">
+        <h2>{cumplida ? 'Meta cumplida' : 'Meta no cumplida'}</h2>
+        <p style={{ marginTop: '4px' }}>
+          En la mezcla: {promTxt} por nota y {plural(ev?.errores ?? 0, 'error', 'errores')}. La meta es {segundos(meta.maxPromedioS * 1000)} y{' '}
+          {plural(meta.maxErrores, 'error', 'errores')} como máximo.
+          {!cumplida && ev && (ev.motivos.includes('errores') ? ' Bajá un poco la velocidad y buscá el patrón antes de tocar.' : ' Ya sabés dónde están: ahora es cuestión de soltura.')}
+        </p>
+      </section>
+      <section class="tarjeta" style={{ padding: '8px 16px' }}>
+        <div class="renglon">
+          <span>Tiempo total</span>
+          <b>{reloj(total)}</b>
+        </div>
+        <div class="renglon">
+          <span>Errores en la sesión</span>
+          <b>{errores}</b>
+        </div>
+        <div class="renglon">
+          <span>Puntos</span>
+          <b>{puntos}</b>
+        </div>
+        <div class="renglon">
+          <span>Racha</span>
+          <b>{plural(props.racha, 'día', 'días')}</b>
+        </div>
+      </section>
+      {lista.length > 0 && (
+        <section class="tarjeta" style={{ padding: '12px 16px' }}>
+          <h3 style={{ fontSize: '20px' }}>Tus errores</h3>
+          {lista.map(([t, n]) => (
+            <div class="renglon" key={t}>
+              <span>{t}</span>
+              <b>×{n}</b>
+            </div>
+          ))}
+        </section>
+      )}
+      {props.insignias.length > 0 && (
+        <section class="tarjeta" style={{ padding: '12px 16px' }}>
+          <h3 style={{ fontSize: '20px' }}>Insignias nuevas</h3>
+          {props.insignias.map((x) => (
+            <div class="renglon" key={x}>
+              <span>🏅 {nombreInsignia(x)}</span>
+            </div>
+          ))}
+        </section>
+      )}
+      <span class="espacio" />
+      {cumplida ? (
+        <>
+          <button class="boton2" onClick={props.onReintentar}>
+            Otra sesión
+          </button>
+          <button class="boton" onClick={props.onInicio}>
+            Volver al inicio
+          </button>
+        </>
+      ) : (
+        <>
+          <button class="boton2" onClick={props.onInicio}>
+            Volver al inicio
+          </button>
+          <button class="boton" onClick={props.onReintentar}>
+            Reintentar
+          </button>
+        </>
+      )}
+    </>
+  )
+}

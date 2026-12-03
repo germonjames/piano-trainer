@@ -1,0 +1,721 @@
+{
+ "inicio": "2026-12-03",
+ "dias": [
+  {
+   "dia": 1,
+   "fase": 1,
+   "repaso": false,
+   "fecha": "2026-12-03",
+   "lecciones": [
+    {
+     "id": "L01",
+     "titulo": "Negras y Do"
+    },
+    {
+     "id": "L02",
+     "titulo": "Fa"
+    }
+   ]
+  },
+  {
+   "dia": 2,
+   "fase": 1,
+   "repaso": false,
+   "fecha": "2026-12-04",
+   "lecciones": [
+    {
+     "id": "L03",
+     "titulo": "Las 7 notas blancas"
+    }
+   ]
+  },
+  {
+   "dia": 3,
+   "fase": 1,
+   "repaso": false,
+   "fecha": "2026-12-05",
+   "lecciones": [
+    {
+     "id": "L04",
+     "titulo": "Negras con nombre: sostenidos y bemoles"
+    },
+    {
+     "id": "L05",
+     "titulo": "Tono y semitono"
+    }
+   ]
+  },
+  {
+   "dia": 4,
+   "fase": 1,
+   "repaso": false,
+   "fecha": "2026-12-06",
+   "lecciones": [
+    {
+     "id": "L06",
+     "titulo": "Clave de sol: de Do a Sol"
+    },
+    {
+     "id": "L07",
+     "titulo": "Mezcla de blancas y negras"
+    }
+   ]
+  },
+  {
+   "dia": 5,
+   "fase": 1,
+   "repaso": false,
+   "fecha": "2026-12-07",
+   "lecciones": [
+    {
+     "id": "L08",
+     "titulo": "Clave de sol: líneas y espacios hasta el Fa agudo"
+    },
+    {
+     "id": "L09",
+     "titulo": "Intervalos: segunda y tercera"
+    }
+   ]
+  },
+  {
+   "dia": 6,
+   "fase": 1,
+   "repaso": false,
+   "fecha": "2026-12-08",
+   "lecciones": [
+    {
+     "id": "L10",
+     "titulo": "Clave de fa: 5 notas"
+    },
+    {
+     "id": "L11",
+     "titulo": "Intervalos: cuarta y quinta"
+    }
+   ]
+  },
+  {
+   "dia": 7,
+   "fase": 1,
+   "repaso": true,
+   "fecha": "2026-12-09",
+   "lecciones": [
+    {
+     "id": "L12",
+     "titulo": "Repaso de la semana y test de lectura"
+    }
+   ]
+  },
+  {
+   "dia": 8,
+   "fase": 1,
+   "repaso": false,
+   "fecha": "2026-12-10",
+   "lecciones": [
+    {
+     "id": "L13",
+     "titulo": "Acorde mayor (4 + 3 semitonos)"
+    },
+    {
+     "id": "L14",
+     "titulo": "Oído: mayor contra menor"
+    }
+   ]
+  },
+  {
+   "dia": 9,
+   "fase": 1,
+   "repaso": false,
+   "fecha": "2026-12-11",
+   "lecciones": [
+    {
+     "id": "L15",
+     "titulo": "Acorde menor (3 + 4 semitonos)"
+    },
+    {
+     "id": "L16",
+     "titulo": "Mayores y menores en las 7 raíces blancas"
+    }
+   ]
+  },
+  {
+   "dia": 10,
+   "fase": 1,
+   "repaso": false,
+   "fecha": "2026-12-12",
+   "lecciones": [
+    {
+     "id": "L17",
+     "titulo": "Mayores en las 12 raíces"
+    },
+    {
+     "id": "L18",
+     "titulo": "Oído: intervalos de segunda y tercera"
+    }
+   ]
+  },
+  {
+   "dia": 11,
+   "fase": 1,
+   "repaso": false,
+   "fecha": "2026-12-13",
+   "lecciones": [
+    {
+     "id": "L19",
+     "titulo": "Menores en las 12 raíces"
+    },
+    {
+     "id": "L20",
+     "titulo": "Inversiones: raíz, primera y segunda"
+    }
+   ]
+  },
+  {
+   "dia": 12,
+   "fase": 1,
+   "repaso": false,
+   "fecha": "2026-12-14",
+   "lecciones": [
+    {
+     "id": "L21",
+     "titulo": "Escala mayor (T T S T T T S)"
+    },
+    {
+     "id": "L22",
+     "titulo": "Los acordes de Do mayor por grado"
+    }
+   ]
+  },
+  {
+   "dia": 13,
+   "fase": 1,
+   "repaso": false,
+   "fecha": "2026-12-15",
+   "lecciones": [
+    {
+     "id": "L23",
+     "titulo": "Progresión I-V-vi-IV en 3 tonalidades"
+    },
+    {
+     "id": "L24",
+     "titulo": "Oído: reconocer la progresión"
+    }
+   ]
+  },
+  {
+   "dia": 14,
+   "fase": 1,
+   "repaso": true,
+   "fecha": "2026-12-16",
+   "lecciones": [
+    {
+     "id": "L25",
+     "titulo": "Examen de fase 1: leer, construir acordes y oído"
+    }
+   ]
+  },
+  {
+   "dia": 15,
+   "fase": 2,
+   "repaso": false,
+   "fecha": "2026-12-17",
+   "lecciones": [
+    {
+     "id": "L26",
+     "titulo": "Mano derecha en posición de Do: 5 notas"
+    }
+   ]
+  },
+  {
+   "dia": 16,
+   "fase": 2,
+   "repaso": false,
+   "fecha": "2026-12-18",
+   "lecciones": [
+    {
+     "id": "L27",
+     "titulo": "Mano izquierda: 5 notas en clave de fa"
+    }
+   ]
+  },
+  {
+   "dia": 17,
+   "fase": 2,
+   "repaso": false,
+   "fecha": "2026-12-19",
+   "lecciones": [
+    {
+     "id": "L28",
+     "titulo": "Acordes de Do, Fa y Sol con la derecha"
+    }
+   ]
+  },
+  {
+   "dia": 18,
+   "fase": 2,
+   "repaso": false,
+   "fecha": "2026-12-20",
+   "lecciones": [
+    {
+     "id": "L29",
+     "titulo": "Cambios Do-Fa-Sol-Do sin mirar, a 60 bpm"
+    }
+   ]
+  },
+  {
+   "dia": 19,
+   "fase": 2,
+   "repaso": false,
+   "fecha": "2026-12-21",
+   "lecciones": [
+    {
+     "id": "L30",
+     "titulo": "Acordes menores: La, Re y Mi"
+    }
+   ]
+  },
+  {
+   "dia": 20,
+   "fase": 2,
+   "repaso": false,
+   "fecha": "2026-12-22",
+   "lecciones": [
+    {
+     "id": "L31",
+     "titulo": "Do-Sol-La menor-Fa (I-V-vi-IV) en Do"
+    }
+   ]
+  },
+  {
+   "dia": 21,
+   "fase": 2,
+   "repaso": true,
+   "fecha": "2026-12-23",
+   "lecciones": [
+    {
+     "id": "L32",
+     "titulo": "Repaso y grabación de 1 minuto para escucharte"
+    }
+   ]
+  },
+  {
+   "dia": 22,
+   "fase": 2,
+   "repaso": false,
+   "fecha": "2026-12-24",
+   "lecciones": [
+    {
+     "id": "L33",
+     "titulo": "Inversiones para cambiar de acorde con poco movimiento"
+    }
+   ]
+  },
+  {
+   "dia": 23,
+   "fase": 2,
+   "repaso": false,
+   "fecha": "2026-12-25",
+   "lecciones": [
+    {
+     "id": "L34",
+     "titulo": "I-V-vi-IV en Sol y en Fa"
+    }
+   ]
+  },
+  {
+   "dia": 24,
+   "fase": 2,
+   "repaso": false,
+   "fecha": "2026-12-26",
+   "lecciones": [
+    {
+     "id": "L35",
+     "titulo": "Izquierda con la fundamental, derecha con el acorde"
+    }
+   ]
+  },
+  {
+   "dia": 25,
+   "fase": 2,
+   "repaso": false,
+   "fecha": "2026-12-27",
+   "lecciones": [
+    {
+     "id": "L36",
+     "titulo": "Ritmo: patrón de negras y de corcheas"
+    }
+   ]
+  },
+  {
+   "dia": 26,
+   "fase": 2,
+   "repaso": false,
+   "fecha": "2026-12-28",
+   "lecciones": [
+    {
+     "id": "L37",
+     "titulo": "Primera canción simple con acordes, elegida por vos"
+    }
+   ]
+  },
+  {
+   "dia": 27,
+   "fase": 2,
+   "repaso": false,
+   "fecha": "2026-12-29",
+   "lecciones": [
+    {
+     "id": "L38",
+     "titulo": "Mayores y menores en las 12 raíces, con ritmo"
+    }
+   ]
+  },
+  {
+   "dia": 28,
+   "fase": 2,
+   "repaso": true,
+   "fecha": "2026-12-30",
+   "lecciones": [
+    {
+     "id": "L39",
+     "titulo": "Examen de fase 2: I-V-vi-IV en 3 tonalidades a 80 bpm"
+    }
+   ]
+  },
+  {
+   "dia": 29,
+   "fase": 3,
+   "repaso": false,
+   "fecha": "2026-12-31",
+   "lecciones": [
+    {
+     "id": "L40",
+     "titulo": "Séptimas: mayor 7 y menor 7"
+    }
+   ]
+  },
+  {
+   "dia": 30,
+   "fase": 3,
+   "repaso": false,
+   "fecha": "2027-01-01",
+   "lecciones": [
+    {
+     "id": "L41",
+     "titulo": "Acordes m7 en 7 raíces"
+    }
+   ]
+  },
+  {
+   "dia": 31,
+   "fase": 3,
+   "repaso": false,
+   "fecha": "2027-01-02",
+   "lecciones": [
+    {
+     "id": "L42",
+     "titulo": "ii-V-I en Do"
+    }
+   ]
+  },
+  {
+   "dia": 32,
+   "fase": 3,
+   "repaso": false,
+   "fecha": "2027-01-03",
+   "lecciones": [
+    {
+     "id": "L43",
+     "titulo": "i-VI-III-VII en La menor"
+    }
+   ]
+  },
+  {
+   "dia": 33,
+   "fase": 3,
+   "repaso": false,
+   "fecha": "2027-01-04",
+   "lecciones": [
+    {
+     "id": "L44",
+     "titulo": "Arpegios y ritmo sincopado"
+    }
+   ]
+  },
+  {
+   "dia": 34,
+   "fase": 3,
+   "repaso": false,
+   "fecha": "2027-01-05",
+   "lecciones": [
+    {
+     "id": "L45",
+     "titulo": "ii-V-I en 3 tonalidades"
+    }
+   ]
+  },
+  {
+   "dia": 35,
+   "fase": 3,
+   "repaso": true,
+   "fecha": "2027-01-06",
+   "lecciones": [
+    {
+     "id": "L46",
+     "titulo": "Repaso y grabación"
+    }
+   ]
+  },
+  {
+   "dia": 36,
+   "fase": 3,
+   "repaso": false,
+   "fecha": "2027-01-07",
+   "lecciones": [
+    {
+     "id": "L47",
+     "titulo": "Escala de Do mayor, una octava con la derecha"
+    }
+   ]
+  },
+  {
+   "dia": 37,
+   "fase": 3,
+   "repaso": false,
+   "fecha": "2027-01-08",
+   "lecciones": [
+    {
+     "id": "L48",
+     "titulo": "Escalas de Sol y Fa mayor"
+    }
+   ]
+  },
+  {
+   "dia": 38,
+   "fase": 3,
+   "repaso": false,
+   "fecha": "2027-01-09",
+   "lecciones": [
+    {
+     "id": "L49",
+     "titulo": "Escala menor natural de La"
+    }
+   ]
+  },
+  {
+   "dia": 39,
+   "fase": 3,
+   "repaso": false,
+   "fecha": "2027-01-10",
+   "lecciones": [
+    {
+     "id": "L50",
+     "titulo": "Melodía con la derecha y acordes con la izquierda"
+    }
+   ]
+  },
+  {
+   "dia": 40,
+   "fase": 3,
+   "repaso": false,
+   "fecha": "2027-01-11",
+   "lecciones": [
+    {
+     "id": "L51",
+     "titulo": "Leer una melodía de 8 compases en clave de sol"
+    }
+   ]
+  },
+  {
+   "dia": 41,
+   "fase": 3,
+   "repaso": false,
+   "fecha": "2027-01-12",
+   "lecciones": [
+    {
+     "id": "L52",
+     "titulo": "Improvisar con notas de la escala sobre una progresión"
+    }
+   ]
+  },
+  {
+   "dia": 42,
+   "fase": 3,
+   "repaso": true,
+   "fecha": "2027-01-13",
+   "lecciones": [
+    {
+     "id": "L53",
+     "titulo": "Examen de fase 3"
+    }
+   ]
+  },
+  {
+   "dia": 43,
+   "fase": 4,
+   "repaso": false,
+   "fecha": "2027-01-14",
+   "lecciones": [
+    {
+     "id": "L54",
+     "titulo": "Acordes en Ableton: escribir Do-Sol-La menor-Fa en un clip MIDI"
+    }
+   ]
+  },
+  {
+   "dia": 44,
+   "fase": 4,
+   "repaso": false,
+   "fecha": "2027-01-15",
+   "lecciones": [
+    {
+     "id": "L55",
+     "titulo": "Inversiones y conducción de voces en el clip"
+    }
+   ]
+  },
+  {
+   "dia": 45,
+   "fase": 4,
+   "repaso": false,
+   "fecha": "2027-01-16",
+   "lecciones": [
+    {
+     "id": "L56",
+     "titulo": "Línea de bajo sobre los acordes"
+    }
+   ]
+  },
+  {
+   "dia": 46,
+   "fase": 4,
+   "repaso": false,
+   "fecha": "2027-01-17",
+   "lecciones": [
+    {
+     "id": "L57",
+     "titulo": "Melodía sobre acordes"
+    }
+   ]
+  },
+  {
+   "dia": 47,
+   "fase": 4,
+   "repaso": false,
+   "fecha": "2027-01-18",
+   "lecciones": [
+    {
+     "id": "L58",
+     "titulo": "Patrones de acompañamiento"
+    }
+   ]
+  },
+  {
+   "dia": 48,
+   "fase": 4,
+   "repaso": false,
+   "fecha": "2027-01-19",
+   "lecciones": [
+    {
+     "id": "L59",
+     "titulo": "Grabar desde el teclado en Ableton"
+    }
+   ]
+  },
+  {
+   "dia": 49,
+   "fase": 4,
+   "repaso": true,
+   "fecha": "2027-01-20",
+   "lecciones": [
+    {
+     "id": "L60",
+     "titulo": "Repaso y grabación"
+    }
+   ]
+  },
+  {
+   "dia": 50,
+   "fase": 4,
+   "repaso": false,
+   "fecha": "2027-01-21",
+   "lecciones": [
+    {
+     "id": "L61",
+     "titulo": "Modo dórico"
+    }
+   ]
+  },
+  {
+   "dia": 51,
+   "fase": 4,
+   "repaso": false,
+   "fecha": "2027-01-22",
+   "lecciones": [
+    {
+     "id": "L62",
+     "titulo": "Progresiones típicas de música electrónica: i-VI-III-VII e i-iv-v"
+    }
+   ]
+  },
+  {
+   "dia": 52,
+   "fase": 4,
+   "repaso": false,
+   "fecha": "2027-01-23",
+   "lecciones": [
+    {
+     "id": "L63",
+     "titulo": "Loop de 8 compases completo"
+    }
+   ]
+  },
+  {
+   "dia": 53,
+   "fase": 4,
+   "repaso": false,
+   "fecha": "2027-01-24",
+   "lecciones": [
+    {
+     "id": "L64",
+     "titulo": "Acordes add9 y tensiones"
+    }
+   ]
+  },
+  {
+   "dia": 54,
+   "fase": 4,
+   "repaso": false,
+   "fecha": "2027-01-25",
+   "lecciones": [
+    {
+     "id": "L65",
+     "titulo": "Tema de 16 compases"
+    }
+   ]
+  },
+  {
+   "dia": 55,
+   "fase": 4,
+   "repaso": false,
+   "fecha": "2027-01-26",
+   "lecciones": [
+    {
+     "id": "L66",
+     "titulo": "Leer una partitura simple con la mano derecha"
+    }
+   ]
+  },
+  {
+   "dia": 56,
+   "fase": 4,
+   "repaso": true,
+   "fecha": "2027-01-27",
+   "lecciones": [
+    {
+     "id": "L67",
+     "titulo": "Examen final y plan siguiente"
+    }
+   ]
+  }
+ ]
+}

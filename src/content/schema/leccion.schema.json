@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Lección del Piano Trainer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "dia", "fase", "titulo", "minutos", "intro", "pasos", "meta", "introduce"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^L\\d{2}$" },
+    "dia": { "type": "integer", "minimum": 1, "maximum": 56 },
+    "fase": { "enum": [1, 2, 3, 4] },
+    "titulo": { "type": "string", "minLength": 1 },
+    "minutos": { "type": "number", "minimum": 3, "maximum": 6 },
+    "intro": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["texto", "ejemplo"],
+      "properties": {
+        "texto": { "type": "string", "minLength": 20, "maxLength": 320 },
+        "ejemplo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["notas", "bpm"],
+          "properties": {
+            "notas": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+            "bpm": { "type": "number", "minimum": 30, "maximum": 200 }
+          }
+        }
+      }
+    },
+    "pasos": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "tipo", "consigna", "objetivos", "rondas"],
+        "properties": {
+          "id": { "type": "string" },
+          "tipo": { "enum": ["tocar-tecla", "encontrar-notas", "mezcla", "leer-pentagrama", "construir-acorde", "oido", "midi"] },
+          "consigna": { "type": "string" },
+          "objetivos": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "textoObjetivo": { "type": "string" },
+          "nombreAlAcertar": { "type": "boolean" },
+          "rondas": { "type": "integer", "minimum": 1, "maximum": 30 },
+          "rango": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 },
+          "incluirAprendido": { "type": "boolean" },
+          "pistas": { "type": "object", "additionalProperties": { "type": "string" } }
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["paso", "maxPromedioS", "maxErrores"],
+      "properties": {
+        "paso": { "type": "string" },
+        "maxPromedioS": { "type": "number", "exclusiveMinimum": 0 },
+        "maxErrores": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "introduce": { "type": "array", "items": { "type": "string", "pattern": "^(nota|acorde|intervalo):" } }
+  }
+}

@@ -1,0 +1,41 @@
+// Guardado local en IndexedDB y exportar/importar un archivo JSON.
+import { openDB } from 'idb'
+import { progresoInicial, validarImportado, type Progreso } from '../core/progreso'
+
+const db = () =>
+  openDB('piano-trainer', 1, {
+    upgrade(d) {
+      d.createObjectStore('estado')
+    },
+  })
+
+export async function cargar(): Promise<Progreso> {
+  try {
+    const p = await (await db()).get('estado', 'progreso')
+    const v = p ? validarImportado(p) : progresoInicial()
+    return typeof v === 'string' ? progresoInicial() : v
+  } catch {
+    return progresoInicial()
+  }
+}
+
+export async function guardar(p: Progreso): Promise<void> {
+  await (await db()).put('estado', p, 'progreso')
+}
+
+export function exportar(p: Progreso, hoy: string) {
+  const blob = new Blob([JSON.stringify({ app: 'piano-trainer', exportado: hoy, progreso: p }, null, 1)], { type: 'application/json' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = `piano-trainer-${hoy}.json`
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+}
+
+export async function leerArchivo(f: File): Promise<Progreso | string> {
+  try {
+    return validarImportado(JSON.parse(await f.text()))
+  } catch {
+    return 'No pude leer el archivo. Tiene que ser el .json que exporta la app.'
+  }
+}

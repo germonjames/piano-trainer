@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest'
+import { Ejercicio, evaluarMeta, rngSemilla } from '../src/core/motor'
+import { claseDe } from '../src/core/teoria'
+import type { Paso } from '../src/core/tipos'
+
+const base = (p: Partial<Paso>): Paso => ({ id: 'p', tipo: 'tocar-tecla', consigna: '', objetivos: ['C'], rondas: 3, ...p })
+const opc = { rng: rngSemilla(1), blancas: 8, pistas: { C: 'Mirá los grupos de 2 negras.', '*': 'genérica' } }
+
+function teclaDe(e: Ejercicio, clase: string) {
+  return e.rondaActual.ventana.find((m) => claseDe(m) === clase)!
+}
+
+describe('motor de ejercicios', () => {
+  it('acierta, avanza y termina', () => {
+    const e = new Ejercicio(base({}), opc)
+    e.iniciarRonda(0)
+    expect(e.tocar(teclaDe(e, 'C'), 1500).tipo).toBe('acierto')
+    expect(e.numeroRonda).toBe(2)
+    e.tocar(teclaDe(e, 'C'), 3000)
+    const ult = e.tocar(teclaDe(e, 'C'), 4000)
+    expect(ult.terminado).toBe(true)
+    const r = e.resultado()
+    expect(r.aciertos).toBe(3)
+    expect(r.tiemposMs).toEqual([1500, 1500, 1000])
+    expect(r.duracionMs).toBe(4000)
+  })
+  it('el error da pista sin revelar y no avanza', () => {
+    const e = new Ejercicio(base({}), opc)
+    e.iniciarRonda(0)
+    const ev = e.tocar(teclaDe(e, 'D'), 500)
+    expect(ev.tipo).toBe('error')
+    expect(ev.pista).toBe('Mirá los grupos de 2 negras.')
+    expect(ev.pista).not.toMatch(/Do|C\b/)
+    expect(e.numeroRonda).toBe(1)
+    e.tocar(teclaDe(e, 'C'), 2000)
+    const r = e.resultado()
+    expect(r.errores).toBe(1)
+    expect(r.erroresDetalle).toEqual([{ pedido: 'C', tocado: 'D' }])
+    expect(r.porClase[0]).toEqual({ clase: 'C', tiempoMs: 2000, conError: true })
+  })
+  it('la ventana cambia entre rondas y siempre contiene el objetivo', () => {
+    const e = new Ejercicio(base({ rondas: 20, objetivos: ['C', 'F', 'G'] }), { ...opc, rng: rngSemilla(7) })
+    e.iniciarRonda(0)
+    let prev = -1
+    for (let i = 0; i < 20; i++) {
+      const r = e.rondaActual
+      expect(r.ventana[0]).not.toBe(prev)
+      prev = r.ventana[0]
+      expect(r.ventana.some((m) => claseDe(m) === r.clase)).toBe(true)
+      e.tocar(teclaDe(e, r.clase), i * 1000)
+    }
+    expect(e.terminado).toBe(true)
+  })
+  it('no repite el mismo objetivo dos rondas seguidas', () => {
+    const e = new Ejercicio(base({ rondas: 30, objetivos: ['C', 'F'] }), { ...opc, rng: rngSemilla(3) })
+    let prev = ''
+    for (let i = 0; i < 30; i++) {
+      expect(e.rondaActual.clase).not.toBe(prev)
+      prev = e.rondaActual.clase
+      e.tocar(teclaDe(e, prev), i)
+    }
+  })
+  it('encontrar-notas pide todas las teclas de esa nota', () => {
+    const e = new Ejercicio(base({ tipo: 'encontrar-notas', rondas: 1, rango: ['C4', 'C5'] }), opc)
+    expect(e.rondaActual.pendientes).toEqual([60, 72])
+    expect(e.tocar(60, 100).tipo).toBe('parcial')
+    expect(e.tocar(60, 200).tipo).toBe('repetida')
+    expect(e.tocar(72, 300).tipo).toBe('acierto')
+    expect(e.terminado).toBe(true)
+  })
+  it('objetivo de grupo: cualquier negra del grupo de 2 vale', () => {
+    const e = new Ejercicio(base({ objetivos: ['C#', 'D#'], textoObjetivo: 'una negra del grupo de 2', rondas: 2 }), opc)
+    expect(e.tocar(teclaDe(e, 'D#'), 100).tipo).toBe('acierto')
+    expect(e.tocar(teclaDe(e, 'F#'), 200).tipo).toBe('error')
+  })
+  it('la mezcla suma lo aprendido', () => {
+    const e = new Ejercicio(base({ tipo: 'mezcla', objetivos: ['F'], incluirAprendido: true }), { ...opc, aprendido: ['C', 'F'] })
+    expect(e.pool.sort()).toEqual(['C', 'F'])
+  })
+  it('evalúa la meta por promedio y errores', () => {
+    const r = { pasoId: 'p', aciertos: 3, errores: 1, tiemposMs: [2000, 3000, 4000], erroresDetalle: [], duracionMs: 9000, porClase: [] }
+    expect(evaluarMeta({ paso: 'p', maxPromedioS: 3, maxErrores: 2 }, r)).toMatchObject({ cumplida: true, promedioS: 3 })
+    expect(evaluarMeta({ paso: 'p', maxPromedioS: 2.5, maxErrores: 0 }, r)).toMatchObject({ cumplida: false, motivos: ['tiempo', 'errores'] })
+  })
+})

@@ -1,0 +1,19 @@
+{
+  "id": "L02",
+  "dia": 1,
+  "fase": 1,
+  "titulo": "Fa",
+  "minutos": 4,
+  "intro": {
+    "texto": "Fa (F) es la blanca justo a la izquierda de cada grupo de 3 negras. Con Do y Fa ya tenés dos puntos fijos para ubicarte en todo el teclado.",
+    "ejemplo": { "notas": ["F3", "F4", "C4", "F4"], "bpm": 80 }
+  },
+  "pasos": [
+    { "id": "fa", "tipo": "tocar-tecla", "consigna": "Encontrá", "objetivos": ["F"], "rondas": 8 },
+    { "id": "todos-los-fa", "tipo": "encontrar-notas", "consigna": "Tocá todos los", "objetivos": ["F"], "rondas": 3, "rango": ["C3", "C6"] },
+    { "id": "do-o-fa", "tipo": "tocar-tecla", "consigna": "Encontrá", "objetivos": ["C", "F"], "rondas": 8 },
+    { "id": "mezcla", "tipo": "mezcla", "consigna": "Encontrá", "objetivos": ["F"], "incluirAprendido": true, "rondas": 12, "rango": ["C2", "C7"] }
+  ],
+  "meta": { "paso": "mezcla", "maxPromedioS": 3, "maxErrores": 2 },
+  "introduce": ["nota:F"]
+}

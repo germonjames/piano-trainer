@@ -1,0 +1,51 @@
+# Piano Trainer
+
+App para aprender piano en 56 días con 3 sesiones cortas por día. Funciona en el
+celular, se instala como app y anda sin conexión. El progreso se guarda solo en el
+dispositivo.
+
+## Usarla en el celular
+
+1. Abrí la dirección de la app (ver "Publicar").
+2. **iPhone (Safari):** botón Compartir, después "Agregar a pantalla de inicio".
+3. **Android (Chrome):** menú de los tres puntos, después "Instalar app" o "Agregar a la pantalla principal".
+4. Abrila una vez con conexión. Desde ahí funciona sin internet.
+
+Si en el iPhone no suena, sacá el modo silencio del costado del teléfono.
+
+Para pasar el progreso a otro dispositivo: Ajustes, "Exportar progreso", y en el
+otro dispositivo "Importar progreso" con ese archivo.
+
+## Desarrollo
+
+```bash
+npm install
+npm run dev        # servidor local, también accesible desde el celular en la misma red
+npm test           # pruebas de teoría, motor, planificador, puntos, racha y contenido
+npm run test:e2e   # pruebas en navegador con viewport de celular
+```
+
+## Publicar
+
+**GitHub Pages** (la app queda en `https://<usuario>.github.io/piano-trainer/`):
+
+1. Creá un repositorio público llamado `piano-trainer` y subí este código.
+2. Corré `npm run deploy`. Prueba, compila y publica en la rama `gh-pages`.
+3. En GitHub: Settings, Pages, origen "Deploy from a branch", rama `gh-pages`.
+
+Si el repositorio tiene otro nombre: `BASE=/<nombre>/ npm run build` antes de publicar.
+
+**Netlify:** conectá el repositorio. `netlify.toml` ya tiene el comando y la carpeta.
+
+## Contenido
+
+- `src/content/plan.json`: los 56 días y las 67 lecciones.
+- `src/content/dia-XX/leccion-YY.json`: cada lección. El esquema está en `src/content/schema/`.
+- `src/content/pistas.json`: pistas generales por nota, sin revelar la respuesta.
+- Para escribir lecciones nuevas: skill `.claude/skills/piano-lesson-author`.
+
+## Licencias
+
+Muestras de piano: Salamander Grand Piano, CC BY 3.0. Detalle en
+`public/audio/LICENCIA-AUDIO.md`. Tipografías Bricolage Grotesque y Atkinson
+Hyperlegible, licencia SIL Open Font.

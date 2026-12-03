@@ -1,0 +1,38 @@
+{
+  "id": "L01",
+  "dia": 1,
+  "fase": 1,
+  "titulo": "Negras y Do",
+  "minutos": 4,
+  "intro": {
+    "texto": "Las teclas negras vienen en grupos de 2 y de 3. Do (C) es la blanca justo a la izquierda de cada grupo de 2. Hay un Do en cada octava.",
+    "ejemplo": { "notas": ["C3", "C4", "C5"], "bpm": 80 }
+  },
+  "pasos": [
+    {
+      "id": "grupo-2",
+      "tipo": "tocar-tecla",
+      "consigna": "Tocá",
+      "objetivos": ["C#", "D#"],
+      "textoObjetivo": "una negra del grupo de 2",
+      "nombreAlAcertar": false,
+      "rondas": 5,
+      "pistas": { "*": "Buscá dos negras juntas, no tres." }
+    },
+    {
+      "id": "grupo-3",
+      "tipo": "tocar-tecla",
+      "consigna": "Tocá",
+      "objetivos": ["F#", "G#", "A#"],
+      "textoObjetivo": "una negra del grupo de 3",
+      "nombreAlAcertar": false,
+      "rondas": 5,
+      "pistas": { "*": "Buscá tres negras juntas." }
+    },
+    { "id": "do", "tipo": "tocar-tecla", "consigna": "Encontrá", "objetivos": ["C"], "rondas": 8 },
+    { "id": "todos-los-do", "tipo": "encontrar-notas", "consigna": "Tocá todos los", "objetivos": ["C"], "rondas": 3, "rango": ["C3", "C6"] },
+    { "id": "mezcla", "tipo": "mezcla", "consigna": "Encontrá", "objetivos": ["C"], "rondas": 10, "rango": ["C2", "C7"] }
+  ],
+  "meta": { "paso": "mezcla", "maxPromedioS": 3, "maxErrores": 2 },
+  "introduce": ["nota:C"]
+}
