@@ -7,7 +7,7 @@ import { FASES, fechaCorta } from '../ui/textos'
 const ESTADO: Record<string, string> = { cumplido: 'Cumplido', disponible: 'Disponible', manana: 'Se abre mañana', bloqueado: 'Bloqueado' }
 
 export function Mapa({ progreso, hoy, ir }: Ctx) {
-  const estados = estadoDias(plan, progreso.dias, hoy)
+  const estados = estadoDias(plan, progreso.dias, hoy, progreso.adelantos)
   const actual = diaDeHoy(estados).dia
   return (
     <main class="pantalla">

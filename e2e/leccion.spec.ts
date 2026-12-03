@@ -90,7 +90,8 @@ test('día 1: lección 1 completa, con error, pista, resumen y progreso guardado
   await jugarHastaResumen(page)
   await expect(page.locator('.veredicto h2')).toHaveText('Meta cumplida')
   await page.getByRole('button', { name: 'Volver al inicio' }).click()
-  await expect(page.getByText('Día 1 cumplido. El día 2 se abre mañana.')).toBeVisible()
+  await expect(page.getByText(/Día 1 cumplido\. Conviene dejar el día 2 para mañana/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Adelantar el día 2' })).toBeVisible()
 
   // Mapa: día 2 se abre mañana, día 3 bloqueado, día 7 de repaso
   await page.getByRole('button', { name: /mapa/ }).click()
@@ -180,4 +181,24 @@ test('salir de una sesión pide confirmación dentro de la app', async ({ page }
   await page.getByRole('button', { name: 'Salir', exact: true }).click()
   await expect(page.getByRole('heading', { name: /Día 1/ })).toBeVisible()
   await expect(page.locator('.sesion.hecha')).toHaveCount(0)
+})
+
+test('se puede adelantar el día 2 el mismo día, una sola vez', async ({ page }) => {
+  await page.goto('./?hoy=2026-12-03')
+  for (const n of [1, 2]) {
+    await page.getByRole('button', { name: `Empezar sesión ${n}` }).click()
+    await jugarHastaResumen(page)
+    await expect(page.locator('.veredicto h2')).toHaveText('Meta cumplida')
+    await page.getByRole('button', { name: 'Volver al inicio' }).click()
+  }
+  await page.getByRole('button', { name: 'Adelantar el día 2' }).click()
+  await expect(page.getByRole('heading', { name: /Día 2/ })).toBeVisible()
+  await expect(page.getByText('Las 7 notas blancas')).toBeVisible()
+  await page.getByRole('button', { name: /Empezar sesión 3/ }).click()
+  await jugarHastaResumen(page)
+  await expect(page.locator('.veredicto h2')).toHaveText('Meta cumplida')
+  await page.getByRole('button', { name: 'Volver al inicio' }).click()
+  await expect(page.getByText(/Hoy ya adelantaste un día: el día 3 se abre mañana/)).toBeVisible()
+  await expect(page.getByRole('button', { name: /Adelantar/ })).toHaveCount(0)
+  await expect(page.getByText('1', { exact: true })).toBeVisible() // racha: un solo día de calendario
 })

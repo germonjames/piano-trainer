@@ -8,16 +8,26 @@ export interface DiaConEstado extends PlanDia {
 
 /**
  * Día 1 siempre disponible. El día n se abre cuando se cumplió el día n-1
- * en una fecha anterior a hoy (un día nuevo por día de calendario).
+ * en una fecha anterior a hoy, o antes si el usuario eligió adelantarlo.
+ * adelantos: día -> fecha en que se adelantó.
  */
-export function estadoDias(plan: PlanDia[], diasCumplidos: Record<number, string>, hoy: string): DiaConEstado[] {
+export function estadoDias(plan: PlanDia[], diasCumplidos: Record<number, string>, hoy: string, adelantos: Record<number, string> = {}): DiaConEstado[] {
   return plan.map((d) => {
     if (diasCumplidos[d.dia]) return { ...d, estado: 'cumplido' }
     if (d.dia === 1) return { ...d, estado: 'disponible' }
     const prev = diasCumplidos[d.dia - 1]
     if (!prev) return { ...d, estado: 'bloqueado' }
-    return { ...d, estado: prev < hoy ? 'disponible' : 'manana' }
+    return { ...d, estado: prev < hoy || adelantos[d.dia] ? 'disponible' : 'manana' }
   })
+}
+
+/**
+ * Día que se puede adelantar hoy, o null. Como máximo un adelanto por día de calendario,
+ * para no hacer una fase entera en una tarde.
+ */
+export function diaAdelantable(estados: DiaConEstado[], adelantos: Record<number, string>, hoy: string): number | null {
+  if (Object.values(adelantos).includes(hoy)) return null
+  return estados.find((d) => d.estado === 'manana')?.dia ?? null
 }
 
 /** El día que se muestra en la pantalla de inicio. */

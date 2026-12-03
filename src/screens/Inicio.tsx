@@ -1,15 +1,15 @@
 import type { Ctx } from '../app'
 import { lecciones } from '../content'
 import { plan } from '../content'
-import { diaDeHoy, estadoDias, proximaLeccion } from '../core/planificador'
+import { diaAdelantable, diaDeHoy, estadoDias, proximaLeccion } from '../core/planificador'
 import { leccionesCumplidas } from '../core/progreso'
 import { calcularRacha } from '../core/racha'
 import { prepararAudio } from '../audio/piano'
 import { Ajustes, Check } from '../ui/Iconos'
 import { FASES, plural, segundos } from '../ui/textos'
 
-export function Inicio({ progreso, hoy, ir }: Ctx) {
-  const estados = estadoDias(plan, progreso.dias, hoy)
+export function Inicio({ progreso, hoy, ir, actualizar }: Ctx) {
+  const estados = estadoDias(plan, progreso.dias, hoy, progreso.adelantos)
   const dia = diaDeHoy(estados)
   const cumplidas = leccionesCumplidas(progreso)
   const racha = calcularRacha(progreso.fechasMeta, hoy)
@@ -18,6 +18,10 @@ export function Inicio({ progreso, hoy, ir }: Ctx) {
   const proxima = proximaLeccion(dia, cumplidas)
   const escrita = !!lecciones[proxima]
   const diaHecho = dia.estado === 'cumplido'
+  const adelantable = diaHecho ? diaAdelantable(estados, progreso.adelantos, hoy) : null
+  const adelantar = () => {
+    if (adelantable) actualizar({ ...progreso, adelantos: { ...progreso.adelantos, [adelantable]: hoy } })
+  }
 
   const empezar = () => {
     void prepararAudio()
@@ -99,8 +103,17 @@ export function Inicio({ progreso, hoy, ir }: Ctx) {
       <span class="espacio" />
       {diaHecho && siguiente && (
         <p class="suave" style={{ textAlign: 'center' }}>
-          {siguiente.estado === 'manana' ? `Día ${dia.dia} cumplido. El día ${siguiente.dia} se abre mañana.` : `Día ${dia.dia} cumplido.`}
+          {adelantable
+            ? `Día ${dia.dia} cumplido. Conviene dejar el día ${siguiente.dia} para mañana: dormir ayuda a fijar lo nuevo. Si tenés ganas, podés adelantarlo.`
+            : siguiente.estado === 'manana'
+              ? `Día ${dia.dia} cumplido. Hoy ya adelantaste un día: el día ${siguiente.dia} se abre mañana.`
+              : `Día ${dia.dia} cumplido.`}
         </p>
+      )}
+      {adelantable && (
+        <button class="boton2" onClick={adelantar}>
+          Adelantar el día {adelantable}
+        </button>
       )}
       <button class="boton" onClick={empezar} disabled={!escrita}>
         {sesiones >= 3 ? 'Practicar otra vez' : diaHecho ? `Repasar: sesión ${sesiones + 1}` : `Empezar sesión ${sesiones + 1}`}

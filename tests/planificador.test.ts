@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { diaCumplido, diaDeHoy, estadoDias, proximaLeccion } from '../src/core/planificador'
+import { diaAdelantable, diaCumplido, diaDeHoy, estadoDias, proximaLeccion } from '../src/core/planificador'
 import type { PlanDia } from '../src/core/tipos'
 
 const plan: PlanDia[] = [1, 2, 3].map((dia) => ({
@@ -36,5 +36,27 @@ describe('planificador', () => {
     expect(proximaLeccion(plan[0], {})).toBe('L01')
     expect(proximaLeccion(plan[0], { L01: 'x' })).toBe('L02')
     expect(proximaLeccion(plan[0], { L01: 'x', L02: 'y' })).toBe('L01')
+  })
+})
+
+describe('adelantar un día', () => {
+  it('con la meta cumplida hoy, se puede adelantar el día siguiente', () => {
+    const e = estadoDias(plan, { 1: '2026-12-03' }, '2026-12-03')
+    expect(diaAdelantable(e, {}, '2026-12-03')).toBe(2)
+    const ad = estadoDias(plan, { 1: '2026-12-03' }, '2026-12-03', { 2: '2026-12-03' })
+    expect(ad[1].estado).toBe('disponible')
+    expect(diaDeHoy(ad).dia).toBe(2)
+  })
+  it('sin la meta cumplida no hay nada para adelantar', () => {
+    const e = estadoDias(plan, {}, '2026-12-03')
+    expect(diaAdelantable(e, {}, '2026-12-03')).toBeNull()
+  })
+  it('como máximo un adelanto por día de calendario', () => {
+    const e = estadoDias(plan, { 1: '2026-12-03', 2: '2026-12-03' }, '2026-12-03', { 2: '2026-12-03' })
+    expect(e[2].estado).toBe('manana')
+    expect(diaAdelantable(e, { 2: '2026-12-03' }, '2026-12-03')).toBeNull()
+    // al día siguiente vuelve a poder
+    const e2 = estadoDias(plan, { 1: '2026-12-03', 2: '2026-12-04' }, '2026-12-04', { 2: '2026-12-03' })
+    expect(diaAdelantable(e2, { 2: '2026-12-03' }, '2026-12-04')).toBe(3)
   })
 })

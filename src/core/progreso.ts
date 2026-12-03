@@ -33,6 +33,8 @@ export interface Progreso {
   lecciones: Record<string, { cumplidaEn?: string; introVista?: boolean; mejorPromedioMs?: number }>
   /** Día del plan -> fecha en que se cumplió. */
   dias: Record<number, string>
+  /** Día del plan -> fecha en que se abrió antes de tiempo. */
+  adelantos: Record<number, string>
   /** Fecha -> sesiones completas (0 a 3). */
   sesiones: Record<string, number>
   /** Fechas en que se cumplió alguna meta (para la racha). */
@@ -50,6 +52,7 @@ export function progresoInicial(): Progreso {
     ajustes: { tema: 'auto', silencio: false, nombres: 'auto' },
     lecciones: {},
     dias: {},
+    adelantos: {},
     sesiones: {},
     fechasMeta: [],
     items: {},
