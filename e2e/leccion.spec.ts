@@ -247,7 +247,7 @@ test('copiar y pegar el progreso lo pasa a otro dispositivo', async ({ browser }
 
 /** GitHub simulado: un usuario y sus gists en memoria. */
 function githubFalso() {
-  const gists = new Map<string, { id: string; description: string; files: Record<string, { content: string }> }>()
+  const gists = new Map<string, { id: string; description: string; created_at: string; files: Record<string, { content: string }> }>()
   let patches = 0
   const instalar = async (ctx: import('@playwright/test').BrowserContext) => {
     await ctx.route('https://api.github.com/**', async (route) => {
@@ -260,7 +260,7 @@ function githubFalso() {
       if (url.pathname === '/gists' && req.method() === 'GET') return json(200, [...gists.values()])
       if (url.pathname === '/gists' && req.method() === 'POST') {
         const b = req.postDataJSON()
-        const g = { id: `g${gists.size + 1}`, description: b.description, files: b.files }
+        const g = { id: `g${gists.size + 1}`, description: b.description, created_at: `2026-12-0${gists.size + 1}T10:00:00Z`, files: b.files }
         gists.set(g.id, g)
         return json(201, g)
       }
@@ -323,8 +323,37 @@ test('el progreso se sube solo a GitHub después de cada sesión y se trae en ot
   await b.getByRole('button', { name: 'Volver' }).click()
   await expect(b.locator('.racha-chip')).toHaveText('1')
   await expect(b.locator('.puntos-sesion i.hecha')).toHaveCount(1)
+
+  // la compu queda abierta; el celu hace otra sesión; al volver a la compu (sin recargar) aparece
+  await a.getByRole('button', { name: 'Volver al inicio' }).click()
+  await a.getByRole('button', { name: 'Empezar sesión 2' }).click()
+  await jugarHastaResumen(a)
+  await expect(a.getByText('Progreso guardado en GitHub.')).toBeVisible()
+  await b.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(b.locator('.puntos-sesion i.hecha')).toHaveCount(2)
   await celu.close()
   await compu.close()
+})
+
+test('si hay dos gists de la app, al conectar se usa el más viejo y se suma lo del otro', async ({ browser }) => {
+  const gh = githubFalso()
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true })
+  await gh.instalar(ctx)
+  const progreso = (fecha: string) => ({ content: JSON.stringify({ app: 'piano-trainer', progreso: { version: 1, lecciones: {}, dias: {}, adelantos: {}, sesiones: { [fecha]: 1 }, fechasMeta: [], items: {}, intentos: [], insignias: {}, puntos: 0 } }) })
+  gh.gists.set('nuevo', { id: 'nuevo', description: '', created_at: '2026-12-02T10:00:00Z', files: { 'piano-trainer-progreso.json': progreso('2026-12-03') } })
+  gh.gists.set('viejo', { id: 'viejo', description: '', created_at: '2026-12-01T10:00:00Z', files: { 'piano-trainer-progreso.json': progreso('2026-12-02') } })
+  const p = await ctx.newPage()
+  await p.goto('./?hoy=2026-12-03')
+  await p.getByRole('button', { name: 'Ajustes' }).click()
+  await p.getByLabel('Token de GitHub').fill('ghp_bueno')
+  await p.getByRole('button', { name: 'Conectar' }).click()
+  await expect(p.getByText(/Última sincronización/)).toBeVisible()
+  await expect(p.getByText('Código del gist')).toContainText('viejo')
+  const viejo = JSON.parse(gh.gists.get('viejo')!.files['piano-trainer-progreso.json'].content)
+  expect(viejo.progreso.sesiones).toEqual({ '2026-12-02': 1, '2026-12-03': 1 })
+  await p.getByRole('button', { name: 'Volver' }).click()
+  await expect(p.locator('.puntos-sesion i.hecha')).toHaveCount(1)
+  await ctx.close()
 })
 
 test('al girar el teléfono el teclado pasa de 8 a 15 blancas sin perder la ronda', async ({ page }) => {

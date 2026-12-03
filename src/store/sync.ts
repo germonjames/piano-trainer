@@ -41,6 +41,8 @@ async function gh(token: string, ruta: string, init: RequestInit = {}) {
   let r: Response
   try {
     r = await fetch(API + ruta, {
+      // sin caché: el navegador guarda las respuestas de GitHub hasta 60 s y traería un progreso viejo
+      cache: 'no-store',
       ...init,
       headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', ...init.headers },
     })
@@ -53,24 +55,37 @@ async function gh(token: string, ruta: string, init: RequestInit = {}) {
   return r.json()
 }
 
-/** Valida el token y busca el gist de la app; si no existe, lo crea. */
+/**
+ * Valida el token y busca el gist de la app; si no existe, lo crea.
+ * Si hay más de uno (dos dispositivos que se conectaron casi a la vez), usa el más viejo y le suma el contenido de los otros.
+ */
 export async function conectar(token: string, local: Progreso): Promise<ConfigSync> {
   token = token.trim()
   const yo = await gh(token, '/user')
-  let gistId: string | null = null
-  for (let pagina = 1; pagina <= 10 && !gistId; pagina++) {
-    const lista = (await gh(token, `/gists?per_page=100&page=${pagina}`)) as { id: string; files: Record<string, unknown> }[]
-    gistId = lista.find((g) => ARCHIVO in g.files)?.id ?? null
+  const encontrados: { id: string; created_at?: string }[] = []
+  for (let pagina = 1; pagina <= 10; pagina++) {
+    const lista = (await gh(token, `/gists?per_page=100&page=${pagina}`)) as { id: string; created_at?: string; files: Record<string, unknown> }[]
+    encontrados.push(...lista.filter((g) => ARCHIVO in g.files))
     if (lista.length < 100) break
   }
-  if (!gistId) {
+  encontrados.sort((a, b) => (a.created_at ?? '').localeCompare(b.created_at ?? '') || a.id.localeCompare(b.id))
+  if (!encontrados.length) {
     const nuevo = await gh(token, '/gists', {
       method: 'POST',
       body: JSON.stringify({ description: DESCRIPCION, public: false, files: { [ARCHIVO]: { content: texto(local) } } }),
     })
-    gistId = nuevo.id as string
+    return { token, gistId: nuevo.id as string, usuario: yo.login as string }
   }
-  return { token, gistId, usuario: yo.login as string }
+  const config: ConfigSync = { token, gistId: encontrados[0].id, usuario: yo.login as string }
+  if (encontrados.length > 1) {
+    let unido = await bajar(config)
+    for (const g of encontrados.slice(1)) {
+      const otro = await bajar({ ...config, gistId: g.id })
+      if (otro) unido = unido ? fusionar(unido, otro) : otro
+    }
+    if (unido) await gh(token, `/gists/${config.gistId}`, { method: 'PATCH', body: JSON.stringify({ files: { [ARCHIVO]: { content: texto(unido) } } }) })
+  }
+  return config
 }
 
 function texto(p: Progreso) {
@@ -83,7 +98,7 @@ async function bajar(c: ConfigSync): Promise<Progreso | null> {
   const f = g.files?.[ARCHIVO]
   if (!f) return null
   let contenido: string = f.content
-  if (f.truncated && f.raw_url) contenido = await (await fetch(f.raw_url)).text()
+  if (f.truncated && f.raw_url) contenido = await (await fetch(f.raw_url, { cache: 'no-store' })).text()
   try {
     const v = validarImportado(JSON.parse(contenido))
     return typeof v === 'string' ? null : v

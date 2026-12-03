@@ -92,7 +92,16 @@ export function App() {
         sincronizarAhora()
       }
     })
-    const vis = () => document.visibilityState === 'visible' && refrescar((x) => x + 1)
+    // al volver a la app (sin recargarla), traer lo que se haya hecho en otro dispositivo
+    let ultimaVuelta = 0
+    const vis = () => {
+      if (document.visibilityState !== 'visible') return
+      refrescar((x) => x + 1)
+      if (Date.now() - ultimaVuelta > 15_000) {
+        ultimaVuelta = Date.now()
+        sincronizarAhora()
+      }
+    }
     const online = () => configRef.current?.pendiente && sincronizarAhora()
     document.addEventListener('visibilitychange', vis)
     addEventListener('online', online)

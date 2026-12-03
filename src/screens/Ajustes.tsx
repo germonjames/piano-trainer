@@ -108,7 +108,10 @@ export function AjustesPantalla({ progreso, actualizar, ir, hoy, sync }: Ctx) {
         {sync.config ? (
           <div class="tarjeta" style={{ padding: '16px', display: 'grid', gap: '8px' }}>
             <p>
-              Conectado como <strong>{sync.config.usuario}</strong>. Tu progreso se sube después de cada sesión y se trae al abrir la app.
+              Conectado como <strong>{sync.config.usuario}</strong>. Tu progreso se sube después de cada sesión y se trae al abrir la app o volver a ella.
+            </p>
+            <p class="suave" style={{ fontSize: '15px' }}>
+              Código del gist: <strong>{sync.config.gistId.slice(0, 7)}</strong>. Tiene que ser el mismo en todos tus dispositivos.
             </p>
             <p class="suave" role="status" style={{ fontSize: '15px' }}>
               {sync.estado.tipo === 'subiendo'
