@@ -199,3 +199,4 @@ p { margin: 0; }
 @keyframes aparecer { from { opacity: 0; } }
 @keyframes subir { from { transform: translateY(40px); opacity: .6; } }
 @media (max-width: 380px) { .ilustracion { transform: scale(.8); transform-origin: right center; } }
+.texto-progreso { width: 100%; font: 400 16px/1.4 var(--font-text); color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: var(--r-md); padding: var(--s3); resize: vertical; }

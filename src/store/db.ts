@@ -23,8 +23,20 @@ export async function guardar(p: Progreso): Promise<void> {
   await (await db()).put('estado', p, 'progreso')
 }
 
+export function comoTexto(p: Progreso, hoy: string, sangria?: number): string {
+  return JSON.stringify({ app: 'piano-trainer', exportado: hoy, progreso: p }, null, sangria)
+}
+
+export function leerTexto(texto: string): Progreso | string {
+  try {
+    return validarImportado(JSON.parse(texto.trim()))
+  } catch {
+    return 'Ese texto no es un progreso válido. Copialo completo con "Copiar progreso".'
+  }
+}
+
 export function exportar(p: Progreso, hoy: string) {
-  const blob = new Blob([JSON.stringify({ app: 'piano-trainer', exportado: hoy, progreso: p }, null, 1)], { type: 'application/json' })
+  const blob = new Blob([comoTexto(p, hoy, 1)], { type: 'application/json' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
   a.download = `piano-trainer-${hoy}.json`
