@@ -41,6 +41,7 @@ export function Sesion(ctx: Ctx & { dia: number }) {
   const [hechos, setHechos] = useState<Hecho[]>([])
   const [evaluacion, setEvaluacion] = useState<EvaluacionMeta | undefined>()
   const [insignias, setInsignias] = useState<string[]>([])
+  const [saliendo, setSaliendo] = useState(false)
   const progresoRef = useRef(progreso)
   progresoRef.current = progreso
 
@@ -74,7 +75,8 @@ export function Sesion(ctx: Ctx & { dia: number }) {
   const cambiarNombres = () => actualizar({ ...progreso, ajustes: { ...progreso.ajustes, nombres: otro(nombres) } })
   const cambiarSonido = () => actualizar({ ...progreso, ajustes: { ...progreso.ajustes, silencio: !progreso.ajustes.silencio } })
   const salir = () => {
-    if (etapa.tipo === 'resumen' || confirm('¿Salir de la sesión? Lo que hiciste hasta acá queda guardado, pero la sesión no cuenta en el checklist.')) ir({ a: 'inicio' })
+    if (etapa.tipo === 'resumen') ir({ a: 'inicio' })
+    else setSaliendo(true)
   }
 
   const barra = (
@@ -97,6 +99,24 @@ export function Sesion(ctx: Ctx & { dia: number }) {
       </button>
     </header>
   )
+
+  if (saliendo) {
+    return (
+      <main class="pantalla">
+        <section class="tarjeta" role="alertdialog" aria-labelledby="salir-titulo" style={{ marginTop: '24px' }}>
+          <h2 id="salir-titulo" style={{ fontSize: '30px' }}>¿Salir de la sesión?</h2>
+          <p style={{ marginTop: '10px' }}>Lo que hiciste hasta acá queda guardado, pero la sesión no cuenta en el checklist de hoy.</p>
+        </section>
+        <span class="espacio" />
+        <button class="boton2" onClick={() => ir({ a: 'inicio' })}>
+          Salir
+        </button>
+        <button class="boton" onClick={() => setSaliendo(false)} autoFocus>
+          Seguir practicando
+        </button>
+      </main>
+    )
+  }
 
   if (entre) {
     return (

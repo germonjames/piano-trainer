@@ -168,3 +168,16 @@ test('sin zoom accidental y teclas de tamaño táctil', async ({ page }) => {
   await page.getByRole('button', { name: 'Silenciar' }).click()
   await expect(page.getByRole('button', { name: 'Activar sonido' })).toBeVisible()
 })
+
+test('salir de una sesión pide confirmación dentro de la app', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
+  await page.getByRole('button', { name: 'Salir de la sesión' }).click()
+  await expect(page.getByRole('heading', { name: '¿Salir de la sesión?' })).toBeVisible()
+  await page.getByRole('button', { name: 'Seguir practicando' }).click()
+  await expect(page.getByRole('heading', { name: 'Negras y Do' })).toBeVisible()
+  await page.getByRole('button', { name: 'Salir de la sesión' }).click()
+  await page.getByRole('button', { name: 'Salir', exact: true }).click()
+  await expect(page.getByRole('heading', { name: /Día 1/ })).toBeVisible()
+  await expect(page.locator('.sesion.hecha')).toHaveCount(0)
+})

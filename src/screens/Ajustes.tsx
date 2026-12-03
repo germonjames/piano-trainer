@@ -1,6 +1,6 @@
 import { useRef, useState } from 'preact/hooks'
 import type { Ctx } from '../app'
-import type { Ajustes } from '../core/progreso'
+import type { Ajustes, Progreso } from '../core/progreso'
 import { exportar, leerArchivo } from '../store/db'
 import { Atras } from '../ui/Iconos'
 
@@ -21,16 +21,16 @@ export function AjustesPantalla({ progreso, actualizar, ir, hoy }: Ctx) {
   const set = (x: Partial<Ajustes>) => actualizar({ ...progreso, ajustes: { ...a, ...x } })
   const archivo = useRef<HTMLInputElement>(null)
   const [mensaje, setMensaje] = useState<string | null>(null)
+  const [pendiente, setPendiente] = useState<Progreso | null>(null)
 
   const importar = async (e: Event) => {
     const f = (e.target as HTMLInputElement).files?.[0]
     ;(e.target as HTMLInputElement).value = ''
     if (!f) return
     const r = await leerArchivo(f)
+    setMensaje(null)
     if (typeof r === 'string') return setMensaje(r)
-    if (!confirm('Esto reemplaza el progreso de este dispositivo por el del archivo. ¿Seguir?')) return
-    actualizar(r)
-    setMensaje('Progreso importado.')
+    setPendiente(r)
   }
 
   return (
@@ -82,6 +82,28 @@ export function AjustesPantalla({ progreso, actualizar, ir, hoy }: Ctx) {
           </button>
           <input ref={archivo} type="file" accept="application/json,.json" class="sr" onChange={importar} aria-label="Archivo de progreso" />
         </div>
+        {pendiente && (
+          <div class="tarjeta" role="alertdialog" aria-labelledby="importar-titulo" style={{ marginTop: '8px', padding: '16px' }}>
+            <p id="importar-titulo" style={{ fontWeight: 700 }}>
+              Esto reemplaza el progreso de este dispositivo por el del archivo.
+            </p>
+            <div style={{ display: 'grid', gap: '8px', marginTop: '12px' }}>
+              <button
+                class="boton"
+                onClick={() => {
+                  actualizar(pendiente)
+                  setPendiente(null)
+                  setMensaje('Progreso importado.')
+                }}
+              >
+                Reemplazar progreso
+              </button>
+              <button class="boton2" onClick={() => setPendiente(null)}>
+                Cancelar
+              </button>
+            </div>
+          </div>
+        )}
         {mensaje && (
           <p role="status" style={{ marginTop: '8px', fontWeight: 700 }}>
             {mensaje}
