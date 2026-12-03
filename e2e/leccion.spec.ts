@@ -20,7 +20,9 @@ async function correctas(page: Page): Promise<number[]> {
 
 async function tocar(page: Page, midi: number) {
   // la pantalla puede cambiar entre leer y tocar; en ese caso se vuelve a leer
-  await page.locator(`.tecla[data-midi="${midi}"]`).tap({ timeout: 1500 }).catch(() => {})
+  const tecla = page.locator(`.tecla[data-midi="${midi}"]`)
+  const tactil = await page.evaluate(() => navigator.maxTouchPoints > 0)
+  await (tactil ? tecla.tap({ timeout: 1500 }) : tecla.click({ timeout: 1500 })).catch(() => {})
 }
 
 /** Juega pasos hasta llegar al resumen. */
@@ -323,4 +325,20 @@ test('el progreso se sube solo a GitHub después de cada sesión y se trae en ot
   await expect(b.locator('.puntos-sesion i.hecha')).toHaveCount(1)
   await celu.close()
   await compu.close()
+})
+
+test('al girar el teléfono el teclado pasa de 8 a 15 blancas sin perder la ronda', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 915 })
+  await page.goto('./?hoy=2026-12-03')
+  await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+  await expect(page.locator('.blanca')).toHaveCount(8)
+  const pedido = await page.locator('.pedido h1').innerText()
+  await page.setViewportSize({ width: 915, height: 412 })
+  await expect(page.locator('.blanca')).toHaveCount(15)
+  await expect(page.locator('.pedido h1')).toHaveText(pedido)
+  await expect(page.locator('.stat b').nth(2)).toHaveText('1/5')
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0)
+  await page.setViewportSize({ width: 412, height: 915 })
+  await expect(page.locator('.blanca')).toHaveCount(8)
 })

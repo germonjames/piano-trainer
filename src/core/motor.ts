@@ -150,12 +150,20 @@ export class Ejercicio {
     return p[c] ?? (this.paso.textoObjetivo ? p['*'] : undefined) ?? g[c] ?? p['*'] ?? g['*'] ?? 'Mirá los grupos de negras.'
   }
 
-  private crearRonda(anterior: Ronda | null): Ronda {
+  /** Cambia cuántas blancas se ven (al girar el teléfono). La ronda actual se redibuja con la misma nota. */
+  cambiarBlancas(blancas: number) {
+    if (blancas === this.opc.blancas || this.terminado) return
+    this.opc = { ...this.opc, blancas }
+    this.ronda = this.crearRonda(null, this.ronda.clase)
+  }
+
+  private crearRonda(anterior: Ronda | null, forzada?: Clase): Ronda {
     const { rng, blancas } = this.opc
     // Si el paso acepta varias clases como una sola respuesta (ej. "una negra del grupo de 2"), es una sola ronda con todas.
     const grupo = !!this.paso.textoObjetivo
     let objetivo: Clase
     if (grupo) objetivo = this.pool[0]
+    else if (forzada) objetivo = forzada
     else {
       const opciones = this.pool.length > 1 && anterior ? this.pool.filter((x) => x !== anterior.clase) : this.pool
       objetivo = opciones[Math.floor(rng() * opciones.length)]

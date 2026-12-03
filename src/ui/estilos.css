@@ -43,7 +43,7 @@ body {
   background: var(--bg); color: var(--ink); font: 400 17px/1.45 var(--font-text);
   -webkit-tap-highlight-color: transparent; overscroll-behavior: none;
 }
-#app { min-height: 100dvh; display: flex; flex-direction: column; max-width: 720px; margin: 0 auto;
+#app { min-height: 100dvh; display: flex; flex-direction: column; margin: 0 auto;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 button { font: inherit; color: inherit; touch-action: manipulation; -webkit-user-select: none; user-select: none; cursor: pointer; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
@@ -53,7 +53,9 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
 
 /* Componentes */
-.pantalla { flex: 1; display: flex; flex-direction: column; padding: var(--s3) var(--s4) var(--s5); gap: var(--s4); }
+.pantalla { flex: 1; display: flex; flex-direction: column; padding: var(--s3) var(--s4) var(--s5); gap: var(--s4); width: 100%; max-width: 720px; margin: 0 auto; }
+.home { width: 100%; max-width: 720px; margin: 0 auto; }
+.juego-cabecera { display: contents; }
 .barra { display: flex; align-items: center; gap: var(--s2); min-height: var(--toque); }
 .icono { width: var(--toque); height: var(--toque); flex: none; border-radius: var(--r-md); background: var(--surface);
   border: 2px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 18px; padding: 0; }
@@ -200,3 +202,26 @@ p { margin: 0; }
 @keyframes subir { from { transform: translateY(40px); opacity: .6; } }
 @media (max-width: 380px) { .ilustracion { transform: scale(.8); transform-origin: right center; } }
 .texto-progreso { width: 100%; font: 400 16px/1.4 var(--font-text); color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: var(--r-md); padding: var(--s3); resize: vertical; }
+
+/* Horizontal: celular acostado y compu. Solo la pantalla de ejercicio cambia de forma. */
+@media (orientation: landscape) and (min-width: 640px) {
+  .pantalla.jugando { max-width: 1280px; height: 100dvh; gap: var(--s3); padding-top: max(var(--s2), env(safe-area-inset-top)); }
+  .jugando .juego-cabecera { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--s3); align-items: center; }
+  .jugando .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .jugando .stat { padding: 4px 8px; }
+  .jugando .stat b { font-size: 20px; }
+  .jugando .stat span { font-size: 13px; }
+  .jugando .pedido { padding-top: 0; }
+  .jugando .pedido h1 { font-size: clamp(32px, 6vh, 56px); }
+  .jugando .pedido h1.texto { font-size: clamp(20px, 4.4vh, 32px); }
+  .jugando .pedido .equivalente { font-size: 16px; min-height: 20px; }
+  .jugando .pedido .consigna { font-size: 15px; }
+  .jugando .aviso { min-height: 56px; font-size: 15px; padding: var(--s2) var(--s3); }
+  .jugando .espacio { display: none; }
+  .jugando .teclado { flex: 1; height: auto; min-height: 150px; max-height: min(520px, 62dvh); }
+}
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 500px) {
+  .jugando .barra { min-height: 44px; }
+  .jugando .icono, .jugando .chip { height: 44px; }
+  .jugando .icono { width: 44px; }
+}

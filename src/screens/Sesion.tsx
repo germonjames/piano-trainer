@@ -165,7 +165,7 @@ export function Sesion(ctx: Ctx & { dia: number }) {
   }
 
   return (
-    <main class="pantalla" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+    <main class="pantalla jugando" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
       {barra}
       <Jugar
         key={i}
@@ -180,8 +180,10 @@ export function Sesion(ctx: Ctx & { dia: number }) {
 }
 
 /** Teclas blancas visibles según la orientación. */
+/** Horizontal: celular acostado o compu. Coincide con la media query de estilos.css. */
+const HORIZONTAL = '(orientation: landscape) and (min-width: 640px)'
 function blancasVisibles() {
-  return window.innerWidth > window.innerHeight && window.innerWidth >= 640 ? 15 : 8
+  return matchMedia(HORIZONTAL).matches ? 15 : 8
 }
 
 function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; repaso?: boolean; leccion: Leccion; nombres: Nombres; onTerminar: (r: Resultado) => void }) {
@@ -202,8 +204,17 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
   useEffect(() => {
     ej.iniciarRonda(inicio.current)
     const t = setInterval(() => setAhora(performance.now()), 250)
+    // al girar el teléfono, el teclado se adapta en la misma ronda
+    const mq = matchMedia(HORIZONTAL)
+    const girar = () => {
+      ej.cambiarBlancas(blancasVisibles())
+      setMarcas({})
+      setVista({ ronda: ej.rondaActual, numero: ej.numeroRonda })
+    }
+    mq.addEventListener('change', girar)
     return () => {
       clearInterval(t)
+      mq.removeEventListener('change', girar)
       timers.current.forEach(clearTimeout)
     }
   }, [ej])
@@ -263,6 +274,7 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
 
   return (
     <>
+      <div class="juego-cabecera">
       <div class="stats">
         <div class="stat">
           <b>{reloj(tiempo)}</b>
@@ -291,6 +303,7 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
             <span>{aviso.texto}</span>
           </>
         )}
+      </div>
       </div>
       <span class="espacio" />
       <Teclado teclas={ronda.ventana} marcas={marcas} onTocar={tocar} deshabilitado={bloqueado} />

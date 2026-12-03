@@ -83,3 +83,16 @@ describe('motor de ejercicios', () => {
     expect(evaluarMeta({ paso: 'p', maxPromedioS: 2.5, maxErrores: 0 }, r)).toMatchObject({ cumplida: false, motivos: ['tiempo', 'errores'] })
   })
 })
+
+describe('girar el teléfono', () => {
+  it('cambia la cantidad de teclas sin cambiar la nota pedida ni la ronda', () => {
+    const e = new Ejercicio(base({ objetivos: ['C', 'F', 'G'], rondas: 5 }), { ...opc, rng: rngSemilla(9) })
+    const clase = e.rondaActual.clase
+    e.cambiarBlancas(15)
+    expect(e.rondaActual.ventana.filter((m) => ![1, 3, 6, 8, 10].includes(m % 12))).toHaveLength(15)
+    expect(e.rondaActual.clase).toBe(clase)
+    expect(e.numeroRonda).toBe(1)
+    e.tocar(teclaDe(e, clase), 1000)
+    expect(e.rondaActual.ventana.filter((m) => ![1, 3, 6, 8, 10].includes(m % 12))).toHaveLength(15)
+  })
+})
