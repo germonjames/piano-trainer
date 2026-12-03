@@ -10,6 +10,7 @@ import { calcularRacha } from '../core/racha'
 import { blancasEntre, claseDe, esNegra, notaAMidi, ventanaTeclas, type Nombres } from '../core/teoria'
 import type { Leccion, Paso } from '../core/tipos'
 import { Teclado, type Marca } from '../ui/Teclado'
+import { Pentagrama } from '../ui/Pentagrama'
 import { Cerrar, Play, Silencio, Sonido } from '../ui/Iconos'
 import { doble, otro, par, plural, primario, reloj, segundos } from '../ui/textos'
 
@@ -245,7 +246,8 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
       return
     }
     sonidoAcierto(midi)
-    const marca: Marca = { estado: 'ok', nombre: nombreAlAcertar ? par(claseDe(midi), nombres) : undefined }
+    const nombre = par(claseDe(midi), nombres, ronda.bemol)
+    const marca: Marca = { estado: 'ok', nombre: nombreAlAcertar ? nombre : undefined }
     setMarcas((m) => ({ ...m, [midi]: marca }))
     if (ev.tipo === 'parcial') {
       const faltan = ej.rondaActual.pendientes.length
@@ -254,7 +256,7 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
     }
     setAviso({
       tipo: 'bien',
-      texto: nombreAlAcertar ? `¡Eso! ${doble(claseDe(midi), nombres)}, ${segundos(ev.tiempoMs!)}.` : `¡Eso! ${segundos(ev.tiempoMs!)}.`,
+      texto: nombreAlAcertar ? `¡Eso! ${nombre[0]} (${nombre[1]}), ${segundos(ev.tiempoMs!)}.` : `¡Eso! ${segundos(ev.tiempoMs!)}.`,
     })
     setBloqueado(true)
     despues(ev.terminado ? 700 : 550, () => {
@@ -269,8 +271,10 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
   }
 
   const tiempo = Math.max(0, ahora - inicio.current)
-  const pedido = paso.textoObjetivo ?? par(ronda.clase, nombres)[0]
-  const equivalente = paso.textoObjetivo ? '' : par(ronda.clase, nombres)[1]
+  const pedido = ronda.intervalo ?? paso.textoObjetivo ?? par(ronda.clase, nombres, ronda.bemol)[0]
+  const equivalente =
+    ronda.referencia !== undefined ? `Partís de ${doble(claseDe(ronda.referencia), nombres)}` : paso.textoObjetivo ? '' : par(ronda.clase, nombres, ronda.bemol)[1]
+  const marcasVista: Record<number, Marca> = ronda.referencia !== undefined && !marcas[ronda.referencia] ? { ...marcas, [ronda.referencia]: { estado: 'ref' } } : marcas
 
   return (
     <>
@@ -293,8 +297,14 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
       </div>
       <div class="pedido" aria-live="polite">
         <p class="consigna">{repaso ? `Repaso de lo anterior. ${paso.consigna}` : paso.consigna}</p>
-        <h1 class={paso.textoObjetivo ? 'texto' : ''}>{pedido}</h1>
-        <p class="equivalente">{equivalente}</p>
+        {ronda.nota ? (
+          <Pentagrama midi={ronda.nota.midi} clave={ronda.nota.clave} />
+        ) : (
+          <>
+            <h1 class={paso.textoObjetivo || ronda.intervalo ? 'texto' : ''}>{pedido}</h1>
+            <p class="equivalente">{equivalente}</p>
+          </>
+        )}
       </div>
       <div class={`aviso ${aviso ? aviso.tipo : 'vacio'}`} role="status">
         {aviso && (
@@ -306,7 +316,7 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
       </div>
       </div>
       <span class="espacio" />
-      <Teclado teclas={ronda.ventana} marcas={marcas} onTocar={tocar} deshabilitado={bloqueado} />
+      <Teclado teclas={ronda.ventana} marcas={marcasVista} onTocar={tocar} deshabilitado={bloqueado} />
     </>
   )
 }
@@ -355,11 +365,17 @@ function Intro({ leccion, onEmpezar }: { leccion: Leccion; onEmpezar: () => void
   )
 }
 
+function descripcionPaso(p: Paso, nombres: Nombres): string {
+  if (p.intervalos) return `${p.consigna}: ${p.intervalos.map((i) => i.nombre.toLowerCase()).join(', ')}`
+  if (p.pentagrama) return `Leer notas en ${[p.pentagrama.sol && 'clave de sol', p.pentagrama.fa && 'clave de fa'].filter(Boolean).join(' y ')}`
+  return `${p.consigna} ${p.textoObjetivo ?? p.objetivos.map((o) => par(o, nombres, p.alteraciones === 'bemoles')[0]).join(', ')}`
+}
+
 function EntrePasos({ hecho, siguiente, nombres, onSeguir }: { hecho: Hecho; siguiente: Etapa | undefined; nombres: Nombres; onSeguir: () => void }) {
   const r = hecho.resultado
   const prom = r.tiemposMs.length ? r.tiemposMs.reduce((a, b) => a + b, 0) / r.tiemposMs.length : 0
   const prox = siguiente?.tipo === 'paso' ? siguiente.paso : null
-  const textoProx = prox ? `${prox.consigna} ${prox.textoObjetivo ?? prox.objetivos.map((o) => par(o, nombres)[0]).join(', ')}` : null
+  const textoProx = prox ? descripcionPaso(prox, nombres) : null
   return (
     <>
       <section class="tarjeta">

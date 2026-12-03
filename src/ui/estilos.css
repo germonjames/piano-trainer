@@ -225,3 +225,21 @@ p { margin: 0; }
   .jugando .icono, .jugando .chip { height: 44px; }
   .jugando .icono { width: 44px; }
 }
+
+/* Tecla de partida de un intervalo */
+.tecla.ref { box-shadow: inset 0 0 0 4px var(--brand), inset 0 -4px 0 #0002; }
+.tecla.ref::after { content: ''; position: absolute; left: 50%; bottom: 14px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--brand); }
+.negra.ref { background: var(--brand); }
+.negra.ref::after { background: var(--brand-ink); }
+
+/* Pentagrama */
+.pentagrama { display: block; width: min(100%, 300px); height: auto; margin: 4px auto 0; color: var(--ink); }
+.pentagrama line { stroke: currentColor; stroke-width: 1.6; }
+.pentagrama .adicional { stroke-width: 2; }
+.pentagrama .cabeza { fill: currentColor; }
+.pentagrama .clave, .pentagrama .alteracion { fill: currentColor; font-family: 'Noto Music', 'Bravura', 'Apple Symbols', 'Segoe UI Symbol', 'Noto Sans Symbols 2', serif; }
+.pentagrama .nombre-clave { fill: currentColor; opacity: .6; font-size: 13px; }
+.blanca.ref { position: relative; }
+@media (orientation: landscape) and (min-width: 640px) {
+  .jugando .pentagrama { width: auto; height: clamp(90px, 26vh, 150px); margin: 0 auto; }
+}

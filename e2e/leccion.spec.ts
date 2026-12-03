@@ -1,20 +1,46 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const CLASES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
-const SOLFEO: Record<string, number> = { Do: 0, Re: 2, Mi: 4, Fa: 5, Sol: 7, La: 9, Si: 11 }
+const SOLFEO: Record<string, number | undefined> = { Do: 0, Re: 2, Mi: 4, Fa: 5, Sol: 7, La: 9, Si: 11 }
+
+const LETRAS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
+const GRADOS: Record<string, number> = { segunda: 1, tercera: 2, cuarta: 3, quinta: 4 }
+const negra = (m: number) => [1, 3, 6, 8, 10].includes(((m % 12) + 12) % 12)
+
+/** Clase (0 a 11) de un nombre en pantalla: "Do", "Re♭", "F♯". */
+function claseDeNombre(nombre: string): number | null {
+  const m = /^(Do|Re|Mi|Fa|Sol|La|Si|[A-G])([♯♭]?)$/.exec(nombre)
+  if (!m) return null
+  const base = SOLFEO[m[1]] ?? LETRAS[m[1]]
+  return (base + (m[2] === '♯' ? 1 : m[2] === '♭' ? 11 : 0)) % 12
+}
 
 /** Teclas correctas para lo que pide la pantalla. */
 async function correctas(page: Page): Promise<number[]> {
+  const teclas = await page.locator('.tecla[data-midi]').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.midi)))
+  const yaOk = await page.locator('.tecla.ok').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.midi)))
+  const escrita = await page.locator('.pedido .pentagrama').getAttribute('data-nota', { timeout: 100 }).catch(() => null)
+  if (escrita !== null) return teclas.filter((m) => m % 12 === Number(escrita) % 12 && !yaOk.includes(m))
   const leido = await page.locator('.pedido h1').innerText({ timeout: 500 }).catch(() => null)
   if (leido === null) return []
   const pedido = leido.trim()
-  const teclas = await page.locator('.tecla[data-midi]').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.midi)))
+  const ref = await page.locator('.tecla.ref').getAttribute('data-midi', { timeout: 100 }).catch(() => null)
+  if (ref !== null) {
+    const r = Number(ref)
+    const dir = pedido.endsWith('abajo') ? -1 : 1
+    let meta = r
+    if (pedido.includes('semitono')) meta = r + dir
+    else if (pedido.includes('tono')) meta = r + 2 * dir
+    else {
+      const g = GRADOS[Object.keys(GRADOS).find((k) => pedido.includes(k))!]
+      for (let n = 0; n < g; ) if (!negra((meta += dir))) n++
+    }
+    return [meta]
+  }
   let ok: (m: number) => boolean
   if (pedido.includes('grupo de 2')) ok = (m) => [1, 3].includes(m % 12)
   else if (pedido.includes('grupo de 3')) ok = (m) => [6, 8, 10].includes(m % 12)
-  else if (pedido in SOLFEO) ok = (m) => m % 12 === SOLFEO[pedido]
-  else ok = (m) => CLASES[m % 12] === pedido
-  const yaOk = await page.locator('.tecla.ok').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.midi)))
+  else ok = (m) => m % 12 === claseDeNombre(pedido)
   return teclas.filter((m) => ok(m) && !yaOk.includes(m))
 }
 
@@ -192,7 +218,7 @@ test('salir de una sesión pide confirmación dentro de la app', async ({ page }
   await expect(page.locator('.puntos-sesion i.hecha')).toHaveCount(0)
 })
 
-test('se puede adelantar el día 2 el mismo día, una sola vez', async ({ page }) => {
+test('se puede seguir adelantando días: el 2 y el 3 el mismo día', async ({ page }) => {
   await page.goto('./?hoy=2026-12-03')
   for (const n of [1, 2]) {
     await page.getByRole('button', { name: `Empezar sesión ${n}` }).click()
@@ -207,9 +233,63 @@ test('se puede adelantar el día 2 el mismo día, una sola vez', async ({ page }
   await jugarHastaResumen(page)
   await expect(page.locator('.veredicto h2')).toHaveText('Meta cumplida')
   await page.getByRole('button', { name: 'Volver al inicio' }).click()
-  await expect(page.locator('.hoy-panel')).toContainText('El día 3 se abre mañana.')
-  await expect(page.getByRole('button', { name: /Adelantar/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Adelantar el día 3' }).click()
+  await expect(page.locator('.hoy-panel')).toContainText('Día 3')
+  await expect(page.locator('.hoy-panel')).toContainText('Negras con nombre')
+  await expect(page.getByRole('button', { name: 'Empezar el día 3' })).toBeVisible()
   await expect(page.locator('.racha-chip')).toHaveText('1') // un solo día de calendario
+})
+
+/** Deja el progreso con los días anteriores a `dia` cumplidos, para abrir una lección directo. */
+async function abrirDia(page: Page, dia: number, lecciones: Record<string, { cumplidaEn: string }> = {}) {
+  await page.goto('./?hoy=2026-12-20')
+  await page.evaluate(
+    async ([dia, lecciones]) => {
+      const dias: Record<number, string> = {}
+      for (let d = 1; d < (dia as number); d++) dias[d] = `2026-12-0${d}`
+      const prog = { version: 1, ajustes: { tema: 'auto', silencio: true, nombres: 'auto' }, lecciones, dias, adelantos: {}, sesiones: {}, fechasMeta: [], items: {}, intentos: [], insignias: {}, puntos: 0 }
+      await new Promise((res) => {
+        const r = indexedDB.open('piano-trainer', 1)
+        r.onupgradeneeded = () => r.result.createObjectStore('estado')
+        r.onsuccess = () => {
+          const tx = r.result.transaction('estado', 'readwrite')
+          tx.objectStore('estado').put(prog, 'progreso')
+          tx.oncomplete = res
+        }
+      })
+    },
+    [dia, lecciones] as const,
+  )
+  await page.reload()
+}
+
+test('semana 1: bemoles, intervalos y lectura en las dos claves llegan a la meta', async ({ page }) => {
+  test.setTimeout(240_000)
+  const casos: [number, Record<string, { cumplidaEn: string }>, string][] = [
+    [3, {}, 'Negras con nombre: sostenidos y bemoles'],
+    [3, { L04: { cumplidaEn: '2026-12-20' } }, 'Tono y semitono'],
+    [4, {}, 'Clave de sol: de Do a Sol'],
+    [6, {}, 'Clave de fa: 5 notas'],
+    [6, { L10: { cumplidaEn: '2026-12-20' } }, 'Intervalos: cuarta y quinta'],
+  ]
+  for (const [dia, lecciones, titulo] of casos) {
+    await abrirDia(page, dia, lecciones)
+    await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
+    await expect(page.getByRole('heading', { name: titulo })).toBeVisible()
+    if (titulo === 'Tono y semitono') {
+      await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+      await expect(page.locator('.tecla.ref')).toHaveCount(1)
+      await expect(page.locator('.pedido h1')).toHaveText('Un semitono arriba')
+      await expect(page.locator('.pedido .equivalente')).toContainText('Partís de')
+    }
+    if (titulo === 'Clave de sol: de Do a Sol') {
+      await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+      await expect(page.locator('.pedido .pentagrama')).toBeVisible()
+      await page.screenshot({ path: 'e2e/capturas/pentagrama.png' })
+    }
+    await jugarHastaResumen(page)
+    await expect(page.locator('.veredicto h2')).toHaveText('Meta cumplida')
+  }
 })
 
 test('copiar y pegar el progreso lo pasa a otro dispositivo', async ({ browser }) => {

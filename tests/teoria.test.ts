@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { acorde, blancasEntre, claseDe, esNegra, midiANota, nombreAcorde, nombreClase, nombreDoble, normalizarClase, notaAMidi, ventanaTeclas } from '../src/core/teoria'
+import { acorde, blancasEntre, claseDe, esNegra, midiANota, nombreAcorde, nombreClase, nombreDoble, normalizarClase, notaAMidi, ventanaTeclas, nombreBemol } from '../src/core/teoria'
 
 describe('teoría', () => {
   it('convierte notas a midi y vuelta', () => {
@@ -38,5 +38,13 @@ describe('teoría', () => {
     expect(v.at(-1)).toBe(72)
     expect(() => ventanaTeclas(61, 8)).toThrow()
     expect(blancasEntre(60, 72).length).toBe(8)
+  })
+})
+
+describe('bemoles', () => {
+  it('nombra las negras como bemol de la blanca de arriba', () => {
+    expect(nombreBemol('C#', 'solfeo')).toBe('Re♭')
+    expect(nombreBemol('A#', 'letras')).toBe('B♭')
+    expect(nombreBemol('F#', 'solfeo')).toBe('Sol♭')
   })
 })

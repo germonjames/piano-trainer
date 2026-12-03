@@ -1,0 +1,153 @@
+{
+  "id": "L12",
+  "dia": 7,
+  "fase": 1,
+  "titulo": "Repaso de la semana y test de lectura",
+  "minutos": 6,
+  "intro": {
+    "texto": "Día de repaso, sin nada nuevo. Las 12 teclas, los intervalos y las dos claves. Al final, un test de lectura con clave de sol y de fa mezcladas: esa es la meta de hoy.",
+    "ejemplo": {
+      "notas": [
+        "C4",
+        "E4",
+        "G4",
+        "C5"
+      ],
+      "bpm": 90
+    }
+  },
+  "pasos": [
+    {
+      "id": "teclas",
+      "tipo": "tocar-tecla",
+      "consigna": "Encontrá",
+      "objetivos": [
+        "C",
+        "C#",
+        "D",
+        "D#",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "G#",
+        "A",
+        "A#",
+        "B"
+      ],
+      "alteraciones": "ambos",
+      "rondas": 10,
+      "rango": [
+        "C2",
+        "C7"
+      ]
+    },
+    {
+      "id": "intervalos",
+      "tipo": "tocar-tecla",
+      "consigna": "Desde la tecla marcada",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "intervalos": [
+        {
+          "nombre": "Un semitono arriba",
+          "semitonos": 1
+        },
+        {
+          "nombre": "Un tono arriba",
+          "semitonos": 2
+        },
+        {
+          "nombre": "Una tercera arriba",
+          "grados": 2
+        },
+        {
+          "nombre": "Una quinta arriba",
+          "grados": 4
+        }
+      ],
+      "rondas": 8,
+      "pistas": {
+        "*": "Semitono y tono: contá todas las teclas. Tercera y quinta: solo blancas, y la marcada es la 1."
+      }
+    },
+    {
+      "id": "clave-de-fa",
+      "tipo": "leer-pentagrama",
+      "consigna": "¿Qué nota es?",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "pentagrama": {
+        "fa": [
+          "C3",
+          "D3",
+          "E3",
+          "F3",
+          "G3"
+        ]
+      },
+      "rondas": 6,
+      "pistas": {
+        "*": "La cuarta línea, entre los dos puntos de la clave, es Fa. Contá desde ahí."
+      }
+    },
+    {
+      "id": "test-lectura",
+      "tipo": "mezcla",
+      "consigna": "¿Qué nota es?",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "pentagrama": {
+        "sol": [
+          "C4",
+          "D4",
+          "E4",
+          "F4",
+          "G4",
+          "A4",
+          "B4",
+          "C5",
+          "D5",
+          "E5",
+          "F5"
+        ],
+        "fa": [
+          "C3",
+          "D3",
+          "E3",
+          "F3",
+          "G3"
+        ]
+      },
+      "rondas": 16,
+      "pistas": {
+        "*": "Mirá primero la clave. Sol: líneas Mi Sol Si Re Fa. Fa: la cuarta línea es Fa."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "test-lectura",
+    "maxPromedioS": 4.5,
+    "maxErrores": 3
+  },
+  "introduce": []
+}

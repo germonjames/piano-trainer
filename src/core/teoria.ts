@@ -54,6 +54,14 @@ export function nombreClase(clase: string, nombres: Nombres = 'solfeo'): string 
   return nombres === 'solfeo' ? SOLFEO[letra] + sost : letra + sost
 }
 
+/** Negra nombrada como bemol de la blanca de arriba: "C#" -> "Re♭" / "D♭". */
+export function nombreBemol(clase: string, nombres: Nombres = 'solfeo'): string {
+  const c = normalizarClase(clase)
+  if (!c) throw new Error(`Clase inválida: ${clase}`)
+  if (c.length === 1) return nombreClase(c, nombres)
+  return nombreClase(CLASES[(CLASES.indexOf(c) + 1) % 12], nombres) + '♭'
+}
+
 /** "Do (C)" o "C (Do)" según cuál manda. */
 export function nombreDoble(clase: string, primero: Nombres = 'solfeo'): string {
   const otro: Nombres = primero === 'solfeo' ? 'letras' : 'solfeo'

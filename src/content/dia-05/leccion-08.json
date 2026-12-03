@@ -1,0 +1,111 @@
+{
+  "id": "L08",
+  "dia": 5,
+  "fase": 1,
+  "titulo": "Clave de sol: líneas y espacios hasta el Fa agudo",
+  "minutos": 5,
+  "intro": {
+    "texto": "Las 5 líneas, de abajo hacia arriba: Mi Sol Si Re Fa (E G B D F). Los 4 espacios: Fa La Do Mi (F A C E). Con eso leés el pentagrama entero sin contar desde abajo.",
+    "ejemplo": {
+      "notas": [
+        "E4",
+        "G4",
+        "B4",
+        "D5",
+        "F5"
+      ],
+      "bpm": 90
+    }
+  },
+  "pasos": [
+    {
+      "id": "lineas",
+      "tipo": "leer-pentagrama",
+      "consigna": "¿Qué nota es?",
+      "objetivos": [
+        "E",
+        "G",
+        "B",
+        "D",
+        "F"
+      ],
+      "pentagrama": {
+        "sol": [
+          "E4",
+          "G4",
+          "B4",
+          "D5",
+          "F5"
+        ]
+      },
+      "rondas": 10,
+      "pistas": {
+        "*": "Líneas de abajo hacia arriba: Mi Sol Si Re Fa. Espacios: Fa La Do Mi."
+      }
+    },
+    {
+      "id": "espacios",
+      "tipo": "leer-pentagrama",
+      "consigna": "¿Qué nota es?",
+      "objetivos": [
+        "F",
+        "A",
+        "C",
+        "E"
+      ],
+      "pentagrama": {
+        "sol": [
+          "F4",
+          "A4",
+          "C5",
+          "E5"
+        ]
+      },
+      "rondas": 8,
+      "pistas": {
+        "*": "Líneas de abajo hacia arriba: Mi Sol Si Re Fa. Espacios: Fa La Do Mi."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "¿Qué nota es?",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "pentagrama": {
+        "sol": [
+          "C4",
+          "D4",
+          "E4",
+          "F4",
+          "G4",
+          "A4",
+          "B4",
+          "C5",
+          "D5",
+          "E5",
+          "F5"
+        ]
+      },
+      "rondas": 14,
+      "pistas": {
+        "*": "Líneas de abajo hacia arriba: Mi Sol Si Re Fa. Espacios: Fa La Do Mi."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 4,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "lectura:sol-do4-fa5"
+  ]
+}

@@ -19,6 +19,18 @@ export interface Paso {
   pistas?: Record<string, string>
   /** Mostrar el nombre de la nota al acertar. Por defecto sí. */
   nombreAlAcertar?: boolean
+  /** Cómo se nombran las negras: sostenidos (por defecto), bemoles o al azar. */
+  alteraciones?: 'sostenidos' | 'bemoles' | 'ambos'
+  /** Leer en el pentagrama: notas escritas por clave. Se acepta la nota en cualquier octava. */
+  pentagrama?: { sol?: string[]; fa?: string[] }
+  /** Intervalos desde una tecla marcada: en semitonos o en grados (blancas). Negativo, hacia abajo. */
+  intervalos?: Intervalo[]
+}
+
+export interface Intervalo {
+  nombre: string
+  semitonos?: number
+  grados?: number
 }
 
 export interface Meta {

@@ -1,0 +1,106 @@
+{
+  "id": "L07",
+  "dia": 4,
+  "fase": 1,
+  "titulo": "Mezcla de blancas y negras",
+  "minutos": 5,
+  "intro": {
+    "texto": "Ahora las 12 teclas juntas. Primero ubicá el grupo de negras, después la tecla. Las negras pueden venir como sostenido o como bemol: Fa♯ y Sol♭ son la misma tecla.",
+    "ejemplo": {
+      "notas": [
+        "C4",
+        "C#4",
+        "D4",
+        "D#4",
+        "E4",
+        "F4",
+        "F#4",
+        "G4",
+        "G#4",
+        "A4",
+        "A#4",
+        "B4",
+        "C5"
+      ],
+      "bpm": 160
+    }
+  },
+  "pasos": [
+    {
+      "id": "blancas",
+      "tipo": "tocar-tecla",
+      "consigna": "Encontrá",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "rondas": 10
+    },
+    {
+      "id": "negras",
+      "tipo": "tocar-tecla",
+      "consigna": "Encontrá",
+      "objetivos": [
+        "C#",
+        "D#",
+        "F#",
+        "G#",
+        "A#"
+      ],
+      "alteraciones": "ambos",
+      "rondas": 10,
+      "pistas": {
+        "*": "Sostenido: la negra a la derecha de la blanca de ese nombre. Bemol: la negra a la izquierda."
+      }
+    },
+    {
+      "id": "todos-fa-sost",
+      "tipo": "encontrar-notas",
+      "consigna": "Tocá todos los",
+      "objetivos": [
+        "F#"
+      ],
+      "rondas": 3,
+      "rango": [
+        "C3",
+        "C6"
+      ]
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Encontrá",
+      "objetivos": [
+        "C",
+        "C#",
+        "D",
+        "D#",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "G#",
+        "A",
+        "A#",
+        "B"
+      ],
+      "alteraciones": "ambos",
+      "rondas": 16,
+      "rango": [
+        "C2",
+        "C7"
+      ]
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 3.5,
+    "maxErrores": 3
+  },
+  "introduce": []
+}

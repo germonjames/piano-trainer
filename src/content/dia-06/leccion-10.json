@@ -1,0 +1,97 @@
+{
+  "id": "L10",
+  "dia": 6,
+  "fase": 1,
+  "titulo": "Clave de fa: 5 notas",
+  "minutos": 5,
+  "intro": {
+    "texto": "La clave de fa marca el Fa (F) en la cuarta línea, entre sus dos puntos. Es la clave de la mano izquierda. Empezamos con 5 notas: Do Re Mi Fa Sol, desde el segundo espacio hacia arriba.",
+    "ejemplo": {
+      "notas": [
+        "C3",
+        "D3",
+        "E3",
+        "F3",
+        "G3"
+      ],
+      "bpm": 90
+    }
+  },
+  "pasos": [
+    {
+      "id": "fa",
+      "tipo": "leer-pentagrama",
+      "consigna": "¿Qué nota es?",
+      "objetivos": [
+        "E",
+        "F",
+        "G"
+      ],
+      "pentagrama": {
+        "fa": [
+          "E3",
+          "F3",
+          "G3"
+        ]
+      },
+      "rondas": 8,
+      "pistas": {
+        "*": "La cuarta línea, entre los dos puntos de la clave, es Fa. Contá desde ahí."
+      }
+    },
+    {
+      "id": "do-re",
+      "tipo": "leer-pentagrama",
+      "consigna": "¿Qué nota es?",
+      "objetivos": [
+        "C",
+        "D",
+        "E"
+      ],
+      "pentagrama": {
+        "fa": [
+          "C3",
+          "D3",
+          "E3"
+        ]
+      },
+      "rondas": 8,
+      "pistas": {
+        "*": "La cuarta línea, entre los dos puntos de la clave, es Fa. Contá desde ahí."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "¿Qué nota es?",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "pentagrama": {
+        "fa": [
+          "C3",
+          "D3",
+          "E3",
+          "F3",
+          "G3"
+        ]
+      },
+      "rondas": 12,
+      "pistas": {
+        "*": "La cuarta línea, entre los dos puntos de la clave, es Fa. Contá desde ahí."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 4.5,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "lectura:fa-do3-sol3"
+  ]
+}

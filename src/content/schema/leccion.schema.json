@@ -3,26 +3,77 @@
   "title": "Lección del Piano Trainer",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "dia", "fase", "titulo", "minutos", "intro", "pasos", "meta", "introduce"],
+  "required": [
+    "id",
+    "dia",
+    "fase",
+    "titulo",
+    "minutos",
+    "intro",
+    "pasos",
+    "meta",
+    "introduce"
+  ],
   "properties": {
-    "id": { "type": "string", "pattern": "^L\\d{2}$" },
-    "dia": { "type": "integer", "minimum": 1, "maximum": 56 },
-    "fase": { "enum": [1, 2, 3, 4] },
-    "titulo": { "type": "string", "minLength": 1 },
-    "minutos": { "type": "number", "minimum": 3, "maximum": 6 },
+    "id": {
+      "type": "string",
+      "pattern": "^L\\d{2}$"
+    },
+    "dia": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 56
+    },
+    "fase": {
+      "enum": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "titulo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "minutos": {
+      "type": "number",
+      "minimum": 3,
+      "maximum": 6
+    },
     "intro": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["texto", "ejemplo"],
+      "required": [
+        "texto",
+        "ejemplo"
+      ],
       "properties": {
-        "texto": { "type": "string", "minLength": 20, "maxLength": 320 },
+        "texto": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 320
+        },
         "ejemplo": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["notas", "bpm"],
+          "required": [
+            "notas",
+            "bpm"
+          ],
           "properties": {
-            "notas": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-            "bpm": { "type": "number", "minimum": 30, "maximum": 200 }
+            "notas": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "bpm": {
+              "type": "number",
+              "minimum": 30,
+              "maximum": 200
+            }
           }
         }
       }
@@ -34,31 +85,169 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "tipo", "consigna", "objetivos", "rondas"],
+        "required": [
+          "id",
+          "tipo",
+          "consigna",
+          "objetivos",
+          "rondas"
+        ],
         "properties": {
-          "id": { "type": "string" },
-          "tipo": { "enum": ["tocar-tecla", "encontrar-notas", "mezcla", "leer-pentagrama", "construir-acorde", "oido", "midi"] },
-          "consigna": { "type": "string" },
-          "objetivos": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-          "textoObjetivo": { "type": "string" },
-          "nombreAlAcertar": { "type": "boolean" },
-          "rondas": { "type": "integer", "minimum": 1, "maximum": 30 },
-          "rango": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 },
-          "incluirAprendido": { "type": "boolean" },
-          "pistas": { "type": "object", "additionalProperties": { "type": "string" } }
+          "id": {
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "tocar-tecla",
+              "encontrar-notas",
+              "mezcla",
+              "leer-pentagrama",
+              "construir-acorde",
+              "oido",
+              "midi"
+            ]
+          },
+          "consigna": {
+            "type": "string"
+          },
+          "objetivos": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "textoObjetivo": {
+            "type": "string"
+          },
+          "nombreAlAcertar": {
+            "type": "boolean"
+          },
+          "rondas": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "rango": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "incluirAprendido": {
+            "type": "boolean"
+          },
+          "pistas": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "alteraciones": {
+            "enum": [
+              "sostenidos",
+              "bemoles",
+              "ambos"
+            ]
+          },
+          "pentagrama": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "sol": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "fa": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "intervalos": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "nombre"
+              ],
+              "properties": {
+                "nombre": {
+                  "type": "string"
+                },
+                "semitonos": {
+                  "type": "integer",
+                  "minimum": -12,
+                  "maximum": 12,
+                  "not": {
+                    "const": 0
+                  }
+                },
+                "grados": {
+                  "type": "integer",
+                  "minimum": -7,
+                  "maximum": 7,
+                  "not": {
+                    "const": 0
+                  }
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "semitonos"
+                  ]
+                },
+                {
+                  "required": [
+                    "grados"
+                  ]
+                }
+              ]
+            }
+          }
         }
       }
     },
     "meta": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["paso", "maxPromedioS", "maxErrores"],
+      "required": [
+        "paso",
+        "maxPromedioS",
+        "maxErrores"
+      ],
       "properties": {
-        "paso": { "type": "string" },
-        "maxPromedioS": { "type": "number", "exclusiveMinimum": 0 },
-        "maxErrores": { "type": "integer", "minimum": 0 }
+        "paso": {
+          "type": "string"
+        },
+        "maxPromedioS": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "maxErrores": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
-    "introduce": { "type": "array", "items": { "type": "string", "pattern": "^(nota|acorde|intervalo):" } }
+    "introduce": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(nota|acorde|intervalo|lectura):"
+      }
+    }
   }
 }

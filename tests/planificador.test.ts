@@ -42,21 +42,18 @@ describe('planificador', () => {
 describe('adelantar un día', () => {
   it('con la meta cumplida hoy, se puede adelantar el día siguiente', () => {
     const e = estadoDias(plan, { 1: '2026-12-03' }, '2026-12-03')
-    expect(diaAdelantable(e, {}, '2026-12-03')).toBe(2)
+    expect(diaAdelantable(e)).toBe(2)
     const ad = estadoDias(plan, { 1: '2026-12-03' }, '2026-12-03', { 2: '2026-12-03' })
     expect(ad[1].estado).toBe('disponible')
     expect(diaDeHoy(ad).dia).toBe(2)
   })
   it('sin la meta cumplida no hay nada para adelantar', () => {
     const e = estadoDias(plan, {}, '2026-12-03')
-    expect(diaAdelantable(e, {}, '2026-12-03')).toBeNull()
+    expect(diaAdelantable(e)).toBeNull()
   })
-  it('como máximo un adelanto por día de calendario', () => {
+  it('se puede seguir adelantando: el día siguiente al último cumplido', () => {
     const e = estadoDias(plan, { 1: '2026-12-03', 2: '2026-12-03' }, '2026-12-03', { 2: '2026-12-03' })
     expect(e[2].estado).toBe('manana')
-    expect(diaAdelantable(e, { 2: '2026-12-03' }, '2026-12-03')).toBeNull()
-    // al día siguiente vuelve a poder
-    const e2 = estadoDias(plan, { 1: '2026-12-03', 2: '2026-12-04' }, '2026-12-04', { 2: '2026-12-03' })
-    expect(diaAdelantable(e2, { 2: '2026-12-03' }, '2026-12-04')).toBe(3)
+    expect(diaAdelantable(e)).toBe(3)
   })
 })

@@ -21,12 +21,8 @@ export function estadoDias(plan: PlanDia[], diasCumplidos: Record<number, string
   })
 }
 
-/**
- * Día que se puede adelantar hoy, o null. Como máximo un adelanto por día de calendario,
- * para no hacer una fase entera en una tarde.
- */
-export function diaAdelantable(estados: DiaConEstado[], adelantos: Record<number, string>, hoy: string): number | null {
-  if (Object.values(adelantos).includes(hoy)) return null
+/** Día que se puede adelantar, o null. Se sugiere esperar, pero quien quiera puede seguir. */
+export function diaAdelantable(estados: DiaConEstado[]): number | null {
   return estados.find((d) => d.estado === 'manana')?.dia ?? null
 }
 

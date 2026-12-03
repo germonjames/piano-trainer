@@ -1,0 +1,153 @@
+{
+  "id": "L05",
+  "dia": 3,
+  "fase": 1,
+  "titulo": "Tono y semitono",
+  "minutos": 5,
+  "intro": {
+    "texto": "Un semitono es ir a la tecla de al lado, blanca o negra. Un tono son dos semitonos: saltás una tecla. Ojo: entre Mi y Fa, y entre Si y Do, no hay negra. Ahí dos blancas están a un semitono.",
+    "ejemplo": {
+      "notas": [
+        "C4",
+        "C#4",
+        "D4",
+        "E4",
+        "F4"
+      ],
+      "bpm": 90
+    }
+  },
+  "pasos": [
+    {
+      "id": "semitono",
+      "tipo": "tocar-tecla",
+      "consigna": "Desde la tecla marcada",
+      "objetivos": [
+        "C",
+        "C#",
+        "D",
+        "D#",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "G#",
+        "A",
+        "A#",
+        "B"
+      ],
+      "intervalos": [
+        {
+          "nombre": "Un semitono arriba",
+          "semitonos": 1
+        }
+      ],
+      "rondas": 8,
+      "pistas": {
+        "*": "Contá cada tecla de al lado, blanca o negra: semitono es 1, tono es 2."
+      }
+    },
+    {
+      "id": "tono",
+      "tipo": "tocar-tecla",
+      "consigna": "Desde la tecla marcada",
+      "objetivos": [
+        "C",
+        "C#",
+        "D",
+        "D#",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "G#",
+        "A",
+        "A#",
+        "B"
+      ],
+      "intervalos": [
+        {
+          "nombre": "Un tono arriba",
+          "semitonos": 2
+        }
+      ],
+      "rondas": 8,
+      "pistas": {
+        "*": "Contá cada tecla de al lado, blanca o negra: semitono es 1, tono es 2."
+      }
+    },
+    {
+      "id": "mi-si",
+      "tipo": "tocar-tecla",
+      "consigna": "Desde la tecla marcada",
+      "objetivos": [
+        "E",
+        "B"
+      ],
+      "intervalos": [
+        {
+          "nombre": "Un semitono arriba",
+          "semitonos": 1
+        },
+        {
+          "nombre": "Un tono arriba",
+          "semitonos": 2
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Contá cada tecla de al lado, blanca o negra: semitono es 1, tono es 2."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Desde la tecla marcada",
+      "objetivos": [
+        "C",
+        "C#",
+        "D",
+        "D#",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "G#",
+        "A",
+        "A#",
+        "B"
+      ],
+      "intervalos": [
+        {
+          "nombre": "Un semitono arriba",
+          "semitonos": 1
+        },
+        {
+          "nombre": "Un semitono abajo",
+          "semitonos": -1
+        },
+        {
+          "nombre": "Un tono arriba",
+          "semitonos": 2
+        },
+        {
+          "nombre": "Un tono abajo",
+          "semitonos": -2
+        }
+      ],
+      "rondas": 12,
+      "pistas": {
+        "*": "Contá cada tecla de al lado, blanca o negra: semitono es 1, tono es 2."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 4,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "intervalo:semitono",
+    "intervalo:tono"
+  ]
+}

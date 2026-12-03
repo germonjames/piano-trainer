@@ -1,0 +1,114 @@
+{
+  "id": "L09",
+  "dia": 5,
+  "fase": 1,
+  "titulo": "Intervalos: segunda y tercera",
+  "minutos": 5,
+  "intro": {
+    "texto": "Un intervalo es la distancia entre dos notas. Contá las blancas, y la de partida es la 1. Una segunda es la blanca siguiente. Una tercera saltea una. De Do, la segunda es Re y la tercera es Mi.",
+    "ejemplo": {
+      "notas": [
+        "C4",
+        "D4",
+        "C4",
+        "E4"
+      ],
+      "bpm": 80
+    }
+  },
+  "pasos": [
+    {
+      "id": "segunda",
+      "tipo": "tocar-tecla",
+      "consigna": "Desde la tecla marcada",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "intervalos": [
+        {
+          "nombre": "Una segunda arriba",
+          "grados": 1
+        }
+      ],
+      "rondas": 8,
+      "pistas": {
+        "*": "Contá solo las blancas, y la tecla marcada es la 1."
+      }
+    },
+    {
+      "id": "tercera",
+      "tipo": "tocar-tecla",
+      "consigna": "Desde la tecla marcada",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "intervalos": [
+        {
+          "nombre": "Una tercera arriba",
+          "grados": 2
+        }
+      ],
+      "rondas": 8,
+      "pistas": {
+        "*": "Contá solo las blancas, y la tecla marcada es la 1."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Desde la tecla marcada",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "intervalos": [
+        {
+          "nombre": "Una segunda arriba",
+          "grados": 1
+        },
+        {
+          "nombre": "Una tercera arriba",
+          "grados": 2
+        },
+        {
+          "nombre": "Una segunda abajo",
+          "grados": -1
+        },
+        {
+          "nombre": "Una tercera abajo",
+          "grados": -2
+        }
+      ],
+      "rondas": 12,
+      "pistas": {
+        "*": "Contá solo las blancas, y la tecla marcada es la 1."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 4,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "intervalo:segunda",
+    "intervalo:tercera"
+  ]
+}

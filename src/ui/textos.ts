@@ -1,4 +1,4 @@
-import { nombreClase, type Nombres } from '../core/teoria'
+import { nombreBemol, nombreClase, type Nombres } from '../core/teoria'
 import type { Ajustes } from '../core/progreso'
 
 /** Do Re Mi manda en la fase 1; desde la fase 2, las letras. Salvo que el usuario elija. */
@@ -9,8 +9,9 @@ export function primario(a: Ajustes, fase: number): Nombres {
 export function otro(n: Nombres): Nombres {
   return n === 'solfeo' ? 'letras' : 'solfeo'
 }
-export function par(clase: string, p: Nombres): [string, string] {
-  return [nombreClase(clase, p), nombreClase(clase, otro(p))]
+export function par(clase: string, p: Nombres, bemol = false): [string, string] {
+  const n = bemol ? nombreBemol : nombreClase
+  return [n(clase, p), n(clase, otro(p))]
 }
 export function doble(clase: string, p: Nombres): string {
   const [a, b] = par(clase, p)

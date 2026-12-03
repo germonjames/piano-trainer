@@ -1,6 +1,6 @@
 // Motor de ejercicios: genera rondas, evalúa cada tecla y junta el resultado.
-import { blancasEntre, claseDe, notaAMidi, normalizarClase, ventanaTeclas, type Clase } from './teoria'
-import type { Meta, Paso } from './tipos'
+import { blancasEntre, claseDe, esNegra, notaAMidi, normalizarClase, ventanaTeclas, type Clase } from './teoria'
+import type { Intervalo, Meta, Paso } from './tipos'
 
 export type Rng = () => number
 
@@ -24,6 +24,14 @@ export interface Ronda {
   pendientes: number[]
   /** Clase pedida (para el texto y el repaso). */
   clase: Clase
+  /** Nombrar la clase como bemol. */
+  bemol?: boolean
+  /** Nota escrita en el pentagrama. */
+  nota?: { midi: number; clave: 'sol' | 'fa' }
+  /** Intervalos: tecla de partida (marcada), nombre del intervalo y la única tecla que vale. */
+  referencia?: number
+  intervalo?: string
+  exacta?: number[]
 }
 
 export interface ErrorDetalle {
@@ -112,7 +120,7 @@ export class Ejercicio {
     const r = this.ronda
     const esEncontrar = this.paso.tipo === 'encontrar-notas'
 
-    if (!r.aceptar.includes(c)) {
+    if (r.exacta ? !r.exacta.includes(midi) : !r.aceptar.includes(c)) {
       this.res.errores++
       this.res.erroresDetalle.push({ pedido: r.clase, tocado: c })
       this.errorEnRonda = true
@@ -128,7 +136,7 @@ export class Ejercicio {
     const t = ahora - this.inicioRonda
     this.res.aciertos++
     this.res.tiemposMs.push(t)
-    this.res.porClase.push({ clase: r.clase, tiempoMs: t, conError: this.errorEnRonda })
+    if (!this.paso.intervalos) this.res.porClase.push({ clase: r.clase, tiempoMs: t, conError: this.errorEnRonda })
     this.indice++
     this.fin = ahora
     const terminado = this.terminado
@@ -147,40 +155,91 @@ export class Ejercicio {
   private pista(c: Clase): string {
     const p = this.paso.pistas ?? {}
     const g = this.opc.pistas ?? {}
-    return p[c] ?? (this.paso.textoObjetivo ? p['*'] : undefined) ?? g[c] ?? p['*'] ?? g['*'] ?? 'Mirá los grupos de negras.'
+    return p[c] ?? p['*'] ?? g[c] ?? g['*'] ?? 'Mirá los grupos de negras.'
   }
 
   /** Cambia cuántas blancas se ven (al girar el teléfono). La ronda actual se redibuja con la misma nota. */
   cambiarBlancas(blancas: number) {
     if (blancas === this.opc.blancas || this.terminado) return
     this.opc = { ...this.opc, blancas }
-    this.ronda = this.crearRonda(null, this.ronda.clase)
+    this.ronda = this.crearRonda(null, this.ronda)
   }
 
-  private crearRonda(anterior: Ronda | null, forzada?: Clase): Ronda {
-    const { rng, blancas } = this.opc
+  private crearRonda(anterior: Ronda | null, mantener?: Ronda): Ronda {
+    const { rng } = this.opc
+    const azar = <T,>(xs: T[]) => xs[Math.floor(rng() * xs.length)]
+    const otraQue = <T,>(xs: T[], igual: (x: T) => boolean) => (xs.length > 1 ? xs.filter((x) => !igual(x)) : xs)
+    if (this.paso.intervalos) return this.rondaIntervalo(anterior, mantener)
+
     // Si el paso acepta varias clases como una sola respuesta (ej. "una negra del grupo de 2"), es una sola ronda con todas.
     const grupo = !!this.paso.textoObjetivo
     let objetivo: Clase
-    if (grupo) objetivo = this.pool[0]
-    else if (forzada) objetivo = forzada
-    else {
-      const opciones = this.pool.length > 1 && anterior ? this.pool.filter((x) => x !== anterior.clase) : this.pool
-      objetivo = opciones[Math.floor(rng() * opciones.length)]
-    }
+    let nota: Ronda['nota']
+    const pent = this.paso.pentagrama
+    if (pent) {
+      const escritas = [...(pent.sol ?? []).map((n) => ({ midi: notaAMidi(n), clave: 'sol' as const })), ...(pent.fa ?? []).map((n) => ({ midi: notaAMidi(n), clave: 'fa' as const }))]
+      nota = mantener?.nota ?? azar(anterior?.nota ? otraQue(escritas, (x) => x.midi === anterior.nota!.midi && x.clave === anterior.nota!.clave) : escritas)
+      objetivo = claseDe(nota.midi)
+    } else if (grupo) objetivo = this.pool[0]
+    else if (mantener) objetivo = mantener.clase
+    else objetivo = azar(anterior ? otraQue(this.pool, (x) => x === anterior.clase) : this.pool)
+
+    const ventana = this.elegirVentana(anterior)
+    const aceptar = grupo ? this.pool : [objetivo]
+    const pendientes = this.paso.tipo === 'encontrar-notas' ? ventana.filter((m) => aceptar.includes(claseDe(m))) : []
+    const alt = this.paso.alteraciones
+    const bemol = objetivo.length === 2 && (alt === 'bemoles' || (alt === 'ambos' && (mantener ? !!mantener.bemol : rng() < 0.5)))
+    return { aceptar, ventana, pendientes, clase: objetivo, ...(bemol ? { bemol } : {}), ...(nota ? { nota } : {}) }
+  }
+
+  private inicios(): number[] {
     const [d, h] = (this.paso.rango ?? RANGO_DEFECTO).map(notaAMidi)
-    const inicios = blancasEntre(d, h).filter((m) => ventanaTeclas(m, blancas).at(-1)! <= h)
-    const candidatos = inicios.length ? inicios : [d]
-    let inicio = candidatos[Math.floor(rng() * candidatos.length)]
+    const inicios = blancasEntre(d, h).filter((m) => ventanaTeclas(m, this.opc.blancas).at(-1)! <= h)
+    return inicios.length ? inicios : [d]
+  }
+
+  private elegirVentana(anterior: Ronda | null): number[] {
+    const candidatos = this.inicios()
+    let inicio = candidatos[Math.floor(this.opc.rng() * candidatos.length)]
     // evitar repetir la misma ventana dos veces seguidas
     if (anterior && candidatos.length > 1 && anterior.ventana[0] === inicio) {
       inicio = candidatos[(candidatos.indexOf(inicio) + 1) % candidatos.length]
     }
-    const ventana = ventanaTeclas(inicio, blancas)
-    const aceptar = grupo ? this.pool : [objetivo]
-    const pendientes = this.paso.tipo === 'encontrar-notas' ? ventana.filter((m) => aceptar.includes(claseDe(m))) : []
-    return { aceptar, ventana, pendientes, clase: objetivo }
+    return ventanaTeclas(inicio, this.opc.blancas)
   }
+
+  private rondaIntervalo(anterior: Ronda | null, mantener?: Ronda): Ronda {
+    const { rng } = this.opc
+    const lista = this.paso.intervalos!
+    const opciones = anterior && lista.length > 1 ? lista.filter((i) => i.nombre !== anterior.intervalo) : lista
+    const iv = mantener ? lista.find((i) => i.nombre === mantener.intervalo)! : opciones[Math.floor(rng() * opciones.length)]
+    const candidatos = this.inicios()
+    const primero = Math.floor(rng() * candidatos.length)
+    for (let k = 0; k < candidatos.length; k++) {
+      const ventana = ventanaTeclas(candidatos[(primero + k) % candidatos.length], this.opc.blancas)
+      let refs = ventana.filter((m) => this.pool.includes(claseDe(m)) && ventana.includes(destino(m, iv)!))
+      if (mantener?.referencia !== undefined && refs.includes(mantener.referencia)) refs = [mantener.referencia]
+      else if (anterior?.referencia !== undefined && refs.length > 1) refs = refs.filter((m) => m !== anterior.referencia)
+      if (!refs.length) continue
+      const referencia = refs[Math.floor(rng() * refs.length)]
+      const meta = destino(referencia, iv)!
+      return { aceptar: [claseDe(meta)], ventana, pendientes: [], clase: claseDe(meta), referencia, intervalo: iv.nombre, exacta: [meta] }
+    }
+    throw new Error(`Paso ${this.paso.id}: el intervalo ${iv.nombre} no entra en el teclado`)
+  }
+}
+
+/** Tecla a la que llega un intervalo. Por grados, solo desde blancas. */
+function destino(desde: number, iv: Intervalo): number | null {
+  if (iv.semitonos !== undefined) return desde + iv.semitonos
+  if (esNegra(desde)) return null
+  let m = desde
+  const paso = Math.sign(iv.grados!)
+  for (let n = 0; n < Math.abs(iv.grados!); ) {
+    m += paso
+    if (!esNegra(m)) n++
+  }
+  return m
 }
 
 function clase(x: string): Clase {

@@ -96,3 +96,92 @@ describe('girar el teléfono', () => {
     expect(e.rondaActual.ventana.filter((m) => ![1, 3, 6, 8, 10].includes(m % 12))).toHaveLength(15)
   })
 })
+
+describe('intervalos', () => {
+  const semitono = base({ objetivos: ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], intervalos: [{ nombre: 'Un semitono arriba', semitonos: 1 }], rondas: 20 })
+  it('marca una tecla de partida y solo acepta la tecla exacta', () => {
+    const e = new Ejercicio(semitono, { ...opc, rng: rngSemilla(3) })
+    for (let k = 0; k < 20; k++) {
+      const r = e.rondaActual
+      expect(r.referencia).toBeDefined()
+      expect(r.intervalo).toBe('Un semitono arriba')
+      expect(r.exacta).toEqual([r.referencia! + 1])
+      expect(r.ventana).toContain(r.referencia! + 1)
+      const otraOctava = r.ventana.find((m) => claseDe(m) === r.clase && m !== r.exacta![0])
+      if (otraOctava !== undefined) expect(e.tocar(otraOctava, k * 1000).tipo).toBe('error')
+      expect(e.tocar(r.exacta![0], k * 1000 + 500).tipo).toBe('acierto')
+    }
+  })
+  it('por grados cuenta blancas: una tercera arriba de Mi es Sol', () => {
+    const p = base({ objetivos: ['E'], intervalos: [{ nombre: 'Una tercera arriba', grados: 2 }] })
+    const e = new Ejercicio(p, opc)
+    const r = e.rondaActual
+    expect(claseDe(r.referencia!)).toBe('E')
+    expect(r.exacta).toEqual([r.referencia! + 3])
+    expect(r.clase).toBe('G')
+  })
+  it('hacia abajo y con la cuarta y la quinta', () => {
+    const e = new Ejercicio(base({ objetivos: ['G'], intervalos: [{ nombre: 'Una segunda abajo', grados: -1 }] }), opc)
+    expect(e.rondaActual.exacta).toEqual([e.rondaActual.referencia! - 2])
+    const q = new Ejercicio(base({ objetivos: ['C'], intervalos: [{ nombre: 'Una quinta arriba', grados: 4 }] }), opc)
+    expect(q.rondaActual.exacta).toEqual([q.rondaActual.referencia! + 7])
+  })
+  it('no suma ítems de repaso de notas', () => {
+    const e = new Ejercicio(semitono, opc)
+    e.tocar(e.rondaActual.exacta![0], 1000)
+    expect(e.resultado().porClase).toEqual([])
+  })
+  it('la pista del paso va antes que la general', () => {
+    const e = new Ejercicio({ ...semitono, pistas: { '*': 'Contá cada tecla.' } }, opc)
+    const r = e.rondaActual
+    const mal = r.ventana.find((m) => m !== r.exacta![0])!
+    expect(e.tocar(mal, 100).pista).toBe('Contá cada tecla.')
+  })
+})
+
+describe('leer en el pentagrama', () => {
+  const p = base({ tipo: 'leer-pentagrama', objetivos: ['C', 'D', 'E', 'F', 'G'], pentagrama: { sol: ['C4', 'D4', 'E4', 'F4', 'G4'] }, rondas: 12 })
+  it('cada ronda muestra una nota escrita y acepta su nombre en cualquier octava', () => {
+    const e = new Ejercicio(p, opc)
+    let antes = -1
+    for (let k = 0; k < 12; k++) {
+      const r = e.rondaActual
+      expect(r.nota!.clave).toBe('sol')
+      expect(r.nota!.midi).not.toBe(antes)
+      antes = r.nota!.midi
+      expect(r.clase).toBe(claseDe(r.nota!.midi))
+      expect(e.tocar(teclaDe(e, r.clase), k * 1000).tipo).toBe('acierto')
+    }
+  })
+  it('mezcla las dos claves', () => {
+    const e = new Ejercicio(base({ tipo: 'mezcla', objetivos: ['C', 'G'], pentagrama: { sol: ['G4'], fa: ['C3'] }, rondas: 20 }), { ...opc, rng: rngSemilla(9) })
+    const claves = new Set<string>()
+    while (!e.terminado) {
+      claves.add(e.rondaActual.nota!.clave)
+      e.tocar(teclaDe(e, e.rondaActual.clase), 0)
+    }
+    expect(claves).toEqual(new Set(['sol', 'fa']))
+  })
+  it('al girar el teléfono se mantiene la misma nota escrita', () => {
+    const e = new Ejercicio(p, opc)
+    const n = e.rondaActual.nota
+    e.cambiarBlancas(15)
+    expect(e.rondaActual.nota).toEqual(n)
+  })
+})
+
+describe('sostenidos y bemoles', () => {
+  it('con bemoles, la ronda pide el nombre en bemol', () => {
+    const e = new Ejercicio(base({ objetivos: ['C#'], alteraciones: 'bemoles' }), opc)
+    expect(e.rondaActual.bemol).toBe(true)
+  })
+  it('con ambos, alterna entre sostenido y bemol', () => {
+    const e = new Ejercicio(base({ objetivos: ['C#', 'F#'], alteraciones: 'ambos', rondas: 20 }), { ...opc, rng: rngSemilla(4) })
+    const vistos = new Set<boolean>()
+    while (!e.terminado) {
+      vistos.add(!!e.rondaActual.bemol)
+      e.tocar(teclaDe(e, e.rondaActual.clase), 0)
+    }
+    expect(vistos).toEqual(new Set([true, false]))
+  })
+})

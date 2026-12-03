@@ -1,0 +1,100 @@
+{
+  "id": "L04",
+  "dia": 3,
+  "fase": 1,
+  "titulo": "Negras con nombre: sostenidos y bemoles",
+  "minutos": 5,
+  "intro": {
+    "texto": "Cada negra tiene dos nombres. Sostenido (♯) sube medio paso: la negra a la derecha de Do es Do♯ (C♯). Bemol (♭) baja medio paso: esa misma negra está a la izquierda de Re, así que también es Re♭ (D♭).",
+    "ejemplo": {
+      "notas": [
+        "C4",
+        "C#4",
+        "D4",
+        "D4",
+        "C#4",
+        "C4"
+      ],
+      "bpm": 90
+    }
+  },
+  "pasos": [
+    {
+      "id": "sostenidos-2",
+      "tipo": "tocar-tecla",
+      "consigna": "Encontrá",
+      "objetivos": [
+        "C#",
+        "D#"
+      ],
+      "rondas": 8,
+      "pistas": {
+        "*": "Sostenido: la negra a la derecha de la blanca de ese nombre. Bemol: la negra a la izquierda."
+      }
+    },
+    {
+      "id": "sostenidos-3",
+      "tipo": "tocar-tecla",
+      "consigna": "Encontrá",
+      "objetivos": [
+        "F#",
+        "G#",
+        "A#"
+      ],
+      "rondas": 9,
+      "pistas": {
+        "*": "Sostenido: la negra a la derecha de la blanca de ese nombre. Bemol: la negra a la izquierda."
+      }
+    },
+    {
+      "id": "bemoles",
+      "tipo": "tocar-tecla",
+      "consigna": "Encontrá",
+      "objetivos": [
+        "C#",
+        "D#",
+        "F#",
+        "G#",
+        "A#"
+      ],
+      "alteraciones": "bemoles",
+      "rondas": 10,
+      "pistas": {
+        "*": "Sostenido: la negra a la derecha de la blanca de ese nombre. Bemol: la negra a la izquierda."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Encontrá",
+      "objetivos": [
+        "C#",
+        "D#",
+        "F#",
+        "G#",
+        "A#"
+      ],
+      "alteraciones": "ambos",
+      "rondas": 15,
+      "rango": [
+        "C2",
+        "C7"
+      ],
+      "pistas": {
+        "*": "Sostenido: la negra a la derecha de la blanca de ese nombre. Bemol: la negra a la izquierda."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 3.5,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "nota:C#",
+    "nota:D#",
+    "nota:F#",
+    "nota:G#",
+    "nota:A#"
+  ]
+}

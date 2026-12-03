@@ -53,12 +53,28 @@ describe.each(archivos)('lección $ruta', ({ carpeta, archivo, leccion }) => {
     for (const p of leccion.pasos) {
       for (const o of p.objetivos) expect(normalizarClase(o)).not.toBeNull()
       for (const n of p.rango ?? []) expect(() => notaAMidi(n)).not.toThrow()
+      const escritas = [...(p.pentagrama?.sol ?? []), ...(p.pentagrama?.fa ?? [])]
+      for (const n of escritas) expect(() => notaAMidi(n)).not.toThrow()
+      // en lectura, los objetivos son las notas escritas
+      if (escritas.length) expect(new Set(p.objetivos)).toEqual(new Set(escritas.map((n) => claseDe(notaAMidi(n)))))
     }
   })
   it('termina con una mezcla y la meta apunta a un paso existente', () => {
     expect(leccion.pasos.at(-1)!.tipo).toBe('mezcla')
     expect(leccion.pasos.map((p) => p.id)).toContain(leccion.meta.paso)
     expect(new Set(leccion.pasos.map((p) => p.id)).size).toBe(leccion.pasos.length)
+  })
+  it('la lectura queda en el pentagrama: clave de sol de Do4 a La5, clave de fa de Mi2 a Do4', () => {
+    for (const p of leccion.pasos) {
+      for (const n of p.pentagrama?.sol ?? []) expect(notaAMidi(n)).toBeGreaterThanOrEqual(60), expect(notaAMidi(n)).toBeLessThanOrEqual(81)
+      for (const n of p.pentagrama?.fa ?? []) expect(notaAMidi(n)).toBeGreaterThanOrEqual(40), expect(notaAMidi(n)).toBeLessThanOrEqual(60)
+    }
+  })
+  it('las pistas del paso no nombran la nota pedida', () => {
+    for (const p of leccion.pasos) {
+      if (p.pentagrama || p.intervalos || p.textoObjetivo) continue
+      for (const texto of Object.values(p.pistas ?? {})) for (const o of p.objetivos) expect(texto).not.toContain(nombreClase(o, 'solfeo'))
+    }
   })
   it('no es día de repaso con contenido nuevo', () => {
     if (leccion.dia % 7 === 0) expect(leccion.introduce).toEqual([])
@@ -70,7 +86,7 @@ describe.each(archivos)('lección $ruta', ({ carpeta, archivo, leccion }) => {
         let t = 0
         while (!e.terminado) {
           const r = e.rondaActual
-          const m = r.pendientes[0] ?? r.ventana.find((x) => r.aceptar.includes(claseDe(x)))
+          const m = r.exacta?.[0] ?? r.pendientes[0] ?? r.ventana.find((x) => r.aceptar.includes(claseDe(x)))
           expect(m).toBeDefined()
           e.tocar(m!, (t += 1000))
         }

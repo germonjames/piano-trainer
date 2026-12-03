@@ -1,0 +1,114 @@
+{
+  "id": "L11",
+  "dia": 6,
+  "fase": 1,
+  "titulo": "Intervalos: cuarta y quinta",
+  "minutos": 5,
+  "intro": {
+    "texto": "Cuarta: contás 4 blancas, con la de partida como 1. Quinta: 5. De Do, la cuarta es Fa y la quinta es Sol. La quinta suena abierta y firme: es el esqueleto de los acordes que vienen.",
+    "ejemplo": {
+      "notas": [
+        "C4",
+        "F4",
+        "C4",
+        "G4"
+      ],
+      "bpm": 80
+    }
+  },
+  "pasos": [
+    {
+      "id": "cuarta",
+      "tipo": "tocar-tecla",
+      "consigna": "Desde la tecla marcada",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "intervalos": [
+        {
+          "nombre": "Una cuarta arriba",
+          "grados": 3
+        }
+      ],
+      "rondas": 8,
+      "pistas": {
+        "*": "Contá solo las blancas, y la tecla marcada es la 1."
+      }
+    },
+    {
+      "id": "quinta",
+      "tipo": "tocar-tecla",
+      "consigna": "Desde la tecla marcada",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "intervalos": [
+        {
+          "nombre": "Una quinta arriba",
+          "grados": 4
+        }
+      ],
+      "rondas": 8,
+      "pistas": {
+        "*": "Contá solo las blancas, y la tecla marcada es la 1."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Desde la tecla marcada",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "intervalos": [
+        {
+          "nombre": "Una segunda arriba",
+          "grados": 1
+        },
+        {
+          "nombre": "Una tercera arriba",
+          "grados": 2
+        },
+        {
+          "nombre": "Una cuarta arriba",
+          "grados": 3
+        },
+        {
+          "nombre": "Una quinta arriba",
+          "grados": 4
+        }
+      ],
+      "rondas": 14,
+      "pistas": {
+        "*": "Contá solo las blancas, y la tecla marcada es la 1."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 4.5,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "intervalo:cuarta",
+    "intervalo:quinta"
+  ]
+}

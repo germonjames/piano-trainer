@@ -24,7 +24,7 @@ export function Inicio({ progreso, hoy, ir, actualizar }: Ctx) {
   const proxima = proximaLeccion(dia, cumplidas)
   const escrita = !!lecciones[proxima]
   const diaHecho = dia.estado === 'cumplido'
-  const adelantable = diaHecho ? diaAdelantable(estados, progreso.adelantos, hoy) : null
+  const adelantable = diaHecho ? diaAdelantable(estados) : null
   const [abierto, setAbierto] = useState<DiaConEstado | null>(null)
   const actualRef = useRef<HTMLButtonElement>(null)
 
@@ -43,7 +43,14 @@ export function Inicio({ progreso, hoy, ir, actualizar }: Ctx) {
     requestAnimationFrame(() => actualRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }))
   }
 
-  const textoBoton = sesiones >= 3 ? 'Practicar otra vez' : diaHecho ? `Repasar: sesión ${sesiones + 1}` : `Empezar sesión ${sesiones + 1}`
+  // con las 3 sesiones de hoy hechas, un día adelantado arranca igual
+  const textoBoton = diaHecho
+    ? sesiones >= 3
+      ? 'Practicar otra vez'
+      : `Repasar: sesión ${sesiones + 1}`
+    : sesiones >= 3
+      ? `Empezar el día ${dia.dia}`
+      : `Empezar sesión ${sesiones + 1}`
 
   return (
     <main class="home">
