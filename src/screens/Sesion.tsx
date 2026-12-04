@@ -7,7 +7,7 @@ import { Ejercicio, type Resultado, type EvaluacionMeta } from '../core/motor'
 import { proximaLeccion } from '../core/planificador'
 import { completarSesion, leccionesCumplidas, nombreInsignia, pasoDeRepaso, registrarPaso } from '../core/progreso'
 import { calcularRacha } from '../core/racha'
-import { blancasEntre, claseDe, esNegra, notaAMidi, ventanaTeclas, type Nombres } from '../core/teoria'
+import { blancasEntre, claseDe, esNegra, nombreBemol, nombreClase, notaAMidi, ventanaTeclas, type Nombres } from '../core/teoria'
 import type { Leccion, Paso } from '../core/tipos'
 import { Teclado, type Marca } from '../ui/Teclado'
 import { Pentagrama } from '../ui/Pentagrama'
@@ -274,8 +274,28 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
   const tiempo = Math.max(0, ahora - inicio.current)
   const pedido = ronda.intervalo ?? paso.textoObjetivo ?? par(ronda.clase, nombres, ronda.bemol)[0]
   const equivalente =
-    ronda.referencia !== undefined ? `Partís de ${doble(claseDe(ronda.referencia), nombres)}` : paso.textoObjetivo ? '' : par(ronda.clase, nombres, ronda.bemol)[1]
-  const marcasVista: Record<number, Marca> = ronda.referencia !== undefined && !marcas[ronda.referencia] ? { ...marcas, [ronda.referencia]: { estado: 'ref' } } : marcas
+    ronda.referencia !== undefined
+      ? paso.mostrarNombre
+        ? `De ${doble(claseDe(ronda.referencia), nombres)} a ${doble(ronda.clase, nombres)}`
+        : `Partís de ${doble(claseDe(ronda.referencia), nombres)}`
+      : paso.textoObjetivo
+        ? ''
+        : par(ronda.clase, nombres, ronda.bemol)[1]
+  // paso guiado de teclado: las teclas de las notas que se practican muestran su nombre
+  const guia: Record<number, Marca> = {}
+  if (paso.mostrarNombre && !paso.intervalos && !paso.pentagrama) {
+    for (const m of ronda.ventana) {
+      const c = claseDe(m)
+      // todas las blancas (o todas las negras) si se practican blancas (o negras): sirven de referencia
+      if (!ej.pool.some((x) => esNegra(notaAMidi(`${x}4`)) === esNegra(m))) continue
+      guia[m] = {
+        estado: 'guia',
+        nombre: esNegra(m) && paso.alteraciones === 'ambos' ? [nombreClase(c, nombres), nombreBemol(c, nombres)] : par(c, nombres, paso.alteraciones === 'bemoles'),
+      }
+    }
+  }
+  const marcasVista: Record<number, Marca> = { ...guia, ...marcas }
+  if (ronda.referencia !== undefined && !marcas[ronda.referencia]) marcasVista[ronda.referencia] = { estado: 'ref' }
 
   return (
     <>

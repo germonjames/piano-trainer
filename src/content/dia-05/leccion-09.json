@@ -5,7 +5,7 @@
   "titulo": "Intervalos: segunda y tercera",
   "minutos": 5,
   "intro": {
-    "texto": "Un intervalo es la distancia entre dos notas. Contá las blancas, y la de partida es la 1. Una segunda es la blanca siguiente. Una tercera saltea una. De Do, la segunda es Re y la tercera es Mi.",
+    "texto": "Un intervalo es la distancia entre dos notas. Contá las blancas, y la de partida es la 1. Una segunda es la blanca siguiente. Una tercera saltea una. De Do, la segunda es Re y la tercera es Mi. Hacia abajo se cuenta igual, hacia la izquierda.",
     "ejemplo": {
       "notas": [
         "C4",
@@ -36,10 +36,11 @@
           "grados": 1
         }
       ],
-      "rondas": 8,
+      "rondas": 6,
       "pistas": {
         "*": "Contá solo las blancas, y la tecla marcada es la 1."
-      }
+      },
+      "mostrarNombre": true
     },
     {
       "id": "tercera",
@@ -60,7 +61,65 @@
           "grados": 2
         }
       ],
-      "rondas": 8,
+      "rondas": 6,
+      "pistas": {
+        "*": "Contá solo las blancas, y la tecla marcada es la 1."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "abajo",
+      "tipo": "tocar-tecla",
+      "consigna": "Desde la tecla marcada",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "intervalos": [
+        {
+          "nombre": "Una segunda abajo",
+          "grados": -1
+        },
+        {
+          "nombre": "Una tercera abajo",
+          "grados": -2
+        }
+      ],
+      "mostrarNombre": true,
+      "rondas": 6,
+      "pistas": {
+        "*": "Contá solo las blancas, y la tecla marcada es la 1."
+      }
+    },
+    {
+      "id": "sin-ayuda",
+      "tipo": "tocar-tecla",
+      "consigna": "Desde la tecla marcada",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "intervalos": [
+        {
+          "nombre": "Una segunda arriba",
+          "grados": 1
+        },
+        {
+          "nombre": "Una tercera arriba",
+          "grados": 2
+        }
+      ],
+      "rondas": 6,
       "pistas": {
         "*": "Contá solo las blancas, y la tecla marcada es la 1."
       }

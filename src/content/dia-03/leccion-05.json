@@ -5,7 +5,7 @@
   "titulo": "Tono y semitono",
   "minutos": 5,
   "intro": {
-    "texto": "Un semitono es ir a la tecla de al lado, blanca o negra. Un tono son dos semitonos: saltás una tecla. Ojo: entre Mi y Fa, y entre Si y Do, no hay negra. Ahí dos blancas están a un semitono.",
+    "texto": "Un semitono es ir a la tecla de al lado, blanca o negra. Un tono son dos semitonos: saltás una tecla. Se puede ir hacia arriba (a la derecha) o hacia abajo (a la izquierda). Entre Mi y Fa, y entre Si y Do, no hay negra: ahí dos blancas están a un semitono.",
     "ejemplo": {
       "notas": [
         "C4",
@@ -42,10 +42,11 @@
           "semitonos": 1
         }
       ],
-      "rondas": 8,
+      "rondas": 6,
       "pistas": {
         "*": "Contá cada tecla de al lado, blanca o negra: semitono es 1, tono es 2."
-      }
+      },
+      "mostrarNombre": true
     },
     {
       "id": "tono",
@@ -71,10 +72,11 @@
           "semitonos": 2
         }
       ],
-      "rondas": 8,
+      "rondas": 6,
       "pistas": {
         "*": "Contá cada tecla de al lado, blanca o negra: semitono es 1, tono es 2."
-      }
+      },
+      "mostrarNombre": true
     },
     {
       "id": "mi-si",
@@ -94,6 +96,40 @@
           "semitonos": 2
         }
       ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Contá cada tecla de al lado, blanca o negra: semitono es 1, tono es 2."
+      }
+    },
+    {
+      "id": "abajo",
+      "tipo": "tocar-tecla",
+      "consigna": "Desde la tecla marcada",
+      "objetivos": [
+        "C",
+        "C#",
+        "D",
+        "D#",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "G#",
+        "A",
+        "A#",
+        "B"
+      ],
+      "intervalos": [
+        {
+          "nombre": "Un semitono abajo",
+          "semitonos": -1
+        },
+        {
+          "nombre": "Un tono abajo",
+          "semitonos": -2
+        }
+      ],
+      "mostrarNombre": true,
       "rondas": 6,
       "pistas": {
         "*": "Contá cada tecla de al lado, blanca o negra: semitono es 1, tono es 2."

@@ -94,3 +94,57 @@ describe.each(archivos)('lección $ruta', ({ carpeta, archivo, leccion }) => {
     }
   })
 })
+
+// Enseñar antes de medir: nada se evalúa sin haberse mostrado y practicado antes.
+describe('enseñar antes de medir', () => {
+  const orden = plan.dias.flatMap((d) => d.lecciones.map((l) => l.id))
+  const escritas = archivos.map((a) => a.leccion).sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id))
+  const clavesIntervalo = (p: Leccion['pasos'][number]) => (p.intervalos ?? []).map((i) => (i.semitonos !== undefined ? `s${i.semitonos}` : `g${i.grados}`))
+  const notasEscritas = (p: Leccion['pasos'][number]) => [...(p.pentagrama?.sol ?? []).map((n) => `sol:${n}`), ...(p.pentagrama?.fa ?? []).map((n) => `fa:${n}`)]
+
+  it('la meta solo pide intervalos ya practicados (incluida la dirección: arriba o abajo)', () => {
+    const vistos = new Set<string>()
+    for (const l of escritas) {
+      const meta = l.pasos.find((p) => p.id === l.meta.paso)!
+      const antes = new Set([...vistos, ...l.pasos.filter((p) => p !== meta).flatMap(clavesIntervalo)])
+      const faltan = clavesIntervalo(meta).filter((k) => !antes.has(k))
+      expect(faltan, `${l.id}: la meta pide intervalos que no se practicaron`).toEqual([])
+      for (const p of l.pasos) for (const k of clavesIntervalo(p)) vistos.add(k)
+    }
+  })
+  it('cada intervalo nuevo aparece primero en un paso guiado', () => {
+    const vistos = new Set<string>()
+    for (const l of escritas) {
+      for (const p of l.pasos) {
+        const nuevos = clavesIntervalo(p).filter((k) => !vistos.has(k))
+        if (nuevos.length) expect(p.mostrarNombre, `${l.id}/${p.id}: ${nuevos.join(', ')} sin guía`).toBe(true)
+        for (const k of nuevos) vistos.add(k)
+      }
+    }
+  })
+  it('cada nota escrita en el pentagrama aparece primero en un paso guiado', () => {
+    const vistas = new Set<string>()
+    for (const l of escritas) {
+      for (const p of l.pasos) {
+        const nuevas = notasEscritas(p).filter((n) => !vistas.has(n))
+        if (nuevas.length) expect(p.mostrarNombre, `${l.id}/${p.id}: ${nuevas.join(', ')} sin guía`).toBe(true)
+        for (const n of nuevas) vistas.add(n)
+      }
+    }
+  })
+  it('las notas y los nombres en bemol se muestran en el teclado antes de pedirlos sin ayuda', () => {
+    const vistas = new Set<string>()
+    let bemoles = false
+    for (const l of escritas) {
+      for (const p of l.pasos) {
+        if (p.intervalos || p.pentagrama || p.textoObjetivo) continue
+        const nuevas = p.objetivos.filter((o) => !vistas.has(o))
+        const pideBemol = p.alteraciones === 'bemoles' || p.alteraciones === 'ambos'
+        // L01 y L02 enseñan Do y Fa por los grupos de negras; desde ahí, toda nota nueva va primero con guía
+        if (l.id !== 'L01' && l.id !== 'L02' && (nuevas.length || (pideBemol && !bemoles))) expect(p.mostrarNombre, `${l.id}/${p.id} sin guía`).toBe(true)
+        for (const o of p.objetivos) vistas.add(o)
+        if (pideBemol) bemoles = true
+      }
+    }
+  })
+})

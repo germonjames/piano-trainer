@@ -20,6 +20,24 @@
   },
   "pasos": [
     {
+      "id": "con-nombre",
+      "tipo": "tocar-tecla",
+      "consigna": "Mirá los dos nombres y encontrá",
+      "objetivos": [
+        "C#",
+        "D#",
+        "F#",
+        "G#",
+        "A#"
+      ],
+      "mostrarNombre": true,
+      "alteraciones": "ambos",
+      "rondas": 6,
+      "pistas": {
+        "*": "Cada negra tiene escritos sus dos nombres."
+      }
+    },
+    {
       "id": "sostenidos-2",
       "tipo": "tocar-tecla",
       "consigna": "Encontrá",

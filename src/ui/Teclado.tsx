@@ -8,8 +8,8 @@ export function colorNota(midi: number) {
 }
 
 export interface Marca {
-  /** ref: tecla de partida de un intervalo. */
-  estado: 'ok' | 'mal' | 'ref'
+  /** ref: tecla de partida de un intervalo. guia: nombre visible para aprender. */
+  estado: 'ok' | 'mal' | 'ref' | 'guia'
   /** Nombre a mostrar en la tecla (solo después de acertar). */
   nombre?: [string, string]
 }

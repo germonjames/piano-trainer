@@ -249,3 +249,9 @@ p { margin: 0; }
 @media (orientation: landscape) and (min-width: 640px) {
   .jugando .pentagrama { width: auto; height: clamp(90px, 26vh, 150px); margin: 0 auto; }
 }
+/* Paso guiado: nombres visibles sin pintar la tecla */
+.blanca.guia .nombre { opacity: .75; }
+.blanca.guia { color: #1c1830; }
+.negra.guia { color: #fff; }
+.negra.guia .nombre { font-size: 11px; text-shadow: 0 1px 0 #000; }
+.negra.guia .nombre em { font-size: 11px; }

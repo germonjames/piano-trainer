@@ -36,10 +36,11 @@
           "grados": 3
         }
       ],
-      "rondas": 8,
+      "rondas": 6,
       "pistas": {
         "*": "Contá solo las blancas, y la tecla marcada es la 1."
-      }
+      },
+      "mostrarNombre": true
     },
     {
       "id": "quinta",
@@ -55,6 +56,35 @@
         "B"
       ],
       "intervalos": [
+        {
+          "nombre": "Una quinta arriba",
+          "grados": 4
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Contá solo las blancas, y la tecla marcada es la 1."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "sin-ayuda",
+      "tipo": "tocar-tecla",
+      "consigna": "Desde la tecla marcada",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "intervalos": [
+        {
+          "nombre": "Una cuarta arriba",
+          "grados": 3
+        },
         {
           "nombre": "Una quinta arriba",
           "grados": 4

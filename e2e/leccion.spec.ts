@@ -282,7 +282,7 @@ test('semana 1: bemoles, intervalos y lectura en las dos claves llegan a la meta
       await page.getByRole('button', { name: 'Empezar', exact: true }).click()
       await expect(page.locator('.tecla.ref')).toHaveCount(1)
       await expect(page.locator('.pedido h1')).toHaveText('Un semitono arriba')
-      await expect(page.locator('.pedido .equivalente')).toContainText('Partís de')
+      await expect(page.locator('.pedido .equivalente')).toHaveText(/^De .+ a .+$/) // paso guiado: dice de qué nota a qué nota
     }
     if (titulo === 'Clave de sol: de Do a Sol') {
       await page.getByRole('button', { name: 'Empezar', exact: true }).click()

@@ -5,7 +5,7 @@
   "titulo": "Clave de fa: 5 notas",
   "minutos": 5,
   "intro": {
-    "texto": "La clave de fa marca el Fa (F) en la cuarta línea, entre sus dos puntos. Es la clave de la mano izquierda. Empezamos con 5 notas: Do Re Mi Fa Sol, desde el segundo espacio hacia arriba.",
+    "texto": "La clave de fa marca el Fa (F) en la cuarta línea contando desde abajo, la que queda entre sus dos puntos. Es la clave de la mano izquierda. Empezamos con 5 notas: Do Re Mi Fa Sol, desde el segundo espacio (contando desde abajo) hacia arriba.",
     "ejemplo": {
       "notas": [
         "C3",

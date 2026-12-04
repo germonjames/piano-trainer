@@ -50,7 +50,11 @@ Notas escritas por clave; cada ronda elige una (sin repetir la anterior). Vale l
 ```
 
 ### Enseñar antes de medir: `mostrarNombre` e `intro.ejemplo.clave`
-Toda lectura nueva empieza con un paso guiado: `"mostrarNombre": true` muestra el nombre y el color de la nota escrita debajo del pentagrama. Ese paso no puede ser la meta.
+Todo lo nuevo se muestra primero en un paso guiado con `"mostrarNombre": true`. Ese paso nunca es la meta. Según el paso:
+- Lectura: nombre y color de la nota escrita debajo del pentagrama.
+- Teclado: nombres escritos en todas las blancas (o en todas las negras, con sus dos nombres si `alteraciones` es `"ambos"`).
+- Intervalos: dice de qué nota a qué nota se va ("De Do (C) a Mi (E)").
+Las pruebas de `tests/contenido.test.ts` ("enseñar antes de medir") exigen el paso guiado para cada nota nueva (desde L03), cada nombre en bemol, cada intervalo y cada nota escrita nueva, y que la meta no pida un intervalo ni una dirección (arriba o abajo) que no se practicó antes.
 En la intro, `"clave": "sol"` (o `"fa"`) dentro de `intro.ejemplo` dibuja las notas del ejemplo en el pentagrama, con nombre y color, y resalta la que suena.
 
 ## Ideas que encajan sin tocar el motor
