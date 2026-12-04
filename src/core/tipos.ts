@@ -23,6 +23,8 @@ export interface Paso {
   alteraciones?: 'sostenidos' | 'bemoles' | 'ambos'
   /** Leer en el pentagrama: notas escritas por clave. Se acepta la nota en cualquier octava. */
   pentagrama?: { sol?: string[]; fa?: string[] }
+  /** En lectura: mostrar el nombre y el color de la nota escrita (para aprender, no para medir). */
+  mostrarNombre?: boolean
   /** Intervalos desde una tecla marcada: en semitonos o en grados (blancas). Negativo, hacia abajo. */
   intervalos?: Intervalo[]
 }
@@ -44,7 +46,8 @@ export interface Leccion {
   dia: number
   fase: 1 | 2 | 3 | 4
   titulo: string
-  intro: { texto: string; ejemplo: { notas: string[]; bpm: number } }
+  /** clave: el ejemplo se muestra también escrito en el pentagrama. */
+  intro: { texto: string; ejemplo: { notas: string[]; bpm: number; clave?: 'sol' | 'fa' } }
   pasos: Paso[]
   meta: Meta
   /** Ítems de repaso que la lección agrega ("nota:C"). */

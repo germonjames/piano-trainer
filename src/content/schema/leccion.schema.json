@@ -73,6 +73,12 @@
               "type": "number",
               "minimum": 30,
               "maximum": 200
+            },
+            "clave": {
+              "enum": [
+                "sol",
+                "fa"
+              ]
             }
           }
         }
@@ -216,6 +222,9 @@
                 }
               ]
             }
+          },
+          "mostrarNombre": {
+            "type": "boolean"
           }
         }
       }

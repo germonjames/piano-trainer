@@ -14,10 +14,43 @@
         "D5",
         "F5"
       ],
-      "bpm": 90
+      "bpm": 90,
+      "clave": "sol"
     }
   },
   "pasos": [
+    {
+      "id": "con-nombre",
+      "tipo": "leer-pentagrama",
+      "consigna": "Mirá dónde está escrita y tocala",
+      "objetivos": [
+        "E",
+        "G",
+        "B",
+        "D",
+        "F",
+        "A",
+        "C"
+      ],
+      "pentagrama": {
+        "sol": [
+          "E4",
+          "F4",
+          "G4",
+          "A4",
+          "B4",
+          "C5",
+          "D5",
+          "E5",
+          "F5"
+        ]
+      },
+      "mostrarNombre": true,
+      "rondas": 8,
+      "pistas": {
+        "*": "El nombre está debajo de la nota. Buscala en el teclado."
+      }
+    },
     {
       "id": "lineas",
       "tipo": "leer-pentagrama",

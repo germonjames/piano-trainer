@@ -5,7 +5,7 @@
   "titulo": "Clave de sol: de Do a Sol",
   "minutos": 5,
   "intro": {
-    "texto": "En el pentagrama cada línea y cada espacio es una blanca. Con clave de sol, el Do central va en una línea corta debajo de las cinco. Desde ahí subís de a una: espacio, línea, espacio. Do Re Mi Fa Sol.",
+    "texto": "Cada nota se escribe en una línea o en un espacio entre dos líneas. Más arriba, más aguda. El Do del medio del piano va en una rayita corta debajo de las cinco líneas. Cada escalón hacia arriba (espacio, línea, espacio) es la blanca siguiente: Do, Re, Mi, Fa, Sol.",
     "ejemplo": {
       "notas": [
         "C4",
@@ -14,10 +14,37 @@
         "F4",
         "G4"
       ],
-      "bpm": 90
+      "bpm": 90,
+      "clave": "sol"
     }
   },
   "pasos": [
+    {
+      "id": "con-nombre",
+      "tipo": "leer-pentagrama",
+      "consigna": "Mirá dónde está escrita y tocala",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "pentagrama": {
+        "sol": [
+          "C4",
+          "D4",
+          "E4",
+          "F4",
+          "G4"
+        ]
+      },
+      "mostrarNombre": true,
+      "rondas": 8,
+      "pistas": {
+        "*": "El nombre está debajo de la nota. Buscala en el teclado."
+      }
+    },
     {
       "id": "do-re-mi",
       "tipo": "leer-pentagrama",

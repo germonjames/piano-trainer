@@ -136,6 +136,7 @@ export function Sesion(ctx: Ctx & { dia: number }) {
         {barra}
         <Intro
           leccion={leccion}
+          nombres={nombres}
           onEmpezar={() => {
             const l = progreso.lecciones[leccion.id]
             if (!l?.introVista) actualizar({ ...progreso, lecciones: { ...progreso.lecciones, [leccion.id]: { ...l, introVista: true } } })
@@ -298,7 +299,10 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
       <div class="pedido" aria-live="polite">
         <p class="consigna">{repaso ? `Repaso de lo anterior. ${paso.consigna}` : paso.consigna}</p>
         {ronda.nota ? (
-          <Pentagrama midi={ronda.nota.midi} clave={ronda.nota.clave} />
+          <Pentagrama
+            clave={ronda.nota.clave}
+            notas={[{ midi: ronda.nota.midi, ...(paso.mostrarNombre ? { color: true, nombre: doble(claseDe(ronda.nota.midi), nombres) } : {}) }]}
+          />
         ) : (
           <>
             <h1 class={paso.textoObjetivo || ronda.intervalo ? 'texto' : ''}>{pedido}</h1>
@@ -321,7 +325,7 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
   )
 }
 
-function Intro({ leccion, onEmpezar }: { leccion: Leccion; onEmpezar: () => void }) {
+function Intro({ leccion, nombres, onEmpezar }: { leccion: Leccion; nombres: Nombres; onEmpezar: () => void }) {
   const notas = leccion.intro.ejemplo.notas.map(notaAMidi)
   const desde = Math.min(...notas) - (Math.min(...notas) % 12)
   const hasta = Math.max(...notas)
@@ -347,6 +351,12 @@ function Intro({ leccion, onEmpezar }: { leccion: Leccion; onEmpezar: () => void
         </span>
         <h2 style={{ fontSize: '34px', margin: '14px 0 10px' }}>{leccion.titulo}</h2>
         <p style={{ fontSize: '18px' }}>{leccion.intro.texto}</p>
+        {leccion.intro.ejemplo.clave && (
+          <Pentagrama
+            clave={leccion.intro.ejemplo.clave}
+            notas={notas.map((m) => ({ midi: m, color: true, nombre: par(claseDe(m), nombres)[0], activa: m === sonando }))}
+          />
+        )}
         <div style={{ marginTop: '16px' }} aria-hidden="true">
           <Teclado teclas={teclas} marcas={marcas} onTocar={(m) => tocarNota(m)} alto="110px" />
         </div>

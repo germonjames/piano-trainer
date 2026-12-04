@@ -239,6 +239,12 @@ p { margin: 0; }
 .pentagrama .cabeza { fill: currentColor; }
 .pentagrama .clave, .pentagrama .alteracion { fill: currentColor; font-family: 'Noto Music', 'Bravura', 'Apple Symbols', 'Segoe UI Symbol', 'Noto Sans Symbols 2', serif; }
 .pentagrama .nombre-clave { fill: currentColor; opacity: .6; font-size: 13px; }
+.pentagrama .nombre-nota { fill: currentColor; font-size: 15px; font-weight: 700; }
+.pentagrama .color .cabeza { fill: var(--color-nota); stroke: var(--ink); stroke-width: 1.4; }
+.pentagrama .nota-escrita { transition: transform 160ms var(--salida, ease-out); transform-box: fill-box; transform-origin: center; }
+.pentagrama .nota-escrita.activa .cabeza { stroke-width: 3; }
+.pentagrama .nota-escrita.activa .nombre-nota { fill: var(--brand); }
+@media (prefers-reduced-motion: no-preference) { .pentagrama .nota-escrita.activa { transform: translateY(-3px); } }
 .blanca.ref { position: relative; }
 @media (orientation: landscape) and (min-width: 640px) {
   .jugando .pentagrama { width: auto; height: clamp(90px, 26vh, 150px); margin: 0 auto; }

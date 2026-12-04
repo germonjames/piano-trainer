@@ -14,10 +14,37 @@
         "F3",
         "G3"
       ],
-      "bpm": 90
+      "bpm": 90,
+      "clave": "fa"
     }
   },
   "pasos": [
+    {
+      "id": "con-nombre",
+      "tipo": "leer-pentagrama",
+      "consigna": "Mirá dónde está escrita y tocala",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "pentagrama": {
+        "fa": [
+          "C3",
+          "D3",
+          "E3",
+          "F3",
+          "G3"
+        ]
+      },
+      "mostrarNombre": true,
+      "rondas": 8,
+      "pistas": {
+        "*": "El nombre está debajo de la nota. Buscala en el teclado."
+      }
+    },
     {
       "id": "fa",
       "tipo": "leer-pentagrama",
