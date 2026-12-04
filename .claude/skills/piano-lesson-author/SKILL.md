@@ -31,6 +31,7 @@ Archivo: `src/content/dia-XX/leccion-YY.json` (día con 2 cifras, id sin la L). 
 - Acordes: "La menor (Am)".
 - Las pistas ayudan sin decir la respuesta: nunca nombran la nota pedida. Las pruebas lo verifican.
 - El nombre de la nota aparece solo después de acertar (la app lo hace sola).
+- Enseñar antes de medir: si la lección trae algo nuevo para leer o ubicar, el primer paso lo muestra con ayuda (por ejemplo `mostrarNombre`) y recién después se pide sin ayuda.
 
 ## 4. Validar
 ```bash

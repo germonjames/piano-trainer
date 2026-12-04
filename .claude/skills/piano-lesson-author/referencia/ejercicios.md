@@ -49,6 +49,10 @@ Notas escritas por clave; cada ronda elige una (sin repetir la anterior). Vale l
   "pentagrama": { "sol": ["E4", "G4"], "fa": ["C3", "D3", "F3"] }, "rondas": 16 }
 ```
 
+### Enseñar antes de medir: `mostrarNombre` e `intro.ejemplo.clave`
+Toda lectura nueva empieza con un paso guiado: `"mostrarNombre": true` muestra el nombre y el color de la nota escrita debajo del pentagrama. Ese paso no puede ser la meta.
+En la intro, `"clave": "sol"` (o `"fa"`) dentro de `intro.ejemplo` dibuja las notas del ejemplo en el pentagrama, con nombre y color, y resalta la que suena.
+
 ## Ideas que encajan sin tocar el motor
 - Escala mayor (L21): `encontrar-notas` o `tocar-tecla` con las clases de la escala, y `intervalos` de tono y semitono.
 - Grados de una tonalidad: `intervalos` por grados desde la tónica.
