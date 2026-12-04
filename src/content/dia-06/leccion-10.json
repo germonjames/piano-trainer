@@ -43,7 +43,8 @@
       "rondas": 8,
       "pistas": {
         "*": "El nombre está debajo de la nota. Buscala en el teclado."
-      }
+      },
+      "marcarPosicion": true
     },
     {
       "id": "fa",
@@ -64,7 +65,8 @@
       "rondas": 8,
       "pistas": {
         "*": "La cuarta línea, entre los dos puntos de la clave, es Fa. Contá desde ahí."
-      }
+      },
+      "marcarPosicion": true
     },
     {
       "id": "do-re",
@@ -85,7 +87,8 @@
       "rondas": 8,
       "pistas": {
         "*": "La cuarta línea, entre los dos puntos de la clave, es Fa. Contá desde ahí."
-      }
+      },
+      "marcarPosicion": true
     },
     {
       "id": "mezcla",
@@ -110,7 +113,8 @@
       "rondas": 12,
       "pistas": {
         "*": "La cuarta línea, entre los dos puntos de la clave, es Fa. Contá desde ahí."
-      }
+      },
+      "marcarPosicion": true
     }
   ],
   "meta": {

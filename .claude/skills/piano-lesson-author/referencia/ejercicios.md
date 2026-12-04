@@ -57,6 +57,9 @@ Todo lo nuevo se muestra primero en un paso guiado con `"mostrarNombre": true`. 
 Las pruebas de `tests/contenido.test.ts` ("enseñar antes de medir") exigen el paso guiado para cada nota nueva (desde L03), cada nombre en bemol, cada intervalo y cada nota escrita nueva, y que la meta no pida un intervalo ni una dirección (arriba o abajo) que no se practicó antes.
 En la intro, `"clave": "sol"` (o `"fa"`) dentro de `intro.ejemplo` dibuja las notas del ejemplo en el pentagrama, con nombre y color, y resalta la que suena.
 
+### Distinguir notas vecinas: `marcarPosicion`
+En lectura, `"marcarPosicion": true` resalta la línea o el espacio donde está la nota, sin decir cuál es. Usarlo en todos los pasos de la primera lección de cada clave y en los pasos de práctica de la segunda. Para notas nuevas, practicarlas primero de a pares de vecinas (por ejemplo Do-Re, Re-Mi) antes de mezclar.
+
 ## Ideas que encajan sin tocar el motor
 - Escala mayor (L21): `encontrar-notas` o `tocar-tecla` con las clases de la escala, y `intervalos` de tono y semitono.
 - Grados de una tonalidad: `intervalos` por grados desde la tónica.

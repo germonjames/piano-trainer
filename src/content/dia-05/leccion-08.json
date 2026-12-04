@@ -49,7 +49,8 @@
       "rondas": 8,
       "pistas": {
         "*": "El nombre está debajo de la nota. Buscala en el teclado."
-      }
+      },
+      "marcarPosicion": true
     },
     {
       "id": "lineas",
@@ -74,7 +75,8 @@
       "rondas": 10,
       "pistas": {
         "*": "Líneas de abajo hacia arriba: Mi Sol Si Re Fa. Espacios: Fa La Do Mi."
-      }
+      },
+      "marcarPosicion": true
     },
     {
       "id": "espacios",
@@ -97,7 +99,8 @@
       "rondas": 8,
       "pistas": {
         "*": "Líneas de abajo hacia arriba: Mi Sol Si Re Fa. Espacios: Fa La Do Mi."
-      }
+      },
+      "marcarPosicion": true
     },
     {
       "id": "mezcla",

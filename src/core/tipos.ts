@@ -25,6 +25,8 @@ export interface Paso {
   pentagrama?: { sol?: string[]; fa?: string[] }
   /** En lectura: mostrar el nombre y el color de la nota escrita (para aprender, no para medir). */
   mostrarNombre?: boolean
+  /** En lectura: resaltar la línea o el espacio donde está la nota. No dice cuál es, ayuda a no confundir vecinas. */
+  marcarPosicion?: boolean
   /** Intervalos desde una tecla marcada: en semitonos o en grados (blancas). Negativo, hacia abajo. */
   intervalos?: Intervalo[]
 }

@@ -5,7 +5,7 @@
   "titulo": "Clave de sol: de Do a Sol",
   "minutos": 5,
   "intro": {
-    "texto": "Cada nota se escribe en una línea o en un espacio entre dos líneas. Más arriba, más aguda. El Do del medio del piano va en una rayita corta debajo de las cinco líneas. Cada escalón hacia arriba (espacio, línea, espacio) es la blanca siguiente: Do, Re, Mi, Fa, Sol.",
+    "texto": "Cada nota va en una línea o en un espacio. Las vecinas se alternan: si una está atravesada por una línea, la siguiente está entre dos. Do va en una rayita corta abajo; Re, justo debajo de las cinco líneas; Mi, en la primera línea; Fa, en el primer espacio; Sol, en la segunda línea.",
     "ejemplo": {
       "notas": [
         "C4",
@@ -39,31 +39,51 @@
           "G4"
         ]
       },
-      "mostrarNombre": true,
-      "rondas": 8,
+      "marcarPosicion": true,
+      "rondas": 6,
       "pistas": {
-        "*": "El nombre está debajo de la nota. Buscala en el teclado."
+        "*": "Fijate si la nota está atravesada por una línea o entre dos líneas, y contá desde el Do de la rayita."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "do-re",
+      "tipo": "leer-pentagrama",
+      "consigna": "Rayita o debajo: ¿qué nota es?",
+      "objetivos": [
+        "C",
+        "D"
+      ],
+      "pentagrama": {
+        "sol": [
+          "C4",
+          "D4"
+        ]
+      },
+      "marcarPosicion": true,
+      "rondas": 6,
+      "pistas": {
+        "*": "Fijate si la nota está atravesada por una línea o entre dos líneas, y contá desde el Do de la rayita."
       }
     },
     {
-      "id": "do-re-mi",
+      "id": "re-mi",
       "tipo": "leer-pentagrama",
-      "consigna": "¿Qué nota es?",
+      "consigna": "Debajo o en la línea: ¿qué nota es?",
       "objetivos": [
-        "C",
         "D",
         "E"
       ],
       "pentagrama": {
         "sol": [
-          "C4",
           "D4",
           "E4"
         ]
       },
-      "rondas": 8,
+      "marcarPosicion": true,
+      "rondas": 6,
       "pistas": {
-        "*": "Partí del Do de la línea corta y subí: línea, espacio, línea."
+        "*": "Fijate si la nota está atravesada por una línea o entre dos líneas, y contá desde el Do de la rayita."
       }
     },
     {
@@ -82,9 +102,10 @@
           "G4"
         ]
       },
+      "marcarPosicion": true,
       "rondas": 8,
       "pistas": {
-        "*": "Partí del Do de la línea corta y subí: línea, espacio, línea."
+        "*": "Fijate si la nota está atravesada por una línea o entre dos líneas, y contá desde el Do de la rayita."
       }
     },
     {
@@ -107,9 +128,10 @@
           "G4"
         ]
       },
+      "marcarPosicion": true,
       "rondas": 12,
       "pistas": {
-        "*": "Partí del Do de la línea corta y subí: línea, espacio, línea."
+        "*": "Fijate si la nota está atravesada por una línea o entre dos líneas, y contá desde el Do de la rayita."
       }
     }
   ],

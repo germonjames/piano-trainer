@@ -10,7 +10,7 @@ import { calcularRacha } from '../core/racha'
 import { blancasEntre, claseDe, esNegra, nombreBemol, nombreClase, notaAMidi, ventanaTeclas, type Nombres } from '../core/teoria'
 import type { Leccion, Paso } from '../core/tipos'
 import { Teclado, type Marca } from '../ui/Teclado'
-import { Pentagrama } from '../ui/Pentagrama'
+import { Pentagrama, lugarEnPentagrama } from '../ui/Pentagrama'
 import { Cerrar, Play, Silencio, Sonido } from '../ui/Iconos'
 import { doble, otro, par, plural, primario, reloj, segundos } from '../ui/textos'
 
@@ -321,7 +321,13 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
         {ronda.nota ? (
           <Pentagrama
             clave={ronda.nota.clave}
-            notas={[{ midi: ronda.nota.midi, ...(paso.mostrarNombre ? { color: true, nombre: doble(claseDe(ronda.nota.midi), nombres) } : {}) }]}
+            notas={[
+              {
+                midi: ronda.nota.midi,
+                marcar: paso.marcarPosicion,
+                ...(paso.mostrarNombre ? { color: true, nombre: doble(claseDe(ronda.nota.midi), nombres), detalle: lugarEnPentagrama(ronda.nota.midi, ronda.nota.clave) } : {}),
+              },
+            ]}
           />
         ) : (
           <>
@@ -374,7 +380,14 @@ function Intro({ leccion, nombres, onEmpezar }: { leccion: Leccion; nombres: Nom
         {leccion.intro.ejemplo.clave && (
           <Pentagrama
             clave={leccion.intro.ejemplo.clave}
-            notas={notas.map((m) => ({ midi: m, color: true, nombre: par(claseDe(m), nombres)[0], activa: m === sonando }))}
+            notas={notas.map((m) => ({
+              midi: m,
+              color: true,
+              nombre: par(claseDe(m), nombres)[0],
+              detalle: lugarEnPentagrama(m, leccion.intro.ejemplo.clave!),
+              activa: m === sonando,
+              marcar: m === sonando,
+            }))}
           />
         )}
         <div style={{ marginTop: '16px' }} aria-hidden="true">

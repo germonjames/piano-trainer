@@ -233,13 +233,16 @@ p { margin: 0; }
 .negra.ref::after { background: var(--brand-ink); }
 
 /* Pentagrama */
-.pentagrama { display: block; width: min(100%, 300px); height: auto; margin: 4px auto 0; color: var(--ink); }
+.pentagrama { display: block; width: min(100%, 360px); height: auto; margin: 4px auto 0; color: var(--ink); }
 .pentagrama line { stroke: currentColor; stroke-width: 1.6; }
 .pentagrama .adicional { stroke-width: 2; }
 .pentagrama .cabeza { fill: currentColor; }
 .pentagrama .clave, .pentagrama .alteracion { fill: currentColor; font-family: 'Noto Music', 'Bravura', 'Apple Symbols', 'Segoe UI Symbol', 'Noto Sans Symbols 2', serif; }
 .pentagrama .nombre-clave { fill: currentColor; opacity: .6; font-size: 13px; }
 .pentagrama .nombre-nota { fill: currentColor; font-size: 15px; font-weight: 700; }
+.pentagrama .detalle-nota { fill: currentColor; opacity: .65; font-size: 11px; }
+.pentagrama line.marca-linea { stroke: var(--brand); stroke-width: 5; stroke-linecap: round; opacity: .55; }
+.pentagrama .marca-espacio { fill: var(--brand); opacity: .18; }
 .pentagrama .color .cabeza { fill: var(--color-nota); stroke: var(--ink); stroke-width: 1.4; }
 .pentagrama .nota-escrita { transition: transform 160ms var(--salida, ease-out); transform-box: fill-box; transform-origin: center; }
 .pentagrama .nota-escrita.activa .cabeza { stroke-width: 3; }
@@ -255,3 +258,7 @@ p { margin: 0; }
 .negra.guia { color: #fff; }
 .negra.guia .nombre { font-size: 11px; text-shadow: 0 1px 0 #000; }
 .negra.guia .nombre em { font-size: 11px; }
+.pedido .pentagrama { height: min(30dvh, 280px); width: auto; max-width: 100%; }
+@media (orientation: landscape) and (min-width: 640px) {
+  .jugando .pedido .pentagrama { height: clamp(100px, 36vh, 190px); }
+}
