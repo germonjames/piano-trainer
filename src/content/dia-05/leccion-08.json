@@ -5,13 +5,15 @@
   "titulo": "Clave de sol: líneas y espacios hasta el Fa agudo",
   "minutos": 5,
   "intro": {
-    "texto": "Las 5 líneas, de abajo hacia arriba: Mi Sol Si Re Fa (E G B D F). Los 4 espacios: Fa La Do Mi (F A C E). Con eso leés el pentagrama entero sin contar desde abajo.",
+    "texto": "Ya sabés hasta Sol, en la línea 2. Para arriba se sigue igual, de a un escalón: La en el espacio 2, Si en la línea 3 (la del medio), Do en el espacio 3, Re en la línea 4, Mi en el espacio 4 y Fa en la línea 5, la de arriba de todo. Vamos de a dos notas nuevas.",
     "ejemplo": {
       "notas": [
-        "E4",
         "G4",
+        "A4",
         "B4",
+        "C5",
         "D5",
+        "E5",
         "F5"
       ],
       "bpm": 90,
@@ -20,87 +22,139 @@
   },
   "pasos": [
     {
-      "id": "con-nombre",
+      "id": "guia-la-si",
       "tipo": "leer-pentagrama",
       "consigna": "Mirá dónde está escrita y tocala",
       "objetivos": [
-        "E",
         "G",
-        "B",
-        "D",
-        "F",
         "A",
-        "C"
+        "B"
       ],
       "pentagrama": {
         "sol": [
-          "E4",
-          "F4",
           "G4",
           "A4",
+          "B4"
+        ]
+      },
+      "marcarPosicion": true,
+      "rondas": 5,
+      "pistas": {
+        "*": "Buscá un punto fijo: Sol es la línea 2, Si la línea del medio, Fa la de arriba. Desde ahí, contá escalones."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "la-si",
+      "tipo": "leer-pentagrama",
+      "consigna": "¿Qué nota es?",
+      "objetivos": [
+        "G",
+        "A",
+        "B"
+      ],
+      "pentagrama": {
+        "sol": [
+          "G4",
+          "A4",
+          "B4"
+        ]
+      },
+      "marcarPosicion": true,
+      "rondas": 6,
+      "pistas": {
+        "*": "Buscá un punto fijo: Sol es la línea 2, Si la línea del medio, Fa la de arriba. Desde ahí, contá escalones."
+      }
+    },
+    {
+      "id": "guia-do-re",
+      "tipo": "leer-pentagrama",
+      "consigna": "Mirá dónde está escrita y tocala",
+      "objetivos": [
+        "B",
+        "C",
+        "D"
+      ],
+      "pentagrama": {
+        "sol": [
           "B4",
           "C5",
+          "D5"
+        ]
+      },
+      "marcarPosicion": true,
+      "rondas": 5,
+      "pistas": {
+        "*": "Buscá un punto fijo: Sol es la línea 2, Si la línea del medio, Fa la de arriba. Desde ahí, contá escalones."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "do-re-arriba",
+      "tipo": "leer-pentagrama",
+      "consigna": "¿Qué nota es?",
+      "objetivos": [
+        "B",
+        "C",
+        "D"
+      ],
+      "pentagrama": {
+        "sol": [
+          "B4",
+          "C5",
+          "D5"
+        ]
+      },
+      "marcarPosicion": true,
+      "rondas": 6,
+      "pistas": {
+        "*": "Buscá un punto fijo: Sol es la línea 2, Si la línea del medio, Fa la de arriba. Desde ahí, contá escalones."
+      }
+    },
+    {
+      "id": "guia-mi-fa",
+      "tipo": "leer-pentagrama",
+      "consigna": "Mirá dónde está escrita y tocala",
+      "objetivos": [
+        "D",
+        "E",
+        "F"
+      ],
+      "pentagrama": {
+        "sol": [
           "D5",
           "E5",
           "F5"
         ]
       },
-      "mostrarNombre": true,
-      "rondas": 8,
+      "marcarPosicion": true,
+      "rondas": 5,
       "pistas": {
-        "*": "El nombre está debajo de la nota. Buscala en el teclado."
+        "*": "Buscá un punto fijo: Sol es la línea 2, Si la línea del medio, Fa la de arriba. Desde ahí, contá escalones."
       },
-      "marcarPosicion": true
+      "mostrarNombre": true
     },
     {
-      "id": "lineas",
+      "id": "mi-fa-arriba",
       "tipo": "leer-pentagrama",
       "consigna": "¿Qué nota es?",
       "objetivos": [
-        "E",
-        "G",
-        "B",
         "D",
+        "E",
         "F"
       ],
       "pentagrama": {
         "sol": [
-          "E4",
-          "G4",
-          "B4",
           "D5",
+          "E5",
           "F5"
         ]
       },
-      "rondas": 10,
+      "marcarPosicion": true,
+      "rondas": 6,
       "pistas": {
-        "*": "Líneas de abajo hacia arriba: Mi Sol Si Re Fa. Espacios: Fa La Do Mi."
-      },
-      "marcarPosicion": true
-    },
-    {
-      "id": "espacios",
-      "tipo": "leer-pentagrama",
-      "consigna": "¿Qué nota es?",
-      "objetivos": [
-        "F",
-        "A",
-        "C",
-        "E"
-      ],
-      "pentagrama": {
-        "sol": [
-          "F4",
-          "A4",
-          "C5",
-          "E5"
-        ]
-      },
-      "rondas": 8,
-      "pistas": {
-        "*": "Líneas de abajo hacia arriba: Mi Sol Si Re Fa. Espacios: Fa La Do Mi."
-      },
-      "marcarPosicion": true
+        "*": "Buscá un punto fijo: Sol es la línea 2, Si la línea del medio, Fa la de arriba. Desde ahí, contá escalones."
+      }
     },
     {
       "id": "mezcla",
@@ -130,9 +184,10 @@
           "F5"
         ]
       },
+      "marcarPosicion": true,
       "rondas": 14,
       "pistas": {
-        "*": "Líneas de abajo hacia arriba: Mi Sol Si Re Fa. Espacios: Fa La Do Mi."
+        "*": "Buscá un punto fijo: Sol es la línea 2, Si la línea del medio, Fa la de arriba. Desde ahí, contá escalones."
       }
     }
   ],

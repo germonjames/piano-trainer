@@ -35,8 +35,10 @@ const y = (p: number) => ABAJO - p * PASO
 const posicion = (midi: number, clave: 'sol' | 'fa') => (Math.floor(midi / 12) - 1) * 7 + LETRA[((midi % 12) + 12) % 12] - BASE[clave]
 
 export function Pentagrama({ notas, clave }: { notas: NotaEscrita[]; clave: 'sol' | 'fa' }) {
+  // con muchas notas el pentagrama se hace más largo para que los nombres no se pisen
+  const ancho = notas.length > 1 ? Math.max(240, 92 + 34 * (notas.length - 1) + 28) : 240
   const desde = 92
-  const hasta = 214
+  const hasta = ancho - 26
   const xs = notas.map((_, k) => (notas.length === 1 ? 150 : desde + ((hasta - desde) * k) / (notas.length - 1)))
   const conNombres = notas.some((n) => n.nombre)
   const conDetalle = notas.some((n) => n.detalle)
@@ -48,7 +50,7 @@ export function Pentagrama({ notas, clave }: { notas: NotaEscrita[]; clave: 'sol
     <svg
       class="pentagrama"
       data-nota={notas.length === 1 ? notas[0].midi : undefined}
-      viewBox={`0 ${arriba} 240 ${alto - arriba}`}
+      viewBox={`0 ${arriba} ${ancho} ${alto - arriba}`}
       role="img"
       aria-label={notas.length === 1 ? `Una nota en clave de ${clave}` : `Notas en clave de ${clave}`}
     >
@@ -57,13 +59,13 @@ export function Pentagrama({ notas, clave }: { notas: NotaEscrita[]; clave: 'sol
           const pos = posicion(n.midi, clave)
           if (pos < -1 || pos > 9) return null // en una rayita: se marca la rayita
           return pos % 2 === 0 ? (
-            <line key={`m${k}`} class="marca-linea" x1="8" x2="232" y1={y(pos)} y2={y(pos)} />
+            <line key={`m${k}`} class="marca-linea" x1="8" x2={ancho - 8} y1={y(pos)} y2={y(pos)} />
           ) : (
-            <rect key={`m${k}`} class="marca-espacio" x="8" width="224" y={y(pos + 1)} height={2 * PASO} />
+            <rect key={`m${k}`} class="marca-espacio" x="8" width={ancho - 16} y={y(pos + 1)} height={2 * PASO} />
           )
         })}
       {[0, 2, 4, 6, 8].map((p) => (
-        <line key={p} x1="8" x2="232" y1={y(p)} y2={y(p)} />
+        <line key={p} x1="8" x2={ancho - 8} y1={y(p)} y2={y(p)} />
       ))}
       {clave === 'sol' ? (
         <text class="clave" x="12" y={y(2) + 28} font-size="100">
@@ -74,7 +76,7 @@ export function Pentagrama({ notas, clave }: { notas: NotaEscrita[]; clave: 'sol
           𝄢
         </text>
       )}
-      <text class="nombre-clave" x="232" y={arriba + 14} text-anchor="end">
+      <text class="nombre-clave" x={ancho - 8} y={arriba + 14} text-anchor="end">
         Clave de {clave}
       </text>
       {notas.map((n, k) => {

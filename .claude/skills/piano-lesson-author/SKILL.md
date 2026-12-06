@@ -20,7 +20,7 @@ Leé `referencia/ejercicios.md`: lista lo que el motor sabe hacer hoy, con un ej
 ## 3. Escribir la lección
 Archivo: `src/content/dia-XX/leccion-YY.json` (día con 2 cifras, id sin la L). Forma:
 - `intro.texto`: unos 20 segundos de lectura (máximo 320 caracteres), con `intro.ejemplo` que suena (notas como "C4", y bpm).
-- 3 a 5 pasos (máximo 6), de lo simple a lo combinado. El último es de tipo `mezcla` y es el que decide la meta.
+- 3 a 5 pasos (máximo 7), de lo simple a lo combinado. Con muchas cosas nuevas, de a dos por vez: un paso guiado y uno de práctica por cada par. El último es de tipo `mezcla` y es el que decide la meta.
 - `meta`: `paso` (id de la mezcla), `maxPromedioS` y `maxErrores`. Tienen que poder cumplirse en 3 sesiones de 8 a 10 minutos. Referencia de la semana 1: 3 a 3,5 s para ubicar teclas, 4 a 4,5 s para intervalos y lectura, 2 o 3 errores.
 - `introduce`: ítems nuevos de la lección (`nota:`, `intervalo:`, `lectura:`, `acorde:`). Los días múltiplos de 7 son de repaso: `introduce` vacío y nada nuevo.
 - `minutos`: 4 o 5 (hasta 6 en repaso). Calculá unas 50 a 60 rondas en total por lección.

@@ -271,6 +271,7 @@ test('semana 1: bemoles, intervalos y lectura en las dos claves llegan a la meta
     [3, {}, 'Negras con nombre: sostenidos y bemoles'],
     [3, { L04: { cumplidaEn: '2026-12-20' } }, 'Tono y semitono'],
     [4, {}, 'Clave de sol: de Do a Sol'],
+    [5, {}, 'Clave de sol: líneas y espacios hasta el Fa agudo'],
     [6, {}, 'Clave de fa: 5 notas'],
     [6, { L10: { cumplidaEn: '2026-12-20' } }, 'Intervalos: cuarta y quinta'],
   ]

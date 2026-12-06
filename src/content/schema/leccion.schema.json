@@ -87,7 +87,7 @@
     "pasos": {
       "type": "array",
       "minItems": 3,
-      "maxItems": 6,
+      "maxItems": 7,
       "items": {
         "type": "object",
         "additionalProperties": false,
