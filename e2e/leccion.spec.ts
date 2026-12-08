@@ -445,6 +445,21 @@ test('si hay dos gists de la app, al conectar se usa el más viejo y se suma lo 
   await ctx.close()
 })
 
+test('ayuda: muestra la diferencia de la clave sin dar la respuesta y queda contada en el resumen', async ({ page }) => {
+  test.setTimeout(120_000)
+  await abrirDia(page, 6)
+  await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+  await page.getByRole('button', { name: 'Ayuda' }).click()
+  await expect(page.getByRole('region', { name: 'Ayuda' })).toContainText('rodean la línea 4, que es Fa')
+  await expect(page.locator('.teclado .tecla.ok')).toHaveCount(0) // no marca la respuesta
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0)
+  await page.getByRole('button', { name: 'Ocultar ayuda' }).click()
+  await expect(page.getByRole('region', { name: 'Ayuda' })).toHaveCount(0)
+  await jugarHastaResumen(page)
+  await expect(page.locator('.renglon', { hasText: 'Rondas con ayuda' })).toContainText('1')
+})
+
 test('al girar el teléfono el teclado pasa de 8 a 15 blancas sin perder la ronda', async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 915 })
   await page.goto('./?hoy=2026-12-03')

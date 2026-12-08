@@ -15,8 +15,8 @@ const leccion = (id: string, introduce: string[]): Leccion => ({
   introduce,
 })
 const res = (tiempos: number[], errores = 0, clase: 'C' | 'F' = 'C'): Resultado => ({
-  pasoId: 'mezcla', aciertos: tiempos.length, errores, tiemposMs: tiempos, erroresDetalle: [], duracionMs: tiempos.reduce((a, b) => a + b, 0),
-  porClase: tiempos.map((t) => ({ clase, tiempoMs: t, conError: false })),
+  pasoId: 'mezcla', aciertos: tiempos.length, errores, tiemposMs: tiempos, erroresDetalle: [], duracionMs: tiempos.reduce((a, b) => a + b, 0), ayudas: 0,
+  porClase: tiempos.map((t) => ({ clase, tiempoMs: t, conError: false, conAyuda: false })),
 })
 const L1 = leccion('L01', ['nota:C'])
 const L2 = leccion('L02', ['nota:F'])
@@ -75,5 +75,14 @@ describe('progreso', () => {
     expect(typeof validarImportado({ ...progresoInicial(), version: 99 })).toBe('string')
     const ok = validarImportado({ app: 'piano-trainer', progreso: progresoInicial() })
     expect(typeof ok).toBe('object')
+  })
+})
+
+describe('repaso con ayuda', () => {
+  it('una respuesta rápida pero con ayuda no sube de caja, igual que una lenta', () => {
+    const resultado: Resultado = { ...res([500]), ayudas: 1, porClase: [{ clase: 'C', tiempoMs: 500, conError: false, conAyuda: true }] }
+    const r = registrarPaso(progresoInicial(), { leccion: L1, paso: L1.pasos[0], resultado, hoy, plan })
+    expect(r.progreso.items['nota:C'].caja).toBe(1)
+    expect(r.progreso.intentos[0].ayudas).toBe(1)
   })
 })

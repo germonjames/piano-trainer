@@ -55,8 +55,10 @@ export interface Resultado {
   tiemposMs: number[]
   erroresDetalle: ErrorDetalle[]
   duracionMs: number
-  /** Por clase pedida: tiempo de respuesta, o -1 si hubo error en esa ronda. */
-  porClase: { clase: Clase; tiempoMs: number; conError: boolean }[]
+  /** Rondas en que se pidió ayuda. */
+  ayudas: number
+  /** Por ronda: clase pedida, tiempo, si hubo error y si se pidió ayuda. */
+  porClase: { clase: Clase; tiempoMs: number; conError: boolean; conAyuda: boolean }[]
 }
 
 export interface OpcionesEjercicio {
@@ -81,6 +83,7 @@ export class Ejercicio {
   private inicio: number | null = null
   private fin = 0
   private errorEnRonda = false
+  private ayudaEnRonda = false
   private res: Resultado
 
   constructor(paso: Paso, opc: OpcionesEjercicio) {
@@ -90,7 +93,7 @@ export class Ejercicio {
     const extra = paso.incluirAprendido ? (opc.aprendido ?? []).map(clase) : []
     this.pool = [...new Set([...base, ...extra])]
     if (!this.pool.length) throw new Error(`Paso ${paso.id} sin objetivos`)
-    this.res = { pasoId: paso.id, aciertos: 0, errores: 0, tiemposMs: [], erroresDetalle: [], duracionMs: 0, porClase: [] }
+    this.res = { pasoId: paso.id, aciertos: 0, errores: 0, tiemposMs: [], erroresDetalle: [], duracionMs: 0, ayudas: 0, porClase: [] }
     this.ronda = this.crearRonda(null)
   }
 
@@ -136,16 +139,24 @@ export class Ejercicio {
     const t = ahora - this.inicioRonda
     this.res.aciertos++
     this.res.tiemposMs.push(t)
-    if (!this.paso.intervalos) this.res.porClase.push({ clase: r.clase, tiempoMs: t, conError: this.errorEnRonda })
+    if (!this.paso.intervalos) this.res.porClase.push({ clase: r.clase, tiempoMs: t, conError: this.errorEnRonda, conAyuda: this.ayudaEnRonda })
     this.indice++
     this.fin = ahora
     const terminado = this.terminado
     if (!terminado) {
       this.ronda = this.crearRonda(r)
       this.errorEnRonda = false
+      this.ayudaEnRonda = false
       this.inicioRonda = ahora
     }
     return { tipo: 'acierto', midi, tiempoMs: t, rondaCompleta: true, terminado }
+  }
+
+  /** Se abrió la ayuda en esta ronda (cuenta una vez por ronda). */
+  pedirAyuda() {
+    if (this.terminado || this.ayudaEnRonda) return
+    this.ayudaEnRonda = true
+    this.res.ayudas++
   }
 
   resultado(): Resultado {

@@ -26,6 +26,8 @@ export interface Intento {
   promedioMs: number
   puntos: number
   metaCumplida?: boolean
+  /** Rondas en que se pidió ayuda. */
+  ayudas?: number
   erroresDetalle: ErrorDetalle[]
 }
 
@@ -96,7 +98,8 @@ export function registrarPaso(
       const id = `nota:${pc.clase}`
       const existente = p.items[id] ?? (leccion.introduce.includes(id) ? nuevoItem(id, hoy) : null)
       if (!existente) continue
-      const resp = pc.conError ? 'error' : pc.tiempoMs <= metaMs ? 'rapida' : 'lenta'
+      // con ayuda cuenta como lenta: se acertó, pero todavía no está aprendida
+      const resp = pc.conError ? 'error' : pc.tiempoMs <= metaMs && !pc.conAyuda ? 'rapida' : 'lenta'
       p.items[id] = registrar(existente, resp, hoy)
     }
   }
@@ -111,6 +114,7 @@ export function registrarPaso(
     duracionMs: r.duracionMs,
     promedioMs,
     puntos,
+    ...(r.ayudas ? { ayudas: r.ayudas } : {}),
     erroresDetalle: r.erroresDetalle,
   }
 

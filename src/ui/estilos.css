@@ -262,3 +262,24 @@ p { margin: 0; }
 @media (orientation: landscape) and (min-width: 640px) {
   .jugando .pedido .pentagrama { height: clamp(100px, 36vh, 190px); }
 }
+
+/* Ayuda */
+.aviso-fila { display: flex; gap: var(--s2); align-items: stretch; }
+.aviso-fila .aviso { flex: 1; min-width: 0; }
+.aviso-fila .aviso.vacio { visibility: visible; background: none; }
+.aviso-fila .aviso.vacio > * { visibility: hidden; }
+.boton-ayuda { flex: none; align-self: center; }
+.ayuda-panel { flex: 1 1 0; min-height: 0; overflow: auto; padding: var(--s3) var(--s4); display: grid; gap: var(--s2); align-content: start; font-size: 15px; line-height: 1.4; cursor: pointer; }
+.ayuda-panel .pentagrama { height: 128px; width: auto; max-width: 100%; margin: 0 auto; flex: none; }
+.ayuda-panel .pentagrama .nombre-nota { font-size: 21px; }
+.ayuda-panel .pentagrama .detalle-nota { font-size: 15px; }
+/* con la ayuda abierta, la pantalla no crece: el teclado se achica un poco y la ayuda se desplaza adentro */
+.pantalla.jugando:has(.ayuda-panel) { height: 100dvh; }
+.pantalla.jugando:has(.ayuda-panel) .teclado { height: min(28dvh, 240px); min-height: 160px; }
+.pantalla.jugando:has(.ayuda-panel) .pedido .pentagrama { height: min(17dvh, 150px); }
+@media (orientation: landscape) and (min-width: 640px) {
+  .jugando .ayuda-panel { position: fixed; z-index: 5; top: 60px; left: 16px; width: min(34vw, 360px); max-height: calc(100dvh - min(32dvh, 260px) - 84px); box-shadow: 0 8px 30px #0003; font-size: 14px; }
+  .jugando .ayuda-panel .pentagrama { height: 90px; }
+  .pantalla.jugando:has(.ayuda-panel) .teclado { height: min(32dvh, 260px); min-height: 120px; }
+  .pantalla.jugando:has(.ayuda-panel) .pedido .pentagrama { height: clamp(100px, 36vh, 190px); }
+}

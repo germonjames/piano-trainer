@@ -34,7 +34,7 @@ export function lugarEnPentagrama(midi: number, clave: 'sol' | 'fa'): string {
 const y = (p: number) => ABAJO - p * PASO
 const posicion = (midi: number, clave: 'sol' | 'fa') => (Math.floor(midi / 12) - 1) * 7 + LETRA[((midi % 12) + 12) % 12] - BASE[clave]
 
-export function Pentagrama({ notas, clave }: { notas: NotaEscrita[]; clave: 'sol' | 'fa' }) {
+export function Pentagrama({ notas, clave, etiqueta = true }: { notas: NotaEscrita[]; clave: 'sol' | 'fa'; etiqueta?: boolean }) {
   // con muchas notas el pentagrama se hace más largo para que los nombres no se pisen
   const ancho = notas.length > 1 ? Math.max(240, 92 + 34 * (notas.length - 1) + 28) : 240
   const desde = 92
@@ -76,9 +76,11 @@ export function Pentagrama({ notas, clave }: { notas: NotaEscrita[]; clave: 'sol
           𝄢
         </text>
       )}
-      <text class="nombre-clave" x={ancho - 8} y={arriba + 14} text-anchor="end">
-        Clave de {clave}
-      </text>
+      {etiqueta && (
+        <text class="nombre-clave" x={ancho - 8} y={arriba + 14} text-anchor="end">
+          Clave de {clave}
+        </text>
+      )}
       {notas.map((n, k) => {
         const pos = posicion(n.midi, clave)
         const x = xs[k]

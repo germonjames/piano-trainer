@@ -36,7 +36,7 @@ describe('motor de ejercicios', () => {
     const r = e.resultado()
     expect(r.errores).toBe(1)
     expect(r.erroresDetalle).toEqual([{ pedido: 'C', tocado: 'D' }])
-    expect(r.porClase[0]).toEqual({ clase: 'C', tiempoMs: 2000, conError: true })
+    expect(r.porClase[0]).toEqual({ clase: 'C', tiempoMs: 2000, conError: true, conAyuda: false })
   })
   it('la ventana cambia entre rondas y siempre contiene el objetivo', () => {
     const e = new Ejercicio(base({ rondas: 20, objetivos: ['C', 'F', 'G'] }), { ...opc, rng: rngSemilla(7) })
@@ -183,5 +183,20 @@ describe('sostenidos y bemoles', () => {
       e.tocar(teclaDe(e, e.rondaActual.clase), 0)
     }
     expect(vistos).toEqual(new Set([true, false]))
+  })
+})
+
+describe('ayuda', () => {
+  it('cuenta las rondas en que se pidió ayuda, una vez por ronda', () => {
+    const e = new Ejercicio(base({ rondas: 3 }), opc)
+    e.pedirAyuda()
+    e.pedirAyuda()
+    e.tocar(teclaDe(e, 'C'), 1000)
+    e.tocar(teclaDe(e, 'C'), 2000)
+    e.pedirAyuda()
+    e.tocar(teclaDe(e, 'C'), 3000)
+    const r = e.resultado()
+    expect(r.ayudas).toBe(2)
+    expect(r.porClase.map((x) => x.conAyuda)).toEqual([true, false, true])
   })
 })

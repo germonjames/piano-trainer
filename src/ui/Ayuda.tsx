@@ -1,0 +1,74 @@
+// Ayuda durante un ejercicio: referencias para orientarse, nunca la respuesta directa.
+import type { Ronda } from '../core/motor'
+import { notaAMidi, type Nombres } from '../core/teoria'
+import type { Paso } from '../core/tipos'
+import { Pentagrama, lugarEnPentagrama } from './Pentagrama'
+import { par } from './textos'
+
+const ANCLAS = { sol: ['C4', 'G4', 'B4', 'F5'], fa: ['G2', 'C3', 'F3', 'C4'] }
+
+const TEXTO_CLAVE = {
+  sol: 'Clave de sol (el rulo): se enrosca en la línea 2, que es Sol. El Do del medio va en la rayita de abajo.',
+  fa: 'Clave de fa (los dos puntos): rodean la línea 4, que es Fa. El Do del medio va en la rayita de arriba.',
+}
+const DIFERENCIA = 'La misma línea cambia de nombre según la clave: en clave de fa todo se llama dos notas más arriba. La línea 1 es Mi en sol y Sol en fa.'
+
+function Clave({ clave, nombres }: { clave: 'sol' | 'fa'; nombres: Nombres }) {
+  return (
+    <>
+      <p>{TEXTO_CLAVE[clave]}</p>
+      <Pentagrama
+        clave={clave}
+        etiqueta={false}
+        notas={ANCLAS[clave].map((n) => {
+          const m = notaAMidi(n)
+          return { midi: m, color: true, nombre: par(n.slice(0, -1), nombres)[0], detalle: lugarEnPentagrama(m, clave) }
+        })}
+      />
+    </>
+  )
+}
+
+/** Teclas que la ayuda marca con su nombre en el teclado (anclas), o ninguna. */
+export function anclasEnTeclado(paso: Paso): string[] {
+  if (paso.pentagrama || paso.intervalos || paso.textoObjetivo) return []
+  return ['C', 'F']
+}
+
+export function Ayuda({ paso, ronda, nombres, onCerrar }: { paso: Paso; ronda: Ronda; nombres: Nombres; onCerrar: () => void }) {
+  let contenido
+  if (ronda.nota) {
+    const otra = ronda.nota.clave === 'sol' ? 'fa' : 'sol'
+    const mezcla = !!paso.pentagrama?.[otra]
+    contenido = (
+      <>
+        <Clave clave={ronda.nota.clave} nombres={nombres} />
+        {mezcla && <p class="suave">{DIFERENCIA}</p>}
+      </>
+    )
+  } else if (ronda.intervalo) {
+    const porGrados = paso.intervalos?.some((i) => i.grados !== undefined)
+    const porSemis = paso.intervalos?.some((i) => i.semitonos !== undefined)
+    contenido = (
+      <>
+        {porSemis && <p>Semitono: la tecla de al lado, sea blanca o negra. Tono: dos semitonos, saltás una tecla.</p>}
+        {porGrados && <p>Contá solo blancas, y la tecla marcada es la 1. Segunda: 2. Tercera: 3. Cuarta: 4. Quinta: 5.</p>}
+        <p class="suave">Arriba es hacia la derecha; abajo, hacia la izquierda.</p>
+      </>
+    )
+  } else if (paso.textoObjetivo) {
+    contenido = <p>Las negras vienen en grupos: dos juntas, después tres juntas, y se repite.</p>
+  } else {
+    contenido = (
+      <>
+        <p>Do es la blanca a la izquierda de las 2 negras. Fa, la blanca a la izquierda de las 3. Te las marqué: contá desde la más cercana.</p>
+        {ronda.clase.length === 2 && <p class="suave">Sostenido (♯): la negra a la derecha de esa blanca. Bemol (♭): la negra a la izquierda.</p>}
+      </>
+    )
+  }
+  return (
+    <section class="tarjeta ayuda-panel" aria-label="Ayuda" onClick={onCerrar}>
+      {contenido}
+    </section>
+  )
+}

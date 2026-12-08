@@ -11,6 +11,7 @@ import { blancasEntre, claseDe, esNegra, nombreBemol, nombreClase, notaAMidi, ve
 import type { Leccion, Paso } from '../core/tipos'
 import { Teclado, type Marca } from '../ui/Teclado'
 import { Pentagrama, lugarEnPentagrama } from '../ui/Pentagrama'
+import { Ayuda, anclasEnTeclado } from '../ui/Ayuda'
 import { Cerrar, Play, Silencio, Sonido } from '../ui/Iconos'
 import { doble, otro, par, plural, primario, reloj, segundos } from '../ui/textos'
 
@@ -212,6 +213,7 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
   const [marcas, setMarcas] = useState<Record<number, Marca>>({})
   const [aviso, setAviso] = useState<{ tipo: 'bien' | 'mal'; texto: string } | null>(null)
   const [bloqueado, setBloqueado] = useState(false)
+  const [ayuda, setAyuda] = useState(false)
   const [ahora, setAhora] = useState(performance.now())
   const inicio = useRef(performance.now())
   const errores = useRef(0)
@@ -234,6 +236,11 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
       timers.current.forEach(clearTimeout)
     }
   }, [ej])
+
+  // mientras la ayuda esté abierta, cada ronda nueva cuenta como ronda con ayuda
+  useEffect(() => {
+    if (ayuda) ej.pedirAyuda()
+  }, [ayuda, vista.numero])
 
   const despues = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms))
   const ronda = vista.ronda
@@ -308,6 +315,10 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
       }
     }
   }
+  if (ayuda) {
+    const anclas = anclasEnTeclado(paso)
+    for (const m of ronda.ventana) if (anclas.includes(claseDe(m))) guia[m] = { estado: 'guia', nombre: par(claseDe(m), nombres) }
+  }
   const marcasVista: Record<number, Marca> = { ...guia, ...marcas }
   if (ronda.referencia !== undefined && !marcas[ronda.referencia]) marcasVista[ronda.referencia] = { estado: 'ref' }
 
@@ -350,16 +361,21 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
           </>
         )}
       </div>
-      <div class={`aviso ${aviso ? aviso.tipo : 'vacio'}`} role="status">
-        {aviso && (
-          <>
-            <span aria-hidden="true">{aviso.tipo === 'mal' ? '💡' : '✓'}</span>
-            <span>{aviso.texto}</span>
-          </>
-        )}
+      <div class="aviso-fila">
+        <div class={`aviso ${aviso ? aviso.tipo : 'vacio'}`} role="status">
+          {aviso && (
+            <>
+              <span aria-hidden="true">{aviso.tipo === 'mal' ? '💡' : '✓'}</span>
+              <span>{aviso.texto}</span>
+            </>
+          )}
+        </div>
+        <button class="chip boton-ayuda" aria-expanded={ayuda} onClick={() => setAyuda((x) => !x)}>
+          {ayuda ? 'Ocultar ayuda' : 'Ayuda'}
+        </button>
       </div>
       </div>
-      <span class="espacio" />
+      {ayuda ? <Ayuda paso={paso} ronda={ronda} nombres={nombres} onCerrar={() => setAyuda(false)} /> : <span class="espacio" />}
       <Teclado teclas={ronda.ventana} marcas={marcasVista} onTocar={tocar} deshabilitado={bloqueado} />
     </>
   )
@@ -487,6 +503,7 @@ function Resumen(props: {
   const total = hechos.reduce((a, h) => a + h.resultado.duracionMs, 0)
   const errores = hechos.reduce((a, h) => a + h.resultado.errores, 0)
   const puntos = hechos.reduce((a, h) => a + h.puntos, 0)
+  const ayudas = hechos.reduce((a, h) => a + h.resultado.ayudas, 0)
 
   // Errores agrupados: "Tocaste Re (D) en vez de Do (C)".
   const grupos = new Map<string, number>()
@@ -521,6 +538,12 @@ function Resumen(props: {
           <span>Errores en la sesión</span>
           <b>{errores}</b>
         </div>
+        {ayudas > 0 && (
+          <div class="renglon">
+            <span>Rondas con ayuda</span>
+            <b>{ayudas}</b>
+          </div>
+        )}
         <div class="renglon">
           <span>Puntos</span>
           <b>{puntos}</b>
