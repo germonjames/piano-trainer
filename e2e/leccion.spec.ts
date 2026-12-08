@@ -173,10 +173,16 @@ test('meta no cumplida: lo dice claro aunque haya puntos', async ({ page }) => {
     }
   }
   await expect(page.locator('.veredicto h2')).toHaveText('Meta no cumplida')
-  await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible()
+  // reintentar va directo al ejercicio final: sin intro ni pasos anteriores
+  await page.getByRole('button', { name: 'Repetir el ejercicio final' }).click()
+  await expect(page.locator('.pedido h1')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Escuchar ejemplo/ })).toHaveCount(0)
+  await expect(page.locator('.stat b').nth(2)).toHaveText(/^1\//)
+  await jugarHastaResumen(page)
+  await expect(page.locator('.veredicto h2')).toHaveText('Meta cumplida')
   await page.getByRole('button', { name: 'Volver al inicio' }).click()
-  await expect(page.locator('.puntos-sesion i.hecha')).toHaveCount(1)
-  await expect(page.locator('.racha-chip')).toHaveText('0')
+  await expect(page.locator('.puntos-sesion i.hecha')).toHaveCount(1) // la sesión cuenta una sola vez
+  await expect(page.locator('.racha-chip')).toHaveText('1')
 })
 
 test('funciona sin conexión después de la primera visita', async ({ page, context }) => {

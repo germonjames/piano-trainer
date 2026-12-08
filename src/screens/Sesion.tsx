@@ -44,6 +44,9 @@ export function Sesion(ctx: Ctx & { dia: number }) {
   const [evaluacion, setEvaluacion] = useState<EvaluacionMeta | undefined>()
   const [insignias, setInsignias] = useState<string[]>([])
   const [saliendo, setSaliendo] = useState(false)
+  // reintentos del ejercicio final: la sesión cuenta una sola vez en el checklist
+  const [intento, setIntento] = useState(0)
+  const sesionContada = useRef(false)
   const progresoRef = useRef(progreso)
   progresoRef.current = progreso
 
@@ -65,7 +68,8 @@ export function Sesion(ctx: Ctx & { dia: number }) {
     if (r.nuevasInsignias.length) setInsignias((x) => [...x, ...r.nuevasInsignias])
     if (r.evaluacion) {
       setEvaluacion(r.evaluacion)
-      p = completarSesion(p, hoy)
+      if (!sesionContada.current) p = completarSesion(p, hoy)
+      sesionContada.current = true
       actualizar(p)
       ctx.sync.ahora(p)
       setI(etapas.findIndex((e) => e.tipo === 'resumen'))
@@ -73,6 +77,15 @@ export function Sesion(ctx: Ctx & { dia: number }) {
     }
     actualizar(p)
     setEntre(hecho)
+  }
+
+  /** Vuelve solo al ejercicio que decide la meta, sin repaso, intro ni pasos anteriores. */
+  const repetirMeta = () => {
+    setEvaluacion(undefined)
+    setInsignias([])
+    setEntre(null)
+    setIntento((n) => n + 1)
+    setI(etapas.findIndex((e) => e.tipo === 'paso' && !e.repaso && e.paso.id === leccion.meta.paso))
   }
 
   const cambiarNombres = () => actualizar({ ...progreso, ajustes: { ...progreso.ajustes, nombres: otro(nombres) } })
@@ -160,6 +173,7 @@ export function Sesion(ctx: Ctx & { dia: number }) {
           racha={calcularRacha(progreso.fechasMeta, hoy).dias}
           sync={ctx.sync.config ? textoSync(ctx.sync.estado) : null}
           onReintentar={() => ir({ a: 'sesion', dia: ctx.dia, id: Date.now() })}
+          onRepetirMeta={repetirMeta}
           onInicio={() => ir({ a: 'inicio' })}
         />
       </main>
@@ -170,7 +184,7 @@ export function Sesion(ctx: Ctx & { dia: number }) {
     <main class="pantalla jugando" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
       {barra}
       <Jugar
-        key={i}
+        key={`${i}-${intento}`}
         paso={etapa.paso}
         repaso={etapa.repaso}
         leccion={leccion}
@@ -465,6 +479,7 @@ function Resumen(props: {
   racha: number
   sync: string | null
   onReintentar: () => void
+  onRepetirMeta: () => void
   onInicio: () => void
 }) {
   const { leccion, hechos, evaluacion: ev, nombres } = props
@@ -556,8 +571,8 @@ function Resumen(props: {
           <button class="boton2" onClick={props.onInicio}>
             Volver al inicio
           </button>
-          <button class="boton" onClick={props.onReintentar}>
-            Reintentar
+          <button class="boton" onClick={props.onRepetirMeta}>
+            Repetir el ejercicio final
           </button>
         </>
       )}
