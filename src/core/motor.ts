@@ -33,12 +33,14 @@ export interface Ronda {
   intervalo?: string
   exacta?: number[]
   /** Acorde a armar: sus clases, las que faltan y la nota de abajo si es una inversión. */
-  acorde?: { raiz: Clase; calidad: Calidad; inversion: 0 | 1 | 2; grado?: string; tonalidad?: Clase; clases: Clase[]; bajo?: Clase }
+  acorde?: { raiz: Clase; calidad: Calidad; inversion: 0 | 1 | 2; grado?: string; tonalidad?: Clase; clases: Clase[]; bajo?: Clase; conBajo?: boolean }
   faltan?: Clase[]
   /** Primera tecla tocada del acorde (las demás van arriba en una inversión). */
   primera?: number
   /** Escala mayor: tónica. Las teclas van en `exacta`, en orden. */
   escala?: Clase
+  /** Melodía: sus teclas y dedos. Las que faltan van en `exacta`, en orden. */
+  melodia?: { notas: number[]; dedos?: number[] }
   /** Oído: qué suena (pasos, cada uno con sus notas juntas), la respuesta y las opciones. */
   oido?: { sonido: number[][]; respuesta: string; opciones: string[] }
 }
@@ -53,6 +55,8 @@ export interface Evento {
   midi: number
   pista?: string
   tiempoMs?: number
+  /** Con pulso: cuánto antes (negativo) o después llegó respecto del tiempo. */
+  desvioMs?: number
   rondaCompleta: boolean
   terminado: boolean
 }
@@ -94,6 +98,11 @@ export class Ejercicio {
   private errorEnRonda = false
   private ayudaEnRonda = false
   private res: Resultado
+  /** Pulso: primer tiempo y el tiempo en que tiene que sonar el acorde actual. */
+  private t0: number | null = null
+  private objetivo = 0
+  /** Pulso: el acorde que viene, elegido antes para poder mostrarlo. */
+  private pedidoSig: AcordePedido | null = null
 
   constructor(paso: Paso, opc: OpcionesEjercicio) {
     this.paso = paso
@@ -127,6 +136,7 @@ export class Ejercicio {
 
   tocar(midi: number, ahora: number): Evento {
     if (this.terminado) return { tipo: 'repetida', midi, rondaCompleta: false, terminado: true }
+    if (this.paso.pulso && this.t0 === null) return { tipo: 'repetida', midi, rondaCompleta: false, terminado: false }
     if (this.inicio === null) this.iniciarRonda(ahora)
     const c = claseDe(midi)
     const r = this.ronda
@@ -134,6 +144,12 @@ export class Ejercicio {
 
     if (r.acorde) {
       const a = r.acorde
+      if (a.conBajo && r.primera === undefined) {
+        // la fundamental, abajo: no cuenta como nota del acorde
+        if (c !== a.raiz) return this.fallar(midi, a.raiz, c)
+        r.primera = midi
+        return { tipo: 'parcial', midi, rondaCompleta: false, terminado: false }
+      }
       const fueraDeOrden = r.primera === undefined ? a.bajo !== undefined && c !== a.bajo : a.bajo !== undefined && midi <= r.primera
       if (!a.clases.includes(c) || fueraDeOrden) return this.fallar(midi, a.raiz, c)
       if (!r.faltan!.includes(c)) return { tipo: 'repetida', midi, rondaCompleta: false, terminado: false }
@@ -142,7 +158,7 @@ export class Ejercicio {
       if (r.faltan.length) return { tipo: 'parcial', midi, rondaCompleta: false, terminado: false }
       return this.completar(r, ahora, midi)
     }
-    if (r.escala) {
+    if (r.escala || r.melodia) {
       if (midi !== r.exacta![0]) return this.fallar(midi, claseDe(r.exacta![0]), c)
       r.exacta = r.exacta!.slice(1)
       if (r.exacta.length) return { tipo: 'parcial', midi, rondaCompleta: false, terminado: false }
@@ -182,11 +198,25 @@ export class Ejercicio {
   }
 
   private completar(r: Ronda, ahora: number, midi: number): Evento {
-    const t = ahora - this.inicioRonda
+    let t = ahora - this.inicioRonda
+    let desvio: number | undefined
+    if (this.paso.pulso && this.t0 !== null) {
+      // a tiempo: lo que cuenta es la distancia al tiempo del acorde
+      const pulso = 60000 / this.paso.pulso.bpm
+      desvio = ahora - this.objetivo
+      t = Math.abs(desvio)
+      if (t > pulso / 2) {
+        this.res.errores++
+        this.errorEnRonda = true
+      }
+      this.objetivo += this.paso.pulso.tiempos * pulso
+      // si ya se pasó (o casi) del siguiente, sigue en el próximo tiempo del metrónomo
+      if (ahora > this.objetivo - pulso / 2) this.objetivo = this.t0 + Math.ceil((ahora + pulso / 2 - this.t0) / pulso) * pulso
+    }
     this.res.aciertos++
     this.res.tiemposMs.push(t)
     // solo las rondas de una nota suman al repaso de notas
-    if (!this.paso.intervalos && !r.acorde && !r.escala && !r.oido) this.res.porClase.push({ clase: r.clase, tiempoMs: t, conError: this.errorEnRonda, conAyuda: this.ayudaEnRonda })
+    if (!this.paso.intervalos && !r.acorde && !r.escala && !r.melodia && !r.oido) this.res.porClase.push({ clase: r.clase, tiempoMs: t, conError: this.errorEnRonda, conAyuda: this.ayudaEnRonda })
     this.indice++
     this.fin = ahora
     const terminado = this.terminado
@@ -196,7 +226,27 @@ export class Ejercicio {
       this.ayudaEnRonda = false
       this.inicioRonda = ahora
     }
-    return { tipo: 'acierto', midi, tiempoMs: t, rondaCompleta: true, terminado }
+    return { tipo: 'acierto', midi, tiempoMs: t, ...(desvio !== undefined ? { desvioMs: desvio } : {}), rondaCompleta: true, terminado }
+  }
+
+  /** Pulso: t0 es el primer tiempo después de la cuenta. Desde ahí cuenta cada acorde. */
+  empezarPulso(t0: number) {
+    this.t0 = t0
+    this.objetivo = t0
+    this.iniciarRonda(t0)
+  }
+  /** Pulso: cuándo tiene que sonar el acorde actual (null antes de empezar). */
+  get tiempoObjetivo(): number | null {
+    return this.t0 === null ? null : this.objetivo
+  }
+  /** Pulso: el acorde que viene (null si este es el último). */
+  get acordeSiguiente(): NonNullable<Ronda['acorde']> | null {
+    if (!this.pedidoSig || this.indice + 1 >= this.paso.rondas) return null
+    return this.resolver(this.pedidoSig)
+  }
+  private resolver(p: AcordePedido) {
+    const a = resolverAcorde(p)
+    return this.paso.conBajo ? { ...a, bajo: a.raiz, conBajo: true } : a
   }
 
   /** Se abrió la ayuda en esta ronda (cuenta una vez por ronda). */
@@ -231,6 +281,7 @@ export class Ejercicio {
     if (this.paso.acordes) return this.rondaAcorde(anterior, mantener)
     if (this.paso.escalas) return this.rondaEscala(anterior, mantener)
     if (this.paso.oido) return this.rondaOido(anterior, mantener)
+    if (this.paso.melodias) return this.rondaMelodia(anterior, mantener)
 
     // Si el paso acepta varias clases como una sola respuesta (ej. "una negra del grupo de 2"), es una sola ronda con todas.
     const grupo = !!this.paso.textoObjetivo
@@ -269,34 +320,47 @@ export class Ejercicio {
     return ventanaTeclas(inicio, this.opc.blancas)
   }
 
+  private igual(x: AcordePedido, a: NonNullable<Ronda['acorde']>) {
+    const r = resolverAcorde(x)
+    return r.raiz === a.raiz && r.calidad === a.calidad && r.inversion === a.inversion
+  }
+
+  /** Qué acorde va en la ronda idx, sabiendo cuál fue el anterior. */
+  private elegirPedido(idx: number, ant: NonNullable<Ronda['acorde']> | undefined): AcordePedido {
+    const lista = this.paso.acordes!
+    const golpes = this.paso.pulso?.golpes ?? 1
+    if (this.paso.secuencia) return lista[Math.floor(idx / golpes) % lista.length]
+    if (ant && idx % golpes !== 0) return lista.find((x) => this.igual(x, ant))!
+    const opciones = ant && lista.length > 1 ? lista.filter((x) => !this.igual(x, ant)) : lista
+    return opciones[Math.floor(this.opc.rng() * opciones.length)]
+  }
+
   private rondaAcorde(anterior: Ronda | null, mantener?: Ronda): Ronda {
     const lista = this.paso.acordes!
-    const igual = (x: AcordePedido, a: NonNullable<Ronda['acorde']>) => {
-      const r = resolverAcorde(x)
-      return r.raiz === a.raiz && r.calidad === a.calidad && r.inversion === a.inversion
-    }
     let pedido: AcordePedido
-    if (this.paso.secuencia) pedido = lista[this.indice % lista.length]
-    else if (mantener?.acorde) pedido = lista.find((x) => igual(x, mantener.acorde!))!
+    if (mantener?.acorde) pedido = this.paso.secuencia ? this.elegirPedido(this.indice, undefined) : lista.find((x) => this.igual(x, mantener.acorde!))!
     else {
-      const ant = anterior?.acorde
-      const opciones = ant && lista.length > 1 ? lista.filter((x) => !igual(x, ant)) : lista
-      pedido = opciones[Math.floor(this.opc.rng() * opciones.length)]
+      pedido = this.pedidoSig ?? this.elegirPedido(this.indice, anterior?.acorde)
+      if (this.paso.pulso) this.pedidoSig = this.elegirPedido(this.indice + 1, resolverAcorde(pedido))
     }
-    const acorde = resolverAcorde(pedido)
+    const acorde = this.resolver(pedido)
     // ventana donde entra el acorde completo arriba de alguna nota de abajo
+    const bajo = acorde.bajo ?? acorde.raiz
+    const entra = (v: number[]) => v.some((m) => claseDe(m) === bajo && acorde.clases.every((c) => v.some((x) => x > m && claseDe(x) === c) || (c === bajo && !acorde.conBajo)))
     const candidatos = this.inicios()
     const primero = Math.floor(this.opc.rng() * candidatos.length)
     let ventana = ventanaTeclas(candidatos[primero], this.opc.blancas)
-    for (let k = 0; k < candidatos.length; k++) {
-      const v = ventanaTeclas(candidatos[(primero + k) % candidatos.length], this.opc.blancas)
-      const bajo = acorde.bajo ?? acorde.raiz
-      const entra = v.some((m) => claseDe(m) === bajo && acorde.clases.every((c) => v.some((x) => x > m && claseDe(x) === c) || c === bajo))
-      if (entra && (!anterior || candidatos.length === 1 || v[0] !== anterior.ventana[0])) {
-        ventana = v
-        break
+    // a tiempo, el teclado de la pantalla no se mueve si el acorde entra
+    const quieta = this.paso.pulso && anterior && anterior.ventana.length && entra(anterior.ventana)
+    if (quieta) ventana = anterior.ventana
+    else
+      for (let k = 0; k < candidatos.length; k++) {
+        const v = ventanaTeclas(candidatos[(primero + k) % candidatos.length], this.opc.blancas)
+        if (entra(v) && (!anterior || candidatos.length === 1 || v[0] !== anterior.ventana[0])) {
+          ventana = v
+          break
+        }
       }
-    }
     return { aceptar: acorde.clases, ventana, pendientes: [], clase: acorde.raiz, acorde, faltan: [...acorde.clases] }
   }
 
@@ -314,6 +378,27 @@ export class Ejercicio {
       return { aceptar: [raiz], ventana, pendientes: [], clase: raiz, escala: raiz, referencia, exacta: escalaMayor(referencia).slice(1) }
     }
     throw new Error(`Paso ${this.paso.id}: la escala de ${raiz} no entra en el teclado`)
+  }
+
+  private rondaMelodia(anterior: Ronda | null, mantener?: Ronda): Ronda {
+    const lista = this.paso.melodias!.map((m) => ({ notas: m.notas.map(notaAMidi), ...(m.dedos ? { dedos: m.dedos } : {}) }))
+    const misma = (x: { notas: number[] }, y: { notas: number[] }) => x.notas.join() === y.notas.join()
+    let melodia = mantener?.melodia
+    if (!melodia) {
+      const opciones = anterior?.melodia && lista.length > 1 ? lista.filter((x) => !misma(x, anterior.melodia!)) : lista
+      melodia = opciones[Math.floor(this.opc.rng() * opciones.length)]
+    }
+    const lo = Math.min(...melodia.notas)
+    const hi = Math.max(...melodia.notas)
+    // la ventana más centrada que muestre todas las notas
+    let inicio = lo
+    while (esNegra(inicio)) inicio--
+    const opciones: number[] = []
+    for (let m = inicio; m > inicio - 24; m--) if (!esNegra(m) && ventanaTeclas(m, this.opc.blancas).at(-1)! >= hi) opciones.push(m)
+    if (!opciones.length) throw new Error(`Paso ${this.paso.id}: la melodía no entra en ${this.opc.blancas} blancas`)
+    const ventana = ventanaTeclas(opciones[Math.floor((opciones.length - 1) / 2)], this.opc.blancas)
+    const exacta = mantener?.melodia ? mantener.exacta! : [...melodia.notas]
+    return { aceptar: [claseDe(exacta[0])], ventana, pendientes: [], clase: claseDe(melodia.notas[0]), melodia, exacta }
   }
 
   private rondaOido(anterior: Ronda | null, mantener?: Ronda): Ronda {

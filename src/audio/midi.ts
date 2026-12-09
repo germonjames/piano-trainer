@@ -26,6 +26,15 @@ export function leerMensaje(data: ArrayLike<number>): MensajeNota | null {
 }
 
 const CLAVE = 'piano-midi'
+const CLAVE_SONAR = 'piano-midi-sonar'
+
+/** Si la app toca las notas del teclado. No, cuando el teclado tiene su propio parlante. */
+export function appSuenaConTeclado(): boolean {
+  return typeof localStorage === 'undefined' || localStorage.getItem(CLAVE_SONAR) !== '0'
+}
+export function setAppSuenaConTeclado(v: boolean) {
+  localStorage.setItem(CLAVE_SONAR, v ? '1' : '0')
+}
 let estado: EstadoMidi = { estado: hayMidi() ? 'apagado' : 'sin-soporte', teclados: [] }
 let acceso: MIDIAccess | null = null
 const alNota = new Set<(m: MensajeNota) => void>()

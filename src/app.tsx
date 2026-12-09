@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { midiPorDefecto, reconectarMidi } from './audio/midi'
+import { appSuenaConTeclado, midiPorDefecto, reconectarMidi } from './audio/midi'
 import { prepararAudio, setSilencio, tocarNota } from './audio/piano'
 import { fechaLocal } from './core/fechas'
 import { fusionar } from './core/fusion'
@@ -125,7 +125,7 @@ export function App() {
   // teclado MIDI: fuera de los ejercicios, cada tecla suena
   useEffect(() => {
     midiPorDefecto((m) => {
-      if (!m.on) return
+      if (!m.on || !appSuenaConTeclado()) return
       void prepararAudio()
       tocarNota(m.nota, { volumen: 0.3 + (0.6 * m.velocidad) / 127 })
     })

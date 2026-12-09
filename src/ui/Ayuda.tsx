@@ -46,6 +46,28 @@ export function Ayuda({ paso, ronda, nombres, onCerrar }: { paso: Paso; ronda: R
         {mezcla && <p class="suave">{DIFERENCIA}</p>}
       </>
     )
+  } else if (ronda.melodia) {
+    contenido = (
+      <>
+        <p>Dedos: 1 es el pulgar y 5 el meñique, en las dos manos. Apoyá un dedo sobre cada tecla antes de empezar y no muevas la mano.</p>
+        <p class="suave">La nota marcada en el pentagrama es la que sigue. Mirá el pentagrama, no la mano.</p>
+      </>
+    )
+  } else if (paso.pulso && ronda.acorde) {
+    contenido = (
+      <>
+        <p>Contá 1, 2, 3, 4 en voz alta junto con el clic. El acorde va justo en el clic fuerte, el 1.</p>
+        <p class="suave">Mientras dura un acorde, mirá cuál viene y llevá la mano antes de que llegue su 1.</p>
+        {ronda.acorde.conBajo && <p class="suave">Izquierda: la nota que le da nombre al acorde, abajo. Derecha: las tres notas del acorde.</p>}
+      </>
+    )
+  } else if (ronda.acorde?.conBajo) {
+    contenido = (
+      <>
+        <p>Con la izquierda, la nota que le da nombre al acorde (la fundamental), abajo. Con la derecha, las tres notas del acorde, más arriba.</p>
+        <p class="suave">Tocá primero la de la izquierda.</p>
+      </>
+    )
   } else if (ronda.acorde?.grado) {
     contenido = (
       <>

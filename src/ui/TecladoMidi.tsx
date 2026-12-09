@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks'
-import { activarMidi, alCambiarMidi, alTocarMidi, apagarMidi, estadoMidi, type EstadoMidi } from '../audio/midi'
+import { activarMidi, alCambiarMidi, alTocarMidi, apagarMidi, appSuenaConTeclado, estadoMidi, setAppSuenaConTeclado, type EstadoMidi } from '../audio/midi'
 import { prepararAudio, tocarNota } from '../audio/piano'
 import { claseDe } from '../core/teoria'
 import type { Nombres } from '../core/teoria'
@@ -23,12 +23,13 @@ const TEXTO: Record<EstadoMidi['estado'], string> = {
 export function TecladoMidi({ nombres }: { nombres: Nombres }) {
   const e = useMidi()
   const [ultima, setUltima] = useState<number | null>(null)
+  const [sonar, setSonar] = useState(appSuenaConTeclado())
   // en Ajustes, cada tecla suena y muestra su nombre para probar
   useEffect(
     () =>
       alTocarMidi((m) => {
         if (!m.on) return
-        tocarNota(m.nota, { volumen: 0.3 + (0.6 * m.velocidad) / 127 })
+        if (appSuenaConTeclado()) tocarNota(m.nota, { volumen: 0.3 + (0.6 * m.velocidad) / 127 })
         setUltima(m.nota)
       }),
     [],
@@ -49,6 +50,20 @@ export function TecladoMidi({ nombres }: { nombres: Nombres }) {
         <p class="suave" aria-live="polite">
           Última tecla: <strong>{doble(claseDe(ultima), nombres)}</strong>, octava {Math.floor(ultima / 12) - 1}
         </p>
+      )}
+      {e.estado === 'conectado' && (
+        <label class="fila" style={{ gap: '10px', fontSize: '15px' }}>
+          <input
+            type="checkbox"
+            checked={sonar}
+            onChange={(ev) => {
+              const v = (ev.target as HTMLInputElement).checked
+              setAppSuenaConTeclado(v)
+              setSonar(v)
+            }}
+          />
+          Que la app toque las notas del teclado (sacalo si tu teclado tiene parlante propio)
+        </label>
       )}
       {e.estado !== 'sin-soporte' &&
         (activo ? (

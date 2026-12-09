@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { acorde, blancasEntre, claseDe, esNegra, midiANota, nombreAcorde, nombreClase, nombreDoble, normalizarClase, notaAMidi, ventanaTeclas, nombreBemol, acordeDeGrado, bajoDeInversion, escalaMayor } from '../src/core/teoria'
+import { acorde, blancasEntre, claseDe, esNegra, midiANota, nombreAcorde, nombreClase, nombreDoble, normalizarClase, notaAMidi, ventanaTeclas, nombreBemol, acordeDeGrado, bajoDeInversion, escalaMayor, raizBemol, notasConNombre, leerAcordes } from '../src/core/teoria'
 
 describe('teoría', () => {
   it('convierte notas a midi y vuelta', () => {
@@ -65,5 +65,55 @@ describe('grados, inversiones y escala', () => {
   })
   it('escala mayor: T T S T T T S', () => {
     expect(escalaMayor(notaAMidi('G4')).map(midiANota)).toEqual(['G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F#5', 'G5'])
+  })
+})
+
+describe('acordes sobre negras: nombre y notas con la alteración que corresponde', () => {
+  it('mayores en Re♭, Mi♭, La♭ y Si♭; Fa♯ queda con sostenido', () => {
+    expect(nombreAcorde('A#', 'mayor', 'solfeo', raizBemol('A#', 'mayor'))).toBe('Si♭ mayor (B♭)')
+    expect(nombreAcorde('D#', 'mayor', 'letras', raizBemol('D#', 'mayor'))).toBe('E♭ (Mi♭ mayor)')
+    expect(raizBemol('C#', 'mayor')).toBe(true)
+    expect(raizBemol('G#', 'mayor')).toBe(true)
+    expect(raizBemol('F#', 'mayor')).toBe(false)
+  })
+  it('menores: Do♯m, Fa♯m y Sol♯m con sostenido; Mi♭m y Si♭m con bemol', () => {
+    expect(raizBemol('C#', 'menor')).toBe(false)
+    expect(raizBemol('G#', 'menor')).toBe(false)
+    expect(raizBemol('A#', 'menor')).toBe(true)
+    expect(nombreAcorde('D#', 'menor', 'letras', true)).toBe('E♭m (Mi♭ menor)')
+  })
+  it('en una tonalidad con bemoles, los grados van con bemol', () => {
+    expect(raizBemol('A#', 'mayor', 'F')).toBe(true) // IV de Fa
+    expect(raizBemol('C#', 'menor', 'E')).toBe(false) // vi de Mi
+  })
+  it('cada nota del acorde se escribe a una letra de distancia: Do menor lleva Mi♭, La mayor lleva Do♯', () => {
+    expect(notasConNombre('C', 'menor', false)).toEqual([['C', false], ['D#', true], ['G', false]])
+    expect(notasConNombre('A', 'mayor', false)).toEqual([['A', false], ['C#', false], ['E', false]])
+    expect(notasConNombre('A#', 'mayor', true)).toEqual([['A#', true], ['D', false], ['F', false]])
+    expect(notasConNombre('G#', 'menor', false)).toEqual([['G#', false], ['B', false], ['D#', false]])
+  })
+})
+
+describe('acordes de una canción escritos por el usuario', () => {
+  it('letras o Do Re Mi, con sostenido, bemol y menor', () => {
+    expect(leerAcordes('C G Am F')).toEqual([
+      { raiz: 'C', calidad: 'mayor' },
+      { raiz: 'G', calidad: 'mayor' },
+      { raiz: 'A', calidad: 'menor' },
+      { raiz: 'F', calidad: 'mayor' },
+    ])
+    expect(leerAcordes('Bb, F#m | Re♭ - Lam ebm')).toEqual([
+      { raiz: 'A#', calidad: 'mayor' },
+      { raiz: 'F#', calidad: 'menor' },
+      { raiz: 'C#', calidad: 'mayor' },
+      { raiz: 'A', calidad: 'menor' },
+      { raiz: 'D#', calidad: 'menor' },
+    ])
+  })
+  it('lo que no entiende lo dice', () => {
+    expect(leerAcordes('C G7 Am')).toMatch(/G7/)
+    expect(leerAcordes('')).toMatch(/al menos 2/)
+    expect(leerAcordes('C')).toMatch(/al menos 2/)
+    expect(leerAcordes(Array(17).fill('C').join(' '))).toMatch(/16/)
   })
 })

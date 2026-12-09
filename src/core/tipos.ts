@@ -1,6 +1,6 @@
 // Tipos del contenido (JSON) y del progreso.
 
-export type TipoPaso = 'tocar-tecla' | 'encontrar-notas' | 'mezcla' | 'leer-pentagrama' | 'construir-acorde' | 'escala' | 'oido' | 'midi'
+export type TipoPaso = 'tocar-tecla' | 'encontrar-notas' | 'mezcla' | 'leer-pentagrama' | 'construir-acorde' | 'escala' | 'oido' | 'melodia' | 'grabar'
 
 export interface Paso {
   id: string
@@ -37,6 +37,16 @@ export interface Paso {
   escalas?: { raiz: string }[]
   /** Oído: suena algo y se elige qué es entre opciones. Las raíces salen de objetivos. */
   oido?: { opciones: OpcionOido[] }
+  /** Melodías: estas teclas exactas, en orden. dedos: número de dedo de cada nota (1 pulgar, 5 meñique). */
+  melodias?: { notas: string[]; dedos?: number[] }[]
+  /** Con acordes: primero la fundamental abajo (mano izquierda) y después el acorde arriba (mano derecha). */
+  conBajo?: boolean
+  /** Con acordes: a tiempo con el metrónomo. tiempos: cuánto dura cada acorde; golpes: cuántas veces se toca cada uno. */
+  pulso?: { bpm: number; tiempos: number; golpes?: number }
+  /** Grabarse tocando y escucharse. No se mide. */
+  grabar?: { segundos: number }
+  /** Con acordes y pulso: usar los acordes de la canción que eligió el usuario (los de la lista son el ejemplo). */
+  cancion?: boolean
 }
 
 export interface AcordePedido {

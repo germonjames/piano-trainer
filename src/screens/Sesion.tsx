@@ -2,14 +2,16 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { Ctx } from '../app'
 import type { EstadoSync } from '../store/sync'
 import { aprendidoAntes, lecciones, pistas, plan } from '../content'
-import { alTocarMidi, type MensajeNota } from '../audio/midi'
-import { prepararAudio, sonidoAcierto, tocarNota, tocarPasos } from '../audio/piano'
+import { alTocarMidi, appSuenaConTeclado, type MensajeNota } from '../audio/midi'
+import { metronomo, prepararAudio, sonidoAcierto, tocarNota, tocarPasos } from '../audio/piano'
 import { ubicarEnVentana, type Anterior } from '../core/fisico'
+import { ElegirCancion, pasoConCancion } from './Cancion'
+import { Grabar } from './Grabar'
 import { Ejercicio, type Resultado, type EvaluacionMeta, type Ronda } from '../core/motor'
 import { proximaLeccion } from '../core/planificador'
 import { completarSesion, leccionesCumplidas, nombreInsignia, pasoDeRepaso, registrarPaso } from '../core/progreso'
 import { calcularRacha } from '../core/racha'
-import { blancasEntre, claseDe, esNegra, nombreAcorde, nombreBemol, nombreClase, notaAMidi, ventanaTeclas, type Nombres } from '../core/teoria'
+import { blancasEntre, claseDe, esNegra, nombreAcorde, nombreBemol, nombreClase, notaAMidi, notasConNombre, raizBemol, ventanaTeclas, type Clase, type Nombres } from '../core/teoria'
 import type { Leccion, Paso } from '../core/tipos'
 import { Teclado, type Marca } from '../ui/Teclado'
 import { Pentagrama, lugarEnPentagrama } from '../ui/Pentagrama'
@@ -50,6 +52,8 @@ export function Sesion(ctx: Ctx & { dia: number }) {
   // reintentos del ejercicio final: la sesión cuenta una sola vez en el checklist
   const [intento, setIntento] = useState(0)
   const sesionContada = useRef(false)
+  // canción: se eligen los acordes antes del paso (una vez por sesión)
+  const [cancionElegida, setCancionElegida] = useState<number | null>(null)
   const progresoRef = useRef(progreso)
   progresoRef.current = progreso
 
@@ -79,7 +83,9 @@ export function Sesion(ctx: Ctx & { dia: number }) {
       return
     }
     actualizar(p)
-    setEntre(hecho)
+    // grabarse no tiene números que mostrar
+    if (paso.grabar) avanzar()
+    else setEntre(hecho)
   }
 
   /** Vuelve solo al ejercicio que decide la meta, sin repaso, intro ni pasos anteriores. */
@@ -183,17 +189,37 @@ export function Sesion(ctx: Ctx & { dia: number }) {
     )
   }
 
+  const paso = etapa.paso
+  if (paso.cancion && cancionElegida !== i) {
+    return (
+      <main class="pantalla">
+        {barra}
+        <ElegirCancion
+          paso={paso}
+          cancion={progreso.ajustes.cancion}
+          onElegir={(cancion) => {
+            actualizar({ ...progreso, ajustes: { ...progreso.ajustes, cancion } })
+            setCancionElegida(i)
+          }}
+        />
+      </main>
+    )
+  }
   return (
     <main class="pantalla jugando" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
       {barra}
-      <Jugar
-        key={`${i}-${intento}`}
-        paso={etapa.paso}
-        repaso={etapa.repaso}
-        leccion={leccion}
-        nombres={nombres}
-        onTerminar={(r) => terminarPaso(etapa.paso, r, etapa.repaso)}
-      />
+      {paso.grabar ? (
+        <Grabar key={`${i}-${intento}`} paso={paso} teclas={ventanaTeclas(48, blancasVisibles())} onTerminar={(r) => terminarPaso(paso, r, etapa.repaso)} />
+      ) : (
+        <Jugar
+          key={`${i}-${intento}`}
+          paso={paso.cancion && progreso.ajustes.cancion ? pasoConCancion(paso, progreso.ajustes.cancion) : paso}
+          repaso={etapa.repaso}
+          leccion={leccion}
+          nombres={nombres}
+          onTerminar={(r) => terminarPaso(paso, r, etapa.repaso)}
+        />
+      )}
     </main>
   )
 }
@@ -221,10 +247,24 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
   const inicio = useRef(performance.now())
   const errores = useRef(0)
   const timers = useRef<number[]>([])
+  // a tiempo: cuenta de 4 clics y después el metrónomo sigue
+  const pulsoMs = paso.pulso ? 60000 / paso.pulso.bpm : 0
+  const [t0, setT0] = useState<number | null>(null)
+  const pararMetronomo = useRef<(() => void) | null>(null)
+  useEffect(() => () => pararMetronomo.current?.(), [])
+  const empezarPulso = () => {
+    void prepararAudio()
+    const cuenta = performance.now() + 400
+    const t = cuenta + 4 * pulsoMs
+    ej.empezarPulso(t)
+    inicio.current = t
+    setT0(t)
+    pararMetronomo.current = metronomo(cuenta, pulsoMs, (n) => n % 4 === 0)
+  }
 
   useEffect(() => {
     ej.iniciarRonda(inicio.current)
-    const t = setInterval(() => setAhora(performance.now()), 250)
+    const t = setInterval(() => setAhora(performance.now()), paso.pulso ? 40 : 250)
     // al girar el teléfono, el teclado se adapta en la misma ronda
     const mq = matchMedia(HORIZONTAL)
     const girar = () => {
@@ -260,6 +300,15 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
 
   /** Pasa a la ronda siguiente o termina, después del destello del acierto. */
   const cerrarRonda = (terminado: boolean) => {
+    if (paso.pulso) {
+      // a tiempo no se espera: el acorde siguiente ya está sonando en el metrónomo
+      if (terminado) pararMetronomo.current?.()
+      else {
+        setMarcas({})
+        setVista({ ronda: ej.rondaActual, numero: ej.numeroRonda })
+        return
+      }
+    }
     setBloqueado(true)
     despues(terminado ? 700 : 550, () => {
       setBloqueado(false)
@@ -317,7 +366,7 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
       // suena el acorde completo con las teclas tocadas
       for (const m of [...Object.keys(marcas).map(Number).filter((k) => marcas[k].estado === 'ok'), midi]) tocarNota(m, { duracion: 1.4 })
     } else sonidoAcierto(midi)
-    const nombre = par(claseDe(midi), nombres, ronda.bemol || ronda.escala === 'F') // en Fa mayor, la negra es Si♭
+    const nombre = par(claseDe(midi), nombres, ronda.bemol || ronda.escala === 'F' || bemolEnAcorde(ronda.acorde, claseDe(midi))) // en Fa mayor, la negra es Si♭
     const marca: Marca = { estado: 'ok', nombre: nombreAlAcertar ? nombre : undefined }
     setMarcas((m) => ({ ...m, [midi]: marca }))
     if (ev.tipo === 'parcial') {
@@ -326,7 +375,17 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
       setAviso({ tipo: 'bien', texto: `Bien. ${faltan === 1 ? 'Falta 1' : `Faltan ${faltan}`}.` })
       return
     }
-    const que = ronda.acorde ? nombreDeAcorde(ronda.acorde, nombres) : ronda.escala ? `Escala de ${doble(ronda.escala, nombres)} mayor` : `${nombre[0]} (${nombre[1]})`
+    const que = ronda.acorde ? nombreDeAcorde(ronda.acorde, nombres) : ronda.escala ? `Escala de ${doble(ronda.escala, nombres)} mayor` : ronda.melodia ? 'La melodía' : `${nombre[0]} (${nombre[1]})`
+    if (ev.desvioMs !== undefined) {
+      const d = Math.abs(ev.desvioMs)
+      const lado = ev.desvioMs > 0 ? 'tarde' : 'antes'
+      if (d > pulsoMs / 2) {
+        errores.current++
+        setAviso({ tipo: 'mal', texto: `A destiempo: ${segundos(d)} ${lado}. Contá con el clic y tocá justo en el 1.` })
+      } else setAviso({ tipo: 'bien', texto: d <= pulsoMs / 8 ? `${que}: ¡a tiempo!` : `${que}: un poco ${lado} (${segundos(d)}).` })
+      cerrarRonda(ev.terminado)
+      return
+    }
     setAviso({ tipo: 'bien', texto: nombreAlAcertar ? `¡Eso! ${que}, ${segundos(ev.tiempoMs!)}.` : `¡Eso! ${segundos(ev.tiempoMs!)}.` })
     cerrarRonda(ev.terminado)
   }
@@ -348,7 +407,7 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
   }
   const tocarFisica = (m: MensajeNota) => {
     if (!m.on) return
-    tocarNota(m.nota, { volumen: 0.3 + (0.6 * m.velocidad) / 127 })
+    if (appSuenaConTeclado()) tocarNota(m.nota, { volumen: 0.3 + (0.6 * m.velocidad) / 127 })
     if (ronda.oido) return
     fis.current.cola.push(m.nota)
     clearTimeout(fis.current.timer)
@@ -370,10 +429,11 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
 
   const tiempo = Math.max(0, ahora - inicio.current)
   const a = ronda.acorde
+  const siguiente = paso.pulso ? ej.acordeSiguiente : null
   const pedido = a
     ? a.grado
       ? `Grado ${a.grado} en ${nombreClase(a.tonalidad!, nombres)} mayor`
-      : `${nombreClase(a.raiz, nombres)} ${a.calidad}`
+      : `${nombreRaiz(a, nombres)} ${a.calidad}`
     : ronda.escala
       ? `Escala de ${nombreClase(ronda.escala, nombres)} mayor`
       : ronda.oido
@@ -381,9 +441,9 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
         : (ronda.intervalo ?? paso.textoObjetivo ?? par(ronda.clase, nombres, ronda.bemol)[0])
   const equivalente = a
     ? [
-        a.grado ? (paso.mostrarNombre ? `= ${nombreDeAcorde(a, nombres)}` : '') : nombreAcorde(a.raiz, a.calidad, otro(nombres)).split(' (')[0],
-        a.bajo ? `con ${nombreClase(a.bajo, nombres)} abajo` : '',
-        paso.secuencia ? `acorde ${(vista.numero - 1) % paso.acordes!.length + 1} de ${paso.acordes!.length}` : '',
+        a.grado ? (paso.mostrarNombre ? `= ${nombreDeAcorde(a, nombres)}` : '') : nombreAcorde(a.raiz, a.calidad, otro(nombres), raizBemol(a.raiz, a.calidad)).split(' (')[0],
+        a.conBajo ? `izquierda: ${nombreRaiz(a, nombres)} abajo; derecha: el acorde` : a.bajo ? `con ${nombreClase(a.bajo, nombres)} abajo` : '',
+        paso.pulso ? (siguiente ? `después: ${nombreCorto(siguiente, nombres)}` : 'el último') : paso.secuencia ? `acorde ${(vista.numero - 1) % paso.acordes!.length + 1} de ${paso.acordes!.length}` : '',
       ]
         .filter(Boolean)
         .join(' · ')
@@ -400,8 +460,25 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
         : par(ronda.clase, nombres, ronda.bemol)[1]
   // paso guiado de teclado: las teclas de las notas que se practican muestran su nombre
   const guia: Record<number, Marca> = {}
-  if (paso.mostrarNombre && a) {
-    for (const m of ronda.ventana) if (a.clases.includes(claseDe(m))) guia[m] = { estado: 'guia', nombre: par(claseDe(m), nombres) }
+  if (paso.mostrarNombre && a?.conBajo) {
+    // la fundamental abajo y el acorde arriba de ella
+    const v = ronda.ventana
+    const bajo = v.find((m) => claseDe(m) === a.raiz && a.clases.every((c) => v.some((x) => x > m && claseDe(x) === c)))
+    if (bajo !== undefined) {
+      guia[bajo] = { estado: 'guia', nombre: [nombreRaiz(a, nombres), 'izq.'] }
+      for (const c of a.clases) {
+        const m = v.find((x) => x > bajo && claseDe(x) === c)!
+        guia[m] = { estado: 'guia', nombre: par(c, nombres, bemolEnAcorde(a, c)) }
+      }
+    }
+  } else if (paso.mostrarNombre && a) {
+    for (const m of ronda.ventana) if (a.clases.includes(claseDe(m))) guia[m] = { estado: 'guia', nombre: par(claseDe(m), nombres, bemolEnAcorde(a, claseDe(m))) }
+  } else if (ronda.melodia && paso.mostrarNombre) {
+    // cada tecla con su nombre y su dedo
+    const mel = ronda.melodia
+    mel.notas.forEach((m, k) => {
+      guia[m] = { estado: 'guia', nombre: [par(claseDe(m), nombres)[0], mel.dedos ? `dedo ${mel.dedos[k]}` : par(claseDe(m), nombres)[1]] }
+    })
   } else if (paso.mostrarNombre && ronda.escala) {
     for (const m of ronda.exacta!) if (ronda.ventana.includes(m)) guia[m] = { estado: 'guia', nombre: par(claseDe(m), nombres, ronda.escala === 'F') }
   } else if (paso.mostrarNombre && !paso.intervalos && !paso.pentagrama && !paso.oido) {
@@ -446,11 +523,28 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
         aria-live="polite"
         data-faltan={a ? ronda.faltan!.join(',') : undefined}
         data-bajo={a ? (a.bajo ?? '') : undefined}
-        data-siguiente={ronda.escala ? ronda.exacta![0] : undefined}
+        data-siguiente={ronda.escala || ronda.melodia ? ronda.exacta![0] : undefined}
+        data-conbajo={a?.conBajo ? '1' : undefined}
+        data-objetivo={paso.pulso && t0 !== null ? ej.tiempoObjetivo! : undefined}
         data-respuesta={ronda.oido ? ronda.oido.respuesta : undefined}
       >
         <p class="consigna">{repaso ? `Repaso de lo anterior. ${paso.consigna}` : paso.consigna}</p>
-        {ronda.nota ? (
+        {ronda.melodia ? (
+          <>
+            <Pentagrama
+              clave={ronda.melodia.notas.every((m) => m >= 60) ? 'sol' : 'fa'}
+              notas={ronda.melodia.notas.map((m, k) => ({
+                midi: m,
+                activa: k === ronda.melodia!.notas.length - ronda.exacta!.length,
+                ...(ronda.melodia!.dedos ? { detalle: `dedo ${ronda.melodia!.dedos[k]}` } : {}),
+                ...(paso.mostrarNombre ? { color: true, nombre: par(claseDe(m), nombres)[0] } : {}),
+              }))}
+            />
+            <p class="equivalente">
+              {ronda.melodia.notas.length - ronda.exacta!.length} de {ronda.melodia.notas.length}
+            </p>
+          </>
+        ) : ronda.nota ? (
           <Pentagrama
             clave={ronda.nota.clave}
             notas={[
@@ -483,6 +577,17 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
       </div>
       </div>
       {ayuda ? <Ayuda paso={paso} ronda={ronda} nombres={nombres} onCerrar={() => setAyuda(false)} /> : <span class="espacio" />}
+      {paso.pulso && (
+        <div class="pulso">
+          {t0 === null ? (
+            <button class="boton" onClick={empezarPulso}>
+              Empezar: 4 clics y tocás ({paso.pulso.bpm} por minuto)
+            </button>
+          ) : (
+            <Pulsos t0={t0} pulsoMs={pulsoMs} ahora={ahora} />
+          )}
+        </div>
+      )}
       {ronda.oido ? (
         <div class="oido">
           <button class="boton2 fila" style={{ justifyContent: 'center' }} onClick={escucharRonda}>
@@ -565,11 +670,43 @@ function Intro({ leccion, nombres, onEmpezar }: { leccion: Leccion; nombres: Nom
   )
 }
 
+/** Marca del pulso: cuatro puntos, el que suena encendido; durante la cuenta, el número. */
+function Pulsos({ t0, pulsoMs, ahora }: { t0: number; pulsoMs: number; ahora: number }) {
+  const n = Math.floor((ahora - (t0 - 4 * pulsoMs)) / pulsoMs)
+  const cuenta = n < 4
+  return (
+    <div class={`pulsos ${cuenta ? 'cuenta' : ''}`}>
+      <span class="cuenta-texto" aria-hidden="true">{cuenta ? (n < 0 ? 'Preparate' : `${n + 1}`) : ''}</span>
+      <div class="puntos-pulso" aria-hidden="true">
+        {[0, 1, 2, 3].map((k) => (
+          <i key={k} class={n >= 0 && n % 4 === k ? 'on' : ''} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function bemolEnAcorde(a: Ronda['acorde'], c: Clase): boolean {
+  if (!a) return false
+  return notasConNombre(a.raiz, a.calidad, raizBemol(a.raiz, a.calidad, a.tonalidad)).find(([x]) => x === c)?.[1] ?? false
+}
+function nombreRaiz(a: NonNullable<Ronda['acorde']>, nombres: Nombres): string {
+  return (raizBemol(a.raiz, a.calidad, a.tonalidad) ? nombreBemol : nombreClase)(a.raiz, nombres)
+}
+/** "C", "Am", "B♭" o "Do mayor", "La menor" según cuál manda. */
+function nombreCorto(a: NonNullable<Ronda['acorde']>, nombres: Nombres): string {
+  return nombreAcorde(a.raiz, a.calidad, nombres, raizBemol(a.raiz, a.calidad, a.tonalidad)).split(' (')[0]
+}
+
 function nombreDeAcorde(a: NonNullable<Ronda['acorde']>, nombres: Nombres): string {
-  return nombreAcorde(a.raiz, a.calidad, nombres)
+  return nombreAcorde(a.raiz, a.calidad, nombres, raizBemol(a.raiz, a.calidad, a.tonalidad))
 }
 
 function descripcionPaso(p: Paso, nombres: Nombres): string {
+  if (p.grabar) return 'Grabarte y escucharte'
+  if (p.cancion) return 'Los acordes de tu canción, a tiempo'
+  if (p.melodias) return `${p.consigna}: ${p.melodias.length === 1 ? 'una melodía' : `${p.melodias.length} melodías`} de ${p.melodias[0].notas.length} notas`
+  if (p.pulso && p.acordes) return `${p.consigna}, a ${p.pulso.bpm} por minuto`
   if (p.oido) return `Escuchar y elegir: ${p.oido.opciones.map((o) => o.nombre).join(' o ')}`
   if (p.escalas) return `Escalas mayores de ${p.escalas.map((e) => nombreClase(e.raiz, nombres)).join(', ')}`
   if (p.acordes) {
@@ -600,7 +737,7 @@ function EntrePasos({ hecho, siguiente, nombres, onSeguir }: { hecho: Hecho; sig
             <b>{r.errores}</b>
           </div>
           <div class="renglon">
-            <span>Promedio por respuesta</span>
+            <span>{hecho.paso.pulso ? 'Desvío promedio del pulso' : 'Promedio por respuesta'}</span>
             <b>{segundos(prom)}</b>
           </div>
           <div class="renglon">
@@ -656,15 +793,23 @@ function Resumen(props: {
   const lista = [...grupos.entries()].sort((a, b) => b[1] - a[1])
   const cumplida = !!ev?.cumplida
   const promTxt = ev ? segundos(ev.promedioS * 1000) : '-'
+  const aTiempo = !!props.leccion.pasos.find((p) => p.id === meta.paso)?.pulso
 
   return (
     <>
       <section class={`veredicto ${cumplida ? 'bien' : 'mal'}`} role="status">
         <h2>{cumplida ? 'Meta cumplida' : 'Meta no cumplida'}</h2>
         <p style={{ marginTop: '4px' }}>
-          En la mezcla: {promTxt} por nota y {plural(ev?.errores ?? 0, 'error', 'errores')}. La meta es {segundos(meta.maxPromedioS * 1000)} y{' '}
-          {plural(meta.maxErrores, 'error', 'errores')} como máximo.
-          {!cumplida && ev && (ev.motivos.includes('errores') ? ' Bajá un poco la velocidad y buscá el patrón antes de tocar.' : ' Ya sabés dónde están: ahora es cuestión de soltura.')}
+          {aTiempo
+            ? `En el ejercicio final: ${promTxt} de desvío del pulso en promedio y ${plural(ev?.errores ?? 0, 'error', 'errores')}. La meta es ${segundos(meta.maxPromedioS * 1000)} y ${plural(meta.maxErrores, 'error', 'errores')} como máximo.`
+            : `En la mezcla: ${promTxt} por nota y ${plural(ev?.errores ?? 0, 'error', 'errores')}. La meta es ${segundos(meta.maxPromedioS * 1000)} y ${plural(meta.maxErrores, 'error', 'errores')} como máximo.`}
+          {!cumplida &&
+            ev &&
+            (aTiempo
+              ? ' Contá en voz alta con el clic y mirá el acorde que viene antes de que llegue.'
+              : ev.motivos.includes('errores')
+                ? ' Bajá un poco la velocidad y buscá el patrón antes de tocar.'
+                : ' Ya sabés dónde están: ahora es cuestión de soltura.')}
         </p>
       </section>
       <section class="tarjeta" style={{ padding: '8px 16px' }}>

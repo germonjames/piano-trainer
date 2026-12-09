@@ -82,29 +82,48 @@ describe.each(archivos)('lección $ruta', ({ carpeta, archivo, leccion }) => {
   it('cada paso se puede completar en vertical y en horizontal', () => {
     for (const blancas of [8, 15]) {
       for (const p of leccion.pasos) {
+        if (p.grabar) continue
         const e = new Ejercicio(p, { rng: rngSemilla(5), blancas, aprendido: ['C', 'F'] })
         let t = 0
+        if (p.pulso) e.empezarPulso(t)
         while (!e.terminado) {
           const r = e.rondaActual
+          if (p.pulso) t = e.tiempoObjetivo! - 300 // cada acorde justo a tiempo
           if (r.oido) {
             e.elegir(r.oido.respuesta, (t += 1000))
             continue
           }
           if (r.acorde) {
             // la de abajo primero y las demás arriba de ella
+            // con la fundamental abajo (conBajo), el acorde entero va arriba de ella
             const bajo = r.acorde.bajo ?? r.acorde.raiz
-            const m0 = r.ventana.find((x) => claseDe(x) === bajo && r.acorde!.clases.every((c) => c === bajo || r.ventana.some((y) => y > x && claseDe(y) === c)))
+            const arriba = r.acorde.conBajo ? r.acorde.clases : r.acorde.clases.filter((c) => c !== bajo)
+            const m0 = r.ventana.find((x) => claseDe(x) === bajo && arriba.every((c) => r.ventana.some((y) => y > x && claseDe(y) === c)))
             expect(m0, `${p.id}: el acorde no entra`).toBeDefined()
-            expect(e.tocar(m0!, (t += 300)).tipo).not.toBe('error')
-            for (const c of r.acorde.clases.filter((c) => c !== bajo)) expect(e.tocar(r.ventana.find((y) => y > m0! && claseDe(y) === c)!, (t += 300)).tipo).not.toBe('error')
+            expect(e.tocar(m0!, (t += 100)).tipo).not.toBe('error')
+            for (const c of arriba) expect(e.tocar(r.ventana.find((y) => y > m0! && claseDe(y) === c)!, (t += 100)).tipo).not.toBe('error')
             continue
           }
           const m = r.exacta?.[0] ?? r.pendientes[0] ?? r.ventana.find((x) => r.aceptar.includes(claseDe(x)))
           expect(m).toBeDefined()
           e.tocar(m!, (t += 1000))
         }
+        if (p.pulso) expect(e.resultado().errores, `${p.id}: a tiempo no debería tener errores`).toBe(0)
       }
     }
+  })
+  it('las melodías entran en el teclado vertical, con un dedo por nota', () => {
+    for (const p of leccion.pasos) {
+      for (const m of p.melodias ?? []) {
+        const midis = m.notas.map(notaAMidi)
+        expect(Math.max(...midis) - Math.min(...midis), `${p.id}: la melodía abarca más de una octava`).toBeLessThanOrEqual(12)
+        if (m.dedos) expect(m.dedos.length).toBe(m.notas.length)
+        expect(new Set(p.objetivos)).toEqual(new Set(p.melodias!.flatMap((x) => x.notas.map((n) => claseDe(notaAMidi(n))))))
+      }
+    }
+  })
+  it('lo de la fase 2 se toca con el teclado: pulso, bajo y melodías solo desde la fase 2', () => {
+    for (const p of leccion.pasos) if (p.pulso || p.conBajo || p.melodias || p.grabar || p.cancion) expect(leccion.fase).toBeGreaterThanOrEqual(2)
   })
 })
 
@@ -149,6 +168,9 @@ describe('enseñar antes de medir', () => {
     ...(p.acordes ?? []).map((a) => `acorde:${a.grado ? 'grado' : a.calidad}:${a.inversion ?? 0}`),
     ...(p.escalas ? ['escala:mayor'] : []),
     ...(p.oido?.opciones ?? []).map((o) => `oido:${o.nombre}`),
+    ...(p.melodias ?? []).map((m) => `mano:${notaAMidi(m.notas[0]) >= 60 ? 'derecha' : 'izquierda'}`),
+    ...(p.conBajo ? ['dos-manos'] : []),
+    ...(p.pulso ? [`pulso:${p.pulso.tiempos < 1 ? "corcheas" : "negras"}`] : []),
   ]
   it('cada tipo de acorde, inversión, escala y sonido de oído aparece primero en un paso guiado', () => {
     const vistos = new Set<string>()
@@ -165,7 +187,7 @@ describe('enseñar antes de medir', () => {
     let bemoles = false
     for (const l of escritas) {
       for (const p of l.pasos) {
-        if (p.intervalos || p.pentagrama || p.textoObjetivo || p.acordes || p.escalas || p.oido) continue
+        if (p.intervalos || p.pentagrama || p.textoObjetivo || p.acordes || p.escalas || p.oido || p.melodias || p.grabar) continue
         const nuevas = p.objetivos.filter((o) => !vistas.has(o))
         const pideBemol = p.alteraciones === 'bemoles' || p.alteraciones === 'ambos'
         // L01 y L02 enseñan Do y Fa por los grupos de negras; desde ahí, toda nota nueva va primero con guía

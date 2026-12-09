@@ -12,6 +12,8 @@ export interface Ajustes {
   tema: 'auto' | 'claro' | 'oscuro'
   silencio: boolean
   nombres: 'auto' | 'solfeo' | 'letras'
+  /** La canción que eligió el usuario para practicar con acordes (fase 2). */
+  cancion?: { titulo: string; acordes: string; bpm: number }
 }
 
 export interface Intento {

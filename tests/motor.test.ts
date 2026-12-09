@@ -309,3 +309,119 @@ describe('oído', () => {
     expect(ac.map((x) => x.map((m) => claseDe(m)))).toEqual([['C', 'E', 'G'], ['G', 'B', 'D'], ['A', 'C', 'E'], ['F', 'A', 'C']])
   })
 })
+
+describe('fase 2: melodías con dedos', () => {
+  const mel = { notas: ['C4', 'D4', 'E4', 'F4', 'G4'], dedos: [1, 2, 3, 4, 5] }
+  it('las notas exactas en orden; la ventana las muestra todas; el error no reinicia', () => {
+    const e = new Ejercicio(base({ objetivos: ['C', 'D', 'E', 'F', 'G'], melodias: [mel], rondas: 1 }), opc)
+    const r = e.rondaActual
+    expect(r.melodia).toEqual({ notas: [60, 62, 64, 65, 67], dedos: [1, 2, 3, 4, 5] })
+    for (const m of r.melodia!.notas) expect(r.ventana).toContain(m)
+    expect(e.tocar(60, 100).tipo).toBe('parcial')
+    expect(e.tocar(64, 200).tipo).toBe('error')
+    expect(e.tocar(62 + 12, 250).tipo).toBe('error') // otra octava
+    for (const m of [62, 64, 65]) expect(e.tocar(m, 300).tipo).toBe('parcial')
+    expect(e.tocar(67, 900).tipo).toBe('acierto')
+    expect(e.resultado().errores).toBe(2)
+    expect(e.resultado().porClase).toEqual([])
+  })
+  it('varias melodías: no repite la anterior', () => {
+    const otra = { notas: ['G4', 'F4', 'E4', 'D4', 'C4'] }
+    const e = new Ejercicio(base({ objetivos: ['C'], melodias: [mel, otra], rondas: 4 }), opc)
+    let previa = ''
+    while (!e.terminado) {
+      const notas = e.rondaActual.melodia!.notas
+      expect(notas.join()).not.toBe(previa)
+      previa = notas.join()
+      for (const m of notas) e.tocar(m, 0)
+    }
+  })
+})
+
+describe('fase 2: fundamental con la izquierda', () => {
+  const tecla = (e: Ejercicio, c: string, arribaDe = -1) => e.rondaActual.ventana.find((m) => claseDe(m) === c && m > arribaDe)!
+  it('primero la fundamental abajo; después el acorde completo arriba de ella', () => {
+    const e = new Ejercicio(base({ objetivos: ['F'], acordes: [{ raiz: 'F', calidad: 'mayor' }], conBajo: true, rondas: 1 }), opc)
+    const r = e.rondaActual
+    expect(r.acorde!.conBajo).toBe(true)
+    expect(r.faltan).toEqual(['F', 'A', 'C'])
+    expect(e.tocar(tecla(e, 'A'), 100).tipo).toBe('error') // empezó por otra
+    const bajo = tecla(e, 'F')
+    expect(e.tocar(bajo, 200).tipo).toBe('parcial')
+    expect(e.rondaActual.faltan).toEqual(['F', 'A', 'C']) // la de abajo no cuenta para el acorde
+    expect(e.tocar(tecla(e, 'A', bajo), 300).tipo).toBe('parcial')
+    expect(e.tocar(tecla(e, 'C', bajo), 300).tipo).toBe('parcial')
+    expect(e.tocar(tecla(e, 'F', bajo), 400).tipo).toBe('acierto')
+  })
+  it('la ventana tiene lugar para la fundamental y el acorde arriba', () => {
+    for (let s = 1; s < 20; s++) {
+      const e = new Ejercicio(base({ objetivos: ['G'], acordes: [{ raiz: 'G', calidad: 'mayor' }], conBajo: true }), { ...opc, rng: rngSemilla(s) })
+      const v = e.rondaActual.ventana
+      expect(v.some((m) => claseDe(m) === 'G' && ['G', 'B', 'D'].every((c) => v.some((x) => x > m && claseDe(x) === c)))).toBe(true)
+    }
+  })
+})
+
+describe('fase 2: a tiempo con el metrónomo', () => {
+  const tecla = (e: Ejercicio, c: string, arribaDe = -1) => e.rondaActual.ventana.find((m) => claseDe(m) === c && m > arribaDe)!
+  const acordar = (e: Ejercicio, t: number) => {
+    let ev
+    for (const c of e.rondaActual.acorde!.clases) ev = e.tocar(tecla(e, c), t)
+    return ev!
+  }
+  const progresion = ['I', 'IV', 'V', 'I'].map((grado) => ({ grado, tonalidad: 'C' }))
+  it('mide cuánto se adelantó o atrasó cada acorde respecto de su tiempo', () => {
+    // 60 bpm, un acorde cada 4 tiempos: 0, 4000, 8000...
+    const e = new Ejercicio(base({ objetivos: ['C'], acordes: progresion, secuencia: true, pulso: { bpm: 60, tiempos: 4 }, rondas: 4 }), opc)
+    expect(e.tocar(tecla(e, 'C'), 50).tipo).toBe('repetida') // antes de la cuenta, no cuenta
+    e.empezarPulso(1000)
+    expect(e.tiempoObjetivo).toBe(1000)
+    const ev = acordar(e, 1120)
+    expect(ev.tipo).toBe('acierto')
+    expect(ev.desvioMs).toBe(120)
+    expect(e.tiempoObjetivo).toBe(5000)
+    expect(acordar(e, 4900).desvioMs).toBe(-100)
+    expect(e.tiempoObjetivo).toBe(9000)
+    const r = e.resultado()
+    expect(r.tiemposMs).toEqual([120, 100])
+    expect(r.errores).toBe(0)
+  })
+  it('más de medio tiempo afuera es un error de tiempo; si se pasó del siguiente, sigue en el próximo tiempo', () => {
+    const e = new Ejercicio(base({ objetivos: ['C'], acordes: progresion, secuencia: true, pulso: { bpm: 60, tiempos: 2 }, rondas: 4 }), opc)
+    e.empezarPulso(0)
+    acordar(e, 700) // 0,7 tiempos tarde
+    expect(e.resultado().errores).toBe(1)
+    expect(e.tiempoObjetivo).toBe(2000)
+    acordar(e, 3800) // 1,8 s tarde: el próximo acorde iba en 4000, ya no llega
+    expect(e.tiempoObjetivo).toBe(5000)
+    expect(e.resultado().errores).toBe(2)
+  })
+  it('golpes: cada acorde se repite y se ve cuál viene', () => {
+    const e = new Ejercicio(base({ objetivos: ['C'], acordes: progresion, secuencia: true, pulso: { bpm: 120, tiempos: 1, golpes: 2 }, rondas: 6 }), opc)
+    e.empezarPulso(0)
+    const vistos: string[] = []
+    const siguientes: (string | null)[] = []
+    let t = 0
+    while (!e.terminado) {
+      vistos.push(e.rondaActual.acorde!.grado!)
+      siguientes.push(e.acordeSiguiente?.grado ?? null)
+      acordar(e, t)
+      t += 500
+    }
+    expect(vistos).toEqual(['I', 'I', 'IV', 'IV', 'V', 'V'])
+    expect(siguientes).toEqual(['I', 'IV', 'IV', 'V', 'V', null])
+    expect(e.resultado().errores).toBe(0)
+  })
+  it('al azar con pulso: el siguiente se elige antes y es el que viene', () => {
+    const lista = [{ raiz: 'C', calidad: 'mayor' as const }, { raiz: 'A', calidad: 'menor' as const }, { raiz: 'F', calidad: 'mayor' as const }]
+    const e = new Ejercicio(base({ objetivos: ['C'], acordes: lista, pulso: { bpm: 60, tiempos: 4 }, rondas: 6 }), opc)
+    e.empezarPulso(0)
+    let t = 0
+    while (!e.terminado) {
+      const sig = e.acordeSiguiente
+      acordar(e, t)
+      t += 4000
+      if (!e.terminado) expect(e.rondaActual.acorde).toEqual(sig)
+    }
+  })
+})

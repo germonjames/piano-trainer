@@ -130,3 +130,36 @@ export function tocarPasos(pasos: number[][], bpm: number) {
 export function sonidoAcierto(midi: number) {
   tocarNota(midi, { duracion: 0.9 })
 }
+
+/** Clic del metrónomo en un momento de performance.now(). Suena aunque la app esté en silencio: con un teclado que tiene parlante, se silencian las notas pero el pulso hace falta. */
+function clic(cuandoMs: number, fuerte: boolean) {
+  const c = contexto()
+  if (c.state === 'suspended') void c.resume()
+  if (!salida) return
+  const t = Math.max(c.currentTime, c.currentTime + (cuandoMs - performance.now()) / 1000)
+  const o = c.createOscillator()
+  const g = c.createGain()
+  o.frequency.value = fuerte ? 1760 : 1100
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.exponentialRampToValueAtTime(fuerte ? 0.5 : 0.3, t + 0.002)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06)
+  o.connect(g).connect(salida)
+  o.start(t)
+  o.stop(t + 0.08)
+}
+
+/** Metrónomo: un clic cada pulsoMs desde `desde` (performance.now()). fuerte(n) marca los acentos. Devuelve cómo pararlo. */
+export function metronomo(desde: number, pulsoMs: number, fuerte: (n: number) => boolean): () => void {
+  let n = 0
+  const programar = () => {
+    const ahora = performance.now()
+    while (desde + n * pulsoMs < ahora + 200) {
+      const t = desde + n * pulsoMs
+      if (t >= ahora - 15) clic(t, fuerte(n))
+      n++
+    }
+  }
+  programar()
+  const id = setInterval(programar, 50)
+  return () => clearInterval(id)
+}

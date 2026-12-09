@@ -78,10 +78,11 @@ export function acorde(raiz: string, calidad: Calidad): Clase[] {
   return FORMULAS[calidad].map((s) => CLASES[(i + s) % 12])
 }
 
-/** "La menor (Am)" o "Am (La menor)". */
-export function nombreAcorde(raiz: string, calidad: Calidad, primero: Nombres = 'solfeo'): string {
-  const solfeo = `${nombreClase(raiz, 'solfeo')} ${calidad}`
-  const letras = `${nombreClase(raiz, 'letras')}${calidad === 'menor' ? 'm' : ''}`
+/** "La menor (Am)" o "Am (La menor)". bemol: la raíz negra se nombra como bemol (Si♭ y no La♯). */
+export function nombreAcorde(raiz: string, calidad: Calidad, primero: Nombres = 'solfeo', bemol = false): string {
+  const n = bemol ? nombreBemol : nombreClase
+  const solfeo = `${n(raiz, 'solfeo')} ${calidad}`
+  const letras = `${n(raiz, 'letras')}${calidad === 'menor' ? 'm' : ''}`
   return primero === 'solfeo' ? `${solfeo} (${letras})` : `${letras} (${solfeo})`
 }
 
@@ -125,4 +126,49 @@ export function acordeDeGrado(grado: string, tonalidad: string): { raiz: Clase; 
 /** Nota de abajo según la inversión: 0 raíz, 1 la tercera, 2 la quinta. */
 export function bajoDeInversion(raiz: string, calidad: Calidad, inversion: 0 | 1 | 2): Clase {
   return acorde(raiz, calidad)[inversion]
+}
+
+const TONALIDADES_CON_BEMOLES = ['F', 'A#', 'D#', 'G#', 'C#']
+
+/** Si la raíz negra de un acorde se nombra con bemol. En una tonalidad, según sus alteraciones; si no, el nombre más usado. */
+export function raizBemol(raiz: string, calidad: Calidad, tonalidad?: string): boolean {
+  const r = normalizarClase(raiz)
+  if (!r || r.length === 1) return false
+  if (tonalidad) return TONALIDADES_CON_BEMOLES.includes(normalizarClase(tonalidad)!)
+  return calidad === 'mayor' ? r !== 'F#' : r === 'D#' || r === 'A#'
+}
+
+const LETRAS = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
+
+/** Notas del acorde y si cada una se nombra con bemol: la tercera y la quinta van dos y cuatro letras arriba de la raíz. */
+export function notasConNombre(raiz: string, calidad: Calidad, bemolRaiz: boolean): [Clase, boolean][] {
+  const clases = acorde(raiz, calidad)
+  const r = clases[0]
+  const letraRaiz = r.length === 1 ? r : bemolRaiz ? CLASES[(CLASES.indexOf(r) + 1) % 12] : r[0]
+  const i = LETRAS.indexOf(letraRaiz)
+  return clases.map((c, k) => {
+    if (c.length === 1) return [c, false]
+    const letra = LETRAS[(i + 2 * k) % 7]
+    return [c, CLASES[(CLASES.indexOf(letra) + 11) % 12] === c]
+  })
+}
+
+const SOLFEO_A_LETRA: Record<string, string> = { do: 'C', re: 'D', mi: 'E', fa: 'F', sol: 'G', la: 'A', si: 'B' }
+
+/** Acordes escritos a mano: "C G Am F", "Bb F#m", "Do Lam Fa Sol". Mayores y menores. Devuelve el error como texto. */
+export function leerAcordes(texto: string): { raiz: Clase; calidad: Calidad }[] | string {
+  const partes = texto.split(/[\s,|;\-]+/).filter(Boolean)
+  if (partes.length < 2) return 'Escribí al menos 2 acordes, separados por espacios. Por ejemplo: C G Am F.'
+  if (partes.length > 16) return 'Hasta 16 acordes. Si la canción tiene más, elegí la parte que más se repite.'
+  const out: { raiz: Clase; calidad: Calidad }[] = []
+  for (const p of partes) {
+    const m = /^(do|re|mi|fa|sol|la|si|[a-g])([#♯b♭]?)(m|menor)?$/i.exec(p)
+    if (!m) return `No entiendo "${p}". Usá acordes mayores o menores, por ejemplo C, Am, F#m o B♭.`
+    const letra = m[1].length === 1 ? m[1].toUpperCase() : SOLFEO_A_LETRA[m[1].toLowerCase()]
+    let i = CLASES.indexOf(letra as Clase)
+    if (m[2] === '#' || m[2] === '♯') i++
+    if (m[2] === 'b' || m[2] === '♭') i--
+    out.push({ raiz: CLASES[(i + 12) % 12], calidad: m[3] ? 'menor' : 'mayor' })
+  }
+  return out
 }
