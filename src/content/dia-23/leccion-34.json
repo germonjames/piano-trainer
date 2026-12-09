@@ -1,0 +1,229 @@
+{
+  "id": "L34",
+  "dia": 23,
+  "fase": 2,
+  "titulo": "I-V-vi-IV en Sol y en Fa",
+  "minutos": 5,
+  "intro": {
+    "texto": "La misma progresión en otras dos tonalidades. En Sol mayor: Sol (G), Re (D), Mi menor (Em), Do (C). En Fa mayor: Fa (F), Do (C), Re menor (Dm), Si bemol (B♭). El Si♭ es el primer acorde con raíz negra: mirá bien dónde cae.",
+    "ejemplo": {
+      "notas": [
+        "G3+B3+D4",
+        "D4+F#4+A4",
+        "E4+G4+B4",
+        "C4+E4+G4"
+      ],
+      "bpm": 50
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia-sol",
+      "tipo": "construir-acorde",
+      "consigna": "En Sol mayor: las teclas están marcadas",
+      "objetivos": [
+        "G",
+        "D",
+        "E",
+        "C"
+      ],
+      "rondas": 4,
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "G"
+        }
+      ],
+      "secuencia": true,
+      "mostrarNombre": true,
+      "pistas": {
+        "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    },
+    {
+      "id": "guia-fa",
+      "tipo": "construir-acorde",
+      "consigna": "En Fa mayor: las teclas están marcadas",
+      "objetivos": [
+        "F",
+        "C",
+        "D",
+        "A#"
+      ],
+      "rondas": 4,
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "F"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "F"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "F"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "F"
+        }
+      ],
+      "secuencia": true,
+      "mostrarNombre": true,
+      "pistas": {
+        "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    },
+    {
+      "id": "sol",
+      "tipo": "construir-acorde",
+      "consigna": "En Sol mayor, a tiempo",
+      "objetivos": [
+        "G",
+        "D",
+        "E",
+        "C"
+      ],
+      "rondas": 8,
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "G"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    },
+    {
+      "id": "fa",
+      "tipo": "construir-acorde",
+      "consigna": "En Fa mayor, a tiempo",
+      "objetivos": [
+        "F",
+        "C",
+        "D",
+        "A#"
+      ],
+      "rondas": 8,
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "F"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "F"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "F"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "F"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Una vuelta en Sol y una en Fa. Mirá la pantalla, no la mano.",
+      "objetivos": [
+        "G",
+        "D",
+        "E",
+        "C",
+        "F",
+        "A#"
+      ],
+      "rondas": 16,
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "I",
+          "tonalidad": "F"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "F"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "F"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "F"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 0.3,
+    "maxErrores": 3
+  },
+  "introduce": []
+}

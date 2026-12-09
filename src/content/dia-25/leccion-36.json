@@ -1,0 +1,215 @@
+{
+  "id": "L36",
+  "dia": 25,
+  "fase": 2,
+  "titulo": "Ritmo: patrón de negras y de corcheas",
+  "minutos": 6,
+  "intro": {
+    "texto": "Hasta ahora cada acorde sonaba una vez. Ahora se repite con ritmo. Negras: un golpe en cada clic, 4 por compás. Corcheas: dos golpes por clic, uno en el clic y otro en el medio; se cuenta \"1 y 2 y 3 y 4 y\".",
+    "ejemplo": {
+      "notas": [
+        "C4+E4+G4",
+        "C4+E4+G4",
+        "C4+E4+G4",
+        "C4+E4+G4"
+      ],
+      "bpm": 60
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia-negras",
+      "tipo": "construir-acorde",
+      "consigna": "Negras: un golpe en cada clic",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 16,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 1,
+        "golpes": 4
+      },
+      "mostrarNombre": true,
+      "pistas": {
+        "*": "Un golpe por clic. Levantá apenas la mano y volvé a apretar las mismas teclas."
+      }
+    },
+    {
+      "id": "negras",
+      "tipo": "construir-acorde",
+      "consigna": "Negras con I-V-vi-IV",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 16,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 1,
+        "golpes": 4
+      },
+      "pistas": {
+        "*": "Un golpe por clic. Levantá apenas la mano y volvé a apretar las mismas teclas."
+      }
+    },
+    {
+      "id": "guia-corcheas",
+      "tipo": "construir-acorde",
+      "consigna": "Corcheas: dos golpes por clic",
+      "objetivos": [
+        "C",
+        "G"
+      ],
+      "rondas": 16,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 50,
+        "tiempos": 0.5,
+        "golpes": 8
+      },
+      "mostrarNombre": true,
+      "pistas": {
+        "*": "Van dos golpes por clic: uno en el clic y otro justo en el medio. Contá \"1 y 2 y 3 y 4 y\"."
+      }
+    },
+    {
+      "id": "corcheas",
+      "tipo": "construir-acorde",
+      "consigna": "Corcheas con I-V-vi-IV",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 32,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 50,
+        "tiempos": 0.5,
+        "golpes": 8
+      },
+      "pistas": {
+        "*": "Van dos golpes por clic: uno en el clic y otro justo en el medio. Contá \"1 y 2 y 3 y 4 y\"."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Negras con I-V-vi-IV a 70. Mirá la pantalla, no la mano.",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 16,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 70,
+        "tiempos": 1,
+        "golpes": 4
+      },
+      "pistas": {
+        "*": "Un golpe por clic. Levantá apenas la mano y volvé a apretar las mismas teclas."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 0.2,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "pulso:corcheas"
+  ]
+}

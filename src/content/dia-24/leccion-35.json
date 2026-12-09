@@ -1,0 +1,182 @@
+{
+  "id": "L35",
+  "dia": 24,
+  "fase": 2,
+  "titulo": "Izquierda con la fundamental, derecha con el acorde",
+  "minutos": 5,
+  "intro": {
+    "texto": "Así suena más lleno: la izquierda toca abajo la fundamental, la nota que le da nombre al acorde, y la derecha toca el acorde arriba. Para Do (C): Do con la izquierda y Do, Mi, Sol con la derecha.",
+    "ejemplo": {
+      "notas": [
+        "C3+C4+E4+G4",
+        "F3+F4+A4+C5",
+        "G3+G4+B4+D5",
+        "C3+C4+E4+G4"
+      ],
+      "bpm": 50
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia",
+      "tipo": "construir-acorde",
+      "consigna": "Izquierda abajo y derecha arriba: las teclas están marcadas",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 3,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "conBajo": true,
+      "mostrarNombre": true,
+      "pistas": {
+        "*": "Primero la izquierda, abajo, con la nota que le da nombre al acorde. Después la derecha arriba con las tres."
+      }
+    },
+    {
+      "id": "seis",
+      "tipo": "construir-acorde",
+      "consigna": "Las dos manos",
+      "objetivos": [
+        "C",
+        "F",
+        "G",
+        "A",
+        "D",
+        "E"
+      ],
+      "rondas": 9,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        }
+      ],
+      "conBajo": true,
+      "pistas": {
+        "*": "Primero la izquierda, abajo, con la nota que le da nombre al acorde. Después la derecha arriba con las tres."
+      }
+    },
+    {
+      "id": "lento",
+      "tipo": "construir-acorde",
+      "consigna": "I-V-vi-IV con las dos manos, a tiempo",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 8,
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "C"
+        }
+      ],
+      "secuencia": true,
+      "conBajo": true,
+      "pulso": {
+        "bpm": 50,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "Primero la izquierda, abajo, con la nota que le da nombre al acorde. Después la derecha arriba con las tres."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "I-V-vi-IV con las dos manos a 60. Mirá la pantalla, no la mano.",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 12,
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "C"
+        }
+      ],
+      "secuencia": true,
+      "conBajo": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "Primero la izquierda, abajo, con la nota que le da nombre al acorde. Después la derecha arriba con las tres."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 0.35,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "mano:dos-manos"
+  ]
+}

@@ -202,16 +202,16 @@ export class Ejercicio {
     let desvio: number | undefined
     if (this.paso.pulso && this.t0 !== null) {
       // a tiempo: lo que cuenta es la distancia al tiempo del acorde
-      const pulso = 60000 / this.paso.pulso.bpm
+      const unidad = this.unidadMs
       desvio = ahora - this.objetivo
       t = Math.abs(desvio)
-      if (t > pulso / 2) {
+      if (t > unidad / 2) {
         this.res.errores++
         this.errorEnRonda = true
       }
-      this.objetivo += this.paso.pulso.tiempos * pulso
-      // si ya se pasó (o casi) del siguiente, sigue en el próximo tiempo del metrónomo
-      if (ahora > this.objetivo - pulso / 2) this.objetivo = this.t0 + Math.ceil((ahora + pulso / 2 - this.t0) / pulso) * pulso
+      this.objetivo += this.paso.pulso.tiempos * (60000 / this.paso.pulso.bpm)
+      // si ya se pasó (o casi) del siguiente, sigue en el próximo golpe del metrónomo
+      if (ahora > this.objetivo - unidad / 2) this.objetivo = this.t0 + Math.ceil((ahora + unidad / 2 - this.t0) / unidad) * unidad
     }
     this.res.aciertos++
     this.res.tiemposMs.push(t)
@@ -234,6 +234,12 @@ export class Ejercicio {
     this.t0 = t0
     this.objetivo = t0
     this.iniciarRonda(t0)
+  }
+  /** Pulso: la grilla de los golpes (un tiempo, o menos en corcheas). Más de media unidad afuera es un error. */
+  get unidadMs(): number {
+    if (!this.paso.pulso) return 0
+    const pulso = 60000 / this.paso.pulso.bpm
+    return Math.min(pulso, this.paso.pulso.tiempos * pulso)
   }
   /** Pulso: cuándo tiene que sonar el acorde actual (null antes de empezar). */
   get tiempoObjetivo(): number | null {

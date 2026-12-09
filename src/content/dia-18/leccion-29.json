@@ -1,0 +1,178 @@
+{
+  "id": "L29",
+  "dia": 18,
+  "fase": 2,
+  "titulo": "Cambios Do-Fa-Sol-Do sin mirar, a 60 bpm",
+  "minutos": 5,
+  "intro": {
+    "texto": "Ahora con metrónomo. Suenan 4 clics para contar y después cada acorde va en el clic fuerte (el 1) y dura 4 tiempos. Mientras dura, mirá en la pantalla cuál viene y llevá la mano. Lo que cuenta es caer justo en el 1, no la velocidad.",
+    "ejemplo": {
+      "notas": [
+        "C4+E4+G4",
+        "F4+A4+C5",
+        "G4+B4+D5",
+        "C4+E4+G4"
+      ],
+      "bpm": 60
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia",
+      "tipo": "construir-acorde",
+      "consigna": "En el 1 de cada compás: las notas están marcadas",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 4,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 50,
+        "tiempos": 4
+      },
+      "mostrarNombre": true,
+      "pistas": {
+        "*": "Contá 1, 2, 3, 4 con el clic y tocá el acorde justo en el 1, el clic fuerte."
+      }
+    },
+    {
+      "id": "lento",
+      "tipo": "construir-acorde",
+      "consigna": "Cada acorde en el 1, sin mirar la mano",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 8,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "Contá 1, 2, 3, 4 con el clic y tocá el acorde justo en el 1, el clic fuerte."
+      }
+    },
+    {
+      "id": "dos",
+      "tipo": "construir-acorde",
+      "consigna": "Ahora cambia cada 2 tiempos",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 8,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 2
+      },
+      "pistas": {
+        "*": "Contá 1, 2, 3, 4 con el clic y tocá el acorde justo en el 1, el clic fuerte."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Do, Fa, Sol, Do a 60. Mirá la pantalla, no la mano.",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 12,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "Contá 1, 2, 3, 4 con el clic y tocá el acorde justo en el 1, el clic fuerte."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 0.3,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "pulso:negras"
+  ]
+}

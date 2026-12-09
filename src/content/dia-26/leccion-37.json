@@ -1,0 +1,187 @@
+{
+  "id": "L37",
+  "dia": 26,
+  "fase": 2,
+  "titulo": "Primera canción simple con acordes, elegida por vos",
+  "minutos": 6,
+  "intro": {
+    "texto": "Elegí una canción que te guste con pocos acordes, buscá sus acordes y escribilos en la app. La vas a tocar con metrónomo, a la velocidad que elijas. Si no se te ocurre ninguna, dejá la de ejemplo: I-V-vi-IV en Do.",
+    "ejemplo": {
+      "notas": [
+        "C4+E4+G4",
+        "G3+B3+D4",
+        "A3+C4+E4",
+        "F3+A3+C4"
+      ],
+      "bpm": 60
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia",
+      "tipo": "construir-acorde",
+      "consigna": "Tu canción: las teclas están marcadas",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 8,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "cancion": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 4
+      },
+      "mostrarNombre": true,
+      "pistas": {
+        "*": "Cuando un cambio es difícil, practicá solo esos dos acordes y después volvé a la canción entera."
+      }
+    },
+    {
+      "id": "cuatro",
+      "tipo": "construir-acorde",
+      "consigna": "Tu canción, cada acorde 4 tiempos",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 12,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "cancion": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "Cuando un cambio es difícil, practicá solo esos dos acordes y después volvé a la canción entera."
+      }
+    },
+    {
+      "id": "negras",
+      "tipo": "construir-acorde",
+      "consigna": "Tu canción con negras",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 16,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "cancion": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 1,
+        "golpes": 4
+      },
+      "pistas": {
+        "*": "Cuando un cambio es difícil, practicá solo esos dos acordes y después volvé a la canción entera."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Tu canción de principio a fin. Mirá la pantalla, no la mano.",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 16,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "cancion": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "Cuando un cambio es difícil, practicá solo esos dos acordes y después volvé a la canción entera."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 0.3,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "cancion:propia"
+  ]
+}

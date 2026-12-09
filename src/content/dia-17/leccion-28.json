@@ -1,0 +1,148 @@
+{
+  "id": "L28",
+  "dia": 17,
+  "fase": 2,
+  "titulo": "Acordes de Do, Fa y Sol con la derecha",
+  "minutos": 5,
+  "intro": {
+    "texto": "Los tres acordes mayores más usados: Do (C), Fa (F) y Sol (G). Con la derecha van con los dedos 1, 3 y 5, dejando una blanca libre entre dedo y dedo. La mano tiene la misma forma en los tres: solo se mueve entera.",
+    "ejemplo": {
+      "notas": [
+        "C4+E4+G4",
+        "F4+A4+C5",
+        "G4+B4+D5",
+        "C4+E4+G4"
+      ],
+      "bpm": 40
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde con 1, 3 y 5: sus notas están marcadas",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 3,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "mostrarNombre": true,
+      "pistas": {
+        "*": "Dedos 1, 3 y 5: una tecla blanca libre entre cada dedo. La forma de la mano es la misma en los tres."
+      }
+    },
+    {
+      "id": "azar",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde con 1, 3 y 5",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 9,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        }
+      ],
+      "pistas": {
+        "*": "Dedos 1, 3 y 5: una tecla blanca libre entre cada dedo. La forma de la mano es la misma en los tres."
+      }
+    },
+    {
+      "id": "vuelta",
+      "tipo": "construir-acorde",
+      "consigna": "Ida y vuelta, sin soltar la forma de la mano",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 8,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "pistas": {
+        "*": "Dedos 1, 3 y 5: una tecla blanca libre entre cada dedo. La forma de la mano es la misma en los tres."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Armá el acorde. Mirá la pantalla, no la mano.",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 12,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        }
+      ],
+      "pistas": {
+        "*": "Dedos 1, 3 y 5: una tecla blanca libre entre cada dedo. La forma de la mano es la misma en los tres."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 4,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "acorde:mano-derecha"
+  ]
+}

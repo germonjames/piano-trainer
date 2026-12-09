@@ -128,7 +128,7 @@ export function bajoDeInversion(raiz: string, calidad: Calidad, inversion: 0 | 1
   return acorde(raiz, calidad)[inversion]
 }
 
-const TONALIDADES_CON_BEMOLES = ['F', 'A#', 'D#', 'G#', 'C#']
+const TONALIDADES_CON_BEMOLES: string[] = ['F', 'A#', 'D#', 'G#', 'C#']
 
 /** Si la raíz negra de un acorde se nombra con bemol. En una tonalidad, según sus alteraciones; si no, el nombre más usado. */
 export function raizBemol(raiz: string, calidad: Calidad, tonalidad?: string): boolean {
@@ -138,13 +138,13 @@ export function raizBemol(raiz: string, calidad: Calidad, tonalidad?: string): b
   return calidad === 'mayor' ? r !== 'F#' : r === 'D#' || r === 'A#'
 }
 
-const LETRAS = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
+const LETRAS: Clase[] = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
 
 /** Notas del acorde y si cada una se nombra con bemol: la tercera y la quinta van dos y cuatro letras arriba de la raíz. */
 export function notasConNombre(raiz: string, calidad: Calidad, bemolRaiz: boolean): [Clase, boolean][] {
   const clases = acorde(raiz, calidad)
   const r = clases[0]
-  const letraRaiz = r.length === 1 ? r : bemolRaiz ? CLASES[(CLASES.indexOf(r) + 1) % 12] : r[0]
+  const letraRaiz = (r.length === 1 ? r : bemolRaiz ? CLASES[(CLASES.indexOf(r) + 1) % 12] : r[0]) as Clase
   const i = LETRAS.indexOf(letraRaiz)
   return clases.map((c, k) => {
     if (c.length === 1) return [c, false]

@@ -1,0 +1,172 @@
+{
+  "id": "L30",
+  "dia": 19,
+  "fase": 2,
+  "titulo": "Acordes menores: La, Re y Mi",
+  "minutos": 5,
+  "intro": {
+    "texto": "Tres acordes menores que se tocan solo con blancas: La menor (Am), Re menor (Dm) y Mi menor (Em). Misma mano que antes: 1, 3 y 5 con una blanca libre entre dedos. Junto con Do, Fa y Sol ya tenés los 6 acordes de la tonalidad de Do.",
+    "ejemplo": {
+      "notas": [
+        "A3+C4+E4",
+        "D4+F4+A4",
+        "E4+G4+B4"
+      ],
+      "bpm": 40
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde menor: sus notas están marcadas",
+      "objetivos": [
+        "A",
+        "D",
+        "E"
+      ],
+      "rondas": 3,
+      "acordes": [
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        }
+      ],
+      "secuencia": true,
+      "mostrarNombre": true,
+      "pistas": {
+        "*": "Es la misma forma 1, 3 y 5, pero las tres teclas son blancas: suena más oscuro."
+      }
+    },
+    {
+      "id": "menores",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde menor",
+      "objetivos": [
+        "A",
+        "D",
+        "E"
+      ],
+      "rondas": 9,
+      "acordes": [
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        }
+      ],
+      "pistas": {
+        "*": "Es la misma forma 1, 3 y 5, pero las tres teclas son blancas: suena más oscuro."
+      }
+    },
+    {
+      "id": "seis",
+      "tipo": "construir-acorde",
+      "consigna": "Mayores y menores mezclados",
+      "objetivos": [
+        "A",
+        "D",
+        "E",
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 10,
+      "acordes": [
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        }
+      ],
+      "pistas": {
+        "*": "Mayor o menor lo dice el nombre: la forma de la mano es la misma."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Armá el acorde. Mirá la pantalla, no la mano.",
+      "objetivos": [
+        "A",
+        "D",
+        "E",
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 12,
+      "acordes": [
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        }
+      ],
+      "pistas": {
+        "*": "Mayor o menor lo dice el nombre: la forma de la mano es la misma."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 4.5,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "acorde:menores-blancas"
+  ]
+}

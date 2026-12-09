@@ -511,7 +511,7 @@
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^(nota|acorde|intervalo|lectura|escala|oido):"
+        "pattern": "^(nota|acorde|intervalo|lectura|escala|oido|mano|pulso|cancion):"
       }
     }
   }

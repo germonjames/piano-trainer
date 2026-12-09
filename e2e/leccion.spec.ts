@@ -272,7 +272,8 @@ test('se puede seguir adelantando días: el 2 y el 3 el mismo día', async ({ pa
 
 /** Deja el progreso con los días anteriores a `dia` cumplidos, para abrir una lección directo. */
 async function abrirDia(page: Page, dia: number, lecciones: Record<string, { cumplidaEn: string }> = {}) {
-  await page.goto('./?hoy=2026-12-20')
+  // hoy después de todos los días cumplidos (hasta el 28 de diciembre)
+  await page.goto('./?hoy=2027-01-10')
   await page.evaluate(
     async ([dia, lecciones]) => {
       const dias: Record<number, string> = {}
@@ -551,4 +552,118 @@ test('teclado MIDI: se conecta en Ajustes y un acorde apretado de golpe cuenta, 
     await expect(page.locator('.stat.mal')).toHaveCount(0)
     await page.waitForTimeout(650)
   }
+})
+
+// ---- Fase 2: con un teclado MIDI simulado ----
+
+async function conTecladoMidi(page: Page) {
+  await page.addInitScript(() => {
+    const entrada = { name: 'Teclado de prueba', state: 'connected', onmidimessage: null as null | ((e: { data: Uint8Array }) => void) }
+    const acceso = { inputs: new Map([['1', entrada]]), outputs: new Map(), onstatechange: null }
+    Object.defineProperty(navigator, 'requestMIDIAccess', { value: async () => acceso })
+    localStorage.setItem('piano-midi', '1')
+    const w = window as unknown as { midi: (n: number[]) => void; midiEn: (n: number[], t: number) => void }
+    w.midi = (notas) => notas.forEach((n) => entrada.onmidimessage?.({ data: new Uint8Array([0x90, n, 100]) }))
+    // las notas juntas, en un momento de performance.now()
+    w.midiEn = (notas, t) => setTimeout(() => w.midi(notas), Math.max(0, t - performance.now()))
+  })
+}
+
+/** Notas reales de un acorde pedido: la de abajo (o la fundamental con la izquierda) y las demás arriba. */
+function notasDeAcorde(d: Record<string, string | undefined>): number[] {
+  const faltan = d.faltan!.split(',').filter(Boolean).map((c) => CLASES.indexOf(c))
+  const bajo = d.bajo ? CLASES.indexOf(d.bajo) : faltan[0]
+  const abajo = 48 + bajo
+  if (d.conbajo) return [abajo - 12, ...faltan.map((c) => abajo + ((c - bajo + 12) % 12))]
+  return [abajo, ...faltan.filter((c) => c !== bajo).map((c) => abajo + ((c - bajo + 12) % 12))]
+}
+
+/** Juega con el teclado MIDI: los acordes a tiempo caen justo en su clic. */
+async function jugarConTeclado(page: Page) {
+  let programado = -1
+  const hasta = Date.now() + 6 * 60_000 // con metrónomo, el tiempo lo marca la lección
+  while (Date.now() < hasta) {
+    if (await page.locator('.veredicto').isVisible()) return
+    for (const nombre of [/^Empezar: 4 clics/, /^Practicar con estos acordes$/, /^Grabar$/, /^Parar$/, /^Seguir$/, /^Empezar$/]) {
+      const b = page.getByRole('button', { name: nombre })
+      if (await b.isVisible().catch(() => false)) {
+        if (nombre.source === '^Grabar$') {
+          await b.click()
+          await midi(page, [60, 64, 67])
+          await page.waitForTimeout(300)
+        } else await b.click()
+        continue
+      }
+    }
+    const caja = page.locator('.pedido')
+    if (!(await caja.count())) continue
+    const d = await caja.evaluate((e) => ({ ...(e as HTMLElement).dataset })).catch(() => ({}) as Record<string, string>)
+    if (d.objetivo) {
+      const objetivo = Number(d.objetivo)
+      if (objetivo !== programado && d.faltan) {
+        programado = objetivo
+        await page.evaluate(([notas, t]) => (window as unknown as { midiEn: (n: number[], t: number) => void }).midiEn(notas as number[], t as number), [notasDeAcorde(d), objetivo] as const)
+      }
+      await page.waitForTimeout(40)
+      continue
+    }
+    if (d.siguiente) {
+      await midi(page, [Number(d.siguiente) + 12]) // otra octava: la primera nota elige
+      await page.waitForTimeout(80)
+      continue
+    }
+    if (d.faltan) {
+      await midi(page, notasDeAcorde(d))
+      await page.waitForTimeout(650)
+      continue
+    }
+    const ok = await correctas(page)
+    if (ok.length) {
+      await midi(page, [ok[0]])
+      await page.waitForTimeout(620)
+    } else await page.waitForTimeout(100)
+  }
+  throw new Error('No llegó al resumen')
+}
+const midi = (p: Page, notas: number[]) => p.evaluate((n) => (window as unknown as { midi: (n: number[]) => void }).midi(n), notas)
+
+test('fase 2 con teclado: melodías, a tiempo con metrónomo, grabación y las dos manos llegan a la meta', async ({ page }, info) => {
+  test.skip(info.project.name !== 'celular', 'larga: alcanza con un tamaño')
+  test.setTimeout(600_000)
+  await conTecladoMidi(page)
+  const casos: [number, Record<string, { cumplidaEn: string }>, string][] = [
+    [15, {}, 'Mano derecha en posición de Do: 5 notas'],
+    [18, {}, 'Cambios Do-Fa-Sol-Do sin mirar, a 60 bpm'],
+    [21, {}, 'Repaso y grabación de 1 minuto para escucharte'],
+    [24, {}, 'Izquierda con la fundamental, derecha con el acorde'],
+  ]
+  for (const [dia, lecciones, titulo] of casos) {
+    await abrirDia(page, dia, lecciones)
+    await expect(page.locator('.aviso-midi')).toHaveCount(0) // con el teclado conectado no hace falta el aviso
+    await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
+    await expect(page.getByRole('heading', { name: titulo })).toBeVisible()
+    await jugarConTeclado(page)
+    await expect(page.locator('.veredicto h2'), titulo).toHaveText('Meta cumplida')
+    if (dia === 18) await expect(page.locator('.veredicto')).toContainText('de desvío del pulso')
+  }
+})
+
+test('canción propia: se escriben los acordes, se avisa lo que no se entiende y Si bemol se llama Si bemol', async ({ page }) => {
+  await abrirDia(page, 26)
+  await expect(page.locator('.aviso-midi')).toContainText('conectá el teclado')
+  await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Tu canción' })).toBeVisible()
+  const acordes = page.getByLabel('Acordes, separados por espacios')
+  await expect(acordes).toHaveValue('C G Am F')
+  await acordes.fill('Dm Bb F C7')
+  await page.getByRole('button', { name: 'Practicar con estos acordes' }).click()
+  await expect(page.getByRole('alert')).toContainText('No entiendo "C7"')
+  await acordes.fill('Dm Bb F C')
+  await page.getByRole('button', { name: 'Practicar con estos acordes' }).click()
+  await expect(page.locator('.pedido h1')).toHaveText('Dm')
+  await expect(page.locator('.pedido .equivalente')).toContainText('después: B♭')
+  await page.screenshot({ path: 'e2e/capturas/6-cancion.png' })
+  await page.getByRole('button', { name: /^Empezar: 4 clics/ }).click()
+  await expect(page.locator('.cuenta-texto')).toHaveText(/Preparate|[1-4]/)
 })

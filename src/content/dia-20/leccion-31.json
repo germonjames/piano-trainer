@@ -1,0 +1,180 @@
+{
+  "id": "L31",
+  "dia": 20,
+  "fase": 2,
+  "titulo": "Do-Sol-La menor-Fa (I-V-vi-IV) en Do",
+  "minutos": 5,
+  "intro": {
+    "texto": "La progresión de cientos de canciones, ahora con metrónomo: Do (C), Sol (G), La menor (Am), Fa (F). Cada acorde en el 1. Si te perdés, no pares: esperá el próximo 1 y seguí desde ahí, como en una banda.",
+    "ejemplo": {
+      "notas": [
+        "C4+E4+G4",
+        "G3+B3+D4",
+        "A3+C4+E4",
+        "F3+A3+C4"
+      ],
+      "bpm": 60
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia",
+      "tipo": "construir-acorde",
+      "consigna": "En el 1 de cada compás: las notas están marcadas",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 4,
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "C"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 50,
+        "tiempos": 4
+      },
+      "mostrarNombre": true,
+      "pistas": {
+        "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    },
+    {
+      "id": "cuatro",
+      "tipo": "construir-acorde",
+      "consigna": "Cada acorde en el 1, dura 4 tiempos",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 8,
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "C"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    },
+    {
+      "id": "dos",
+      "tipo": "construir-acorde",
+      "consigna": "Ahora cambia cada 2 tiempos",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 8,
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "C"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 2
+      },
+      "pistas": {
+        "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "I-V-vi-IV en Do, cambiando cada 2 tiempos. Mirá la pantalla, no la mano.",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 16,
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "C"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 2
+      },
+      "pistas": {
+        "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 0.3,
+    "maxErrores": 3
+  },
+  "introduce": []
+}

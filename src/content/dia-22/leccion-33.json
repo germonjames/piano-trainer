@@ -1,0 +1,223 @@
+{
+  "id": "L33",
+  "dia": 22,
+  "fase": 2,
+  "titulo": "Inversiones para cambiar de acorde con poco movimiento",
+  "minutos": 5,
+  "intro": {
+    "texto": "Para pasar de un acorde a otro sin saltar, se usan inversiones: la nota en común queda quieta y las otras se mueven un poco. De Do (C) a Fa (F) con Do abajo, y a Sol (G) con Si abajo: la mano casi no se mueve.",
+    "ejemplo": {
+      "notas": [
+        "C4+E4+G4",
+        "C4+F4+A4",
+        "B3+D4+G4",
+        "C4+E4+G4"
+      ],
+      "bpm": 50
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia",
+      "tipo": "construir-acorde",
+      "consigna": "La nota de abajo está indicada: sus teclas están marcadas",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 4,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 0
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 2
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 0
+        }
+      ],
+      "secuencia": true,
+      "mostrarNombre": true,
+      "pistas": {
+        "*": "Dejá quieta la nota que se repite entre un acorde y el otro y mové solo las demás, lo menos posible."
+      }
+    },
+    {
+      "id": "cerca",
+      "tipo": "construir-acorde",
+      "consigna": "Cambiá moviendo lo menos posible",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 8,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 0
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 2
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 0
+        }
+      ],
+      "secuencia": true,
+      "pistas": {
+        "*": "Dejá quieta la nota que se repite entre un acorde y el otro y mové solo las demás, lo menos posible."
+      }
+    },
+    {
+      "id": "guia-am",
+      "tipo": "construir-acorde",
+      "consigna": "I-V-vi-IV cerca: las teclas están marcadas",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 4,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 0
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor",
+          "inversion": 0
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 1
+        }
+      ],
+      "secuencia": true,
+      "mostrarNombre": true,
+      "pistas": {
+        "*": "Dejá quieta la nota que se repite entre un acorde y el otro y mové solo las demás, lo menos posible."
+      }
+    },
+    {
+      "id": "cerca-am",
+      "tipo": "construir-acorde",
+      "consigna": "I-V-vi-IV moviendo lo menos posible",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 8,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 0
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor",
+          "inversion": 0
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 1
+        }
+      ],
+      "secuencia": true,
+      "pistas": {
+        "*": "Dejá quieta la nota que se repite entre un acorde y el otro y mové solo las demás, lo menos posible."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "A tiempo y cerca. Mirá la pantalla, no la mano.",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 12,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 0
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor",
+          "inversion": 0
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 1
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "Dejá quieta la nota que se repite entre un acorde y el otro y mové solo las demás, lo menos posible."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 0.3,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "acorde:voces-cercanas"
+  ]
+}

@@ -6,6 +6,7 @@ import { leccionesCumplidas } from '../core/progreso'
 import { calcularRacha } from '../core/racha'
 import { prepararAudio } from '../audio/piano'
 import { Ajustes, Candado, Check, Llama, Repetir } from '../ui/Iconos'
+import { useMidi } from '../ui/TecladoMidi'
 import { POR_FASE, Trofeo } from '../ui/ilustraciones'
 import { FASES, METAS_FASE, fechaCorta, plural, segundos } from '../ui/textos'
 
@@ -18,6 +19,7 @@ const ARRIBA = 44 // lugar para el globo "Hoy" sobre el primer día
 export function Inicio({ progreso, hoy, ir, actualizar }: Ctx) {
   const estados = estadoDias(plan, progreso.dias, hoy, progreso.adelantos)
   const dia = diaDeHoy(estados)
+  const midi = useMidi()
   const cumplidas = leccionesCumplidas(progreso)
   const racha = calcularRacha(progreso.fechasMeta, hoy)
   const sesiones = progreso.sesiones[hoy] ?? 0
@@ -163,6 +165,15 @@ export function Inicio({ progreso, hoy, ir, actualizar }: Ctx) {
             ))}
           </div>
         </div>
+        {dia.fase >= 2 && !diaHecho && midi.estado !== 'conectado' && (
+          <p class="suave aviso-midi" style={{ fontSize: '15px' }}>
+            Desde la fase 2 se toca con las manos: conectá el teclado en{' '}
+            <button class="enlace" onClick={() => ir({ a: 'ajustes' })}>
+              Ajustes
+            </button>
+            . Sin teclado, funciona en la pantalla.
+          </p>
+        )}
         {diaHecho && (
           <p class="suave" style={{ fontSize: '15px' }}>
             {adelantable

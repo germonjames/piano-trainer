@@ -1,0 +1,300 @@
+{
+  "id": "L26",
+  "dia": 15,
+  "fase": 2,
+  "titulo": "Mano derecha en posición de Do: 5 notas",
+  "minutos": 5,
+  "intro": {
+    "texto": "Empieza la fase 2: ahora tocás con las manos. Conectá el teclado en Ajustes (o seguí en la pantalla). Mano derecha: pulgar (1) en Do (C) central, después 2, 3, 4 y el meñique (5) en Sol (G). Cada dedo queda sobre su tecla y no se mueve.",
+    "ejemplo": {
+      "notas": [
+        "C4",
+        "D4",
+        "E4",
+        "F4",
+        "G4"
+      ],
+      "bpm": 80,
+      "clave": "sol"
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia",
+      "tipo": "melodia",
+      "consigna": "Tocá las notas con el dedo marcado",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "rondas": 4,
+      "melodias": [
+        {
+          "notas": [
+            "C4",
+            "D4",
+            "E4",
+            "F4",
+            "G4"
+          ],
+          "dedos": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "notas": [
+            "G4",
+            "F4",
+            "E4",
+            "D4",
+            "C4"
+          ],
+          "dedos": [
+            5,
+            4,
+            3,
+            2,
+            1
+          ]
+        }
+      ],
+      "mostrarNombre": true,
+      "pistas": {
+        "*": "Un dedo por tecla: el pulgar es el 1 y el meñique el 5. Fijate el número debajo de cada nota."
+      }
+    },
+    {
+      "id": "vecinas",
+      "tipo": "melodia",
+      "consigna": "Tocá la melodía, una nota por dedo",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "rondas": 8,
+      "melodias": [
+        {
+          "notas": [
+            "C4",
+            "D4",
+            "E4",
+            "D4",
+            "C4"
+          ],
+          "dedos": [
+            1,
+            2,
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "F4",
+            "G4",
+            "F4",
+            "E4"
+          ],
+          "dedos": [
+            3,
+            4,
+            5,
+            4,
+            3
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "E4",
+            "D4",
+            "F4",
+            "E4"
+          ],
+          "dedos": [
+            1,
+            3,
+            2,
+            4,
+            3
+          ]
+        },
+        {
+          "notas": [
+            "G4",
+            "E4",
+            "F4",
+            "D4",
+            "C4"
+          ],
+          "dedos": [
+            5,
+            3,
+            4,
+            2,
+            1
+          ]
+        }
+      ],
+      "pistas": {
+        "*": "Un dedo por tecla: el pulgar es el 1 y el meñique el 5. Fijate el número debajo de cada nota."
+      }
+    },
+    {
+      "id": "leer",
+      "tipo": "leer-pentagrama",
+      "consigna": "Tocá la nota con su dedo",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "rondas": 10,
+      "pentagrama": {
+        "sol": [
+          "C4",
+          "D4",
+          "E4",
+          "F4",
+          "G4"
+        ]
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Tocá la melodía. Mirá la pantalla, no la mano.",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "rondas": 8,
+      "melodias": [
+        {
+          "notas": [
+            "C4",
+            "D4",
+            "E4",
+            "F4",
+            "G4"
+          ],
+          "dedos": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "D4",
+            "C4",
+            "D4",
+            "E4"
+          ],
+          "dedos": [
+            3,
+            2,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "notas": [
+            "G4",
+            "F4",
+            "E4",
+            "F4",
+            "G4"
+          ],
+          "dedos": [
+            5,
+            4,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "E4",
+            "G4",
+            "E4",
+            "C4"
+          ],
+          "dedos": [
+            1,
+            3,
+            5,
+            3,
+            1
+          ]
+        },
+        {
+          "notas": [
+            "D4",
+            "F4",
+            "E4",
+            "G4",
+            "C4"
+          ],
+          "dedos": [
+            2,
+            4,
+            3,
+            5,
+            1
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "E4",
+            "F4",
+            "G4",
+            "G4"
+          ],
+          "dedos": [
+            3,
+            3,
+            4,
+            5,
+            5
+          ]
+        }
+      ],
+      "pistas": {
+        "*": "Un dedo por tecla: el pulgar es el 1 y el meñique el 5. Fijate el número debajo de cada nota."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 6,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "mano:derecha"
+  ]
+}

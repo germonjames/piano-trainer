@@ -1,0 +1,202 @@
+{
+  "id": "L32",
+  "dia": 21,
+  "fase": 2,
+  "titulo": "Repaso y grabación de 1 minuto para escucharte",
+  "minutos": 6,
+  "intro": {
+    "texto": "Repaso de la semana: las dos manos en posición de Do, los 6 acordes y la progresión a tiempo. En el medio te grabás un minuto y te escuchás: se oye distinto que mientras tocás. Fijate si los cambios caen parejos.",
+    "ejemplo": {
+      "notas": [
+        "C4+E4+G4",
+        "G3+B3+D4",
+        "A3+C4+E4",
+        "F3+A3+C4"
+      ],
+      "bpm": 60
+    }
+  },
+  "pasos": [
+    {
+      "id": "manos",
+      "tipo": "melodia",
+      "consigna": "Tocá la melodía con los dedos marcados",
+      "objetivos": [
+        "C",
+        "E",
+        "D",
+        "F",
+        "G"
+      ],
+      "rondas": 4,
+      "melodias": [
+        {
+          "notas": [
+            "C4",
+            "E4",
+            "D4",
+            "F4",
+            "E4"
+          ],
+          "dedos": [
+            1,
+            3,
+            2,
+            4,
+            3
+          ]
+        },
+        {
+          "notas": [
+            "G4",
+            "E4",
+            "F4",
+            "D4",
+            "C4"
+          ],
+          "dedos": [
+            5,
+            3,
+            4,
+            2,
+            1
+          ]
+        },
+        {
+          "notas": [
+            "C3",
+            "E3",
+            "D3",
+            "F3",
+            "E3"
+          ],
+          "dedos": [
+            5,
+            3,
+            4,
+            2,
+            3
+          ]
+        },
+        {
+          "notas": [
+            "G3",
+            "F3",
+            "E3",
+            "D3",
+            "C3"
+          ],
+          "dedos": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "pistas": {
+        "*": "Un dedo por tecla: el pulgar es el 1 y el meñique el 5. Fijate el número debajo de cada nota."
+      }
+    },
+    {
+      "id": "acordes",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "A",
+        "D",
+        "E",
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 8,
+      "acordes": [
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        }
+      ],
+      "pistas": {
+        "*": "Mayor o menor lo dice el nombre: la forma de la mano es la misma."
+      }
+    },
+    {
+      "id": "grabar",
+      "tipo": "grabar",
+      "consigna": "Tocá I-V-vi-IV en Do contando 1, 2, 3, 4 en voz baja",
+      "objetivos": [
+        "C"
+      ],
+      "rondas": 1,
+      "grabar": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "I-V-vi-IV en Do a 60. Mirá la pantalla, no la mano.",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 12,
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "C"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 0.3,
+    "maxErrores": 3
+  },
+  "introduce": []
+}

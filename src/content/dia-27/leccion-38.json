@@ -1,0 +1,480 @@
+{
+  "id": "L38",
+  "dia": 27,
+  "fase": 2,
+  "titulo": "Mayores y menores en las 12 raíces, con ritmo",
+  "minutos": 5,
+  "intro": {
+    "texto": "Los acordes sobre teclas negras: Re♭ (D♭), Mi♭ (E♭), Fa♯ (F♯), La♭ (A♭) y Si♭ (B♭), y sus menores. La fórmula es la misma de siempre: mayor, 4 y 3 semitonos; menor, 3 y 4. Al final, los 24 al azar con metrónomo.",
+    "ejemplo": {
+      "notas": [
+        "C#4+F4+G#4",
+        "D#4+G4+A#4",
+        "F#4+A#4+C#5",
+        "A#3+D4+F4"
+      ],
+      "bpm": 50
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia-mayores",
+      "tipo": "construir-acorde",
+      "consigna": "Mayores sobre negras: las teclas están marcadas",
+      "objetivos": [
+        "C#",
+        "D#",
+        "F#",
+        "G#",
+        "A#"
+      ],
+      "rondas": 5,
+      "acordes": [
+        {
+          "raiz": "C#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A#",
+          "calidad": "mayor"
+        }
+      ],
+      "secuencia": true,
+      "mostrarNombre": true,
+      "pistas": {
+        "*": "Desde la raíz: mayor es 4 semitonos y después 3; menor, 3 y después 4. Contá blancas y negras."
+      }
+    },
+    {
+      "id": "guia-menores",
+      "tipo": "construir-acorde",
+      "consigna": "Menores sobre negras: las teclas están marcadas",
+      "objetivos": [
+        "C#",
+        "D#",
+        "F#",
+        "G#",
+        "A#"
+      ],
+      "rondas": 5,
+      "acordes": [
+        {
+          "raiz": "C#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "G#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A#",
+          "calidad": "menor"
+        }
+      ],
+      "secuencia": true,
+      "mostrarNombre": true,
+      "pistas": {
+        "*": "Desde la raíz: mayor es 4 semitonos y después 3; menor, 3 y después 4. Contá blancas y negras."
+      }
+    },
+    {
+      "id": "doce",
+      "tipo": "construir-acorde",
+      "consigna": "Cualquiera de los 24",
+      "objetivos": [
+        "C",
+        "C#",
+        "D",
+        "D#",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "G#",
+        "A",
+        "A#",
+        "B"
+      ],
+      "rondas": 12,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "C#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "B",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "C",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "C#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "G#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "B",
+          "calidad": "menor"
+        }
+      ],
+      "pistas": {
+        "*": "Desde la raíz: mayor es 4 semitonos y después 3; menor, 3 y después 4. Contá blancas y negras."
+      }
+    },
+    {
+      "id": "lento",
+      "tipo": "construir-acorde",
+      "consigna": "A tiempo: mirá cuál viene mientras suena el actual",
+      "objetivos": [
+        "C",
+        "C#",
+        "D",
+        "D#",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "G#",
+        "A",
+        "A#",
+        "B"
+      ],
+      "rondas": 8,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "C#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "B",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "C",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "C#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "G#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "B",
+          "calidad": "menor"
+        }
+      ],
+      "pulso": {
+        "bpm": 50,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "Desde la raíz: mayor es 4 semitonos y después 3; menor, 3 y después 4. Contá blancas y negras."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Los 24 a tiempo. Mirá la pantalla, no la mano.",
+      "objetivos": [
+        "C",
+        "C#",
+        "D",
+        "D#",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "G#",
+        "A",
+        "A#",
+        "B"
+      ],
+      "rondas": 12,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "C#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "B",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "C",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "C#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "G#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "B",
+          "calidad": "menor"
+        }
+      ],
+      "pulso": {
+        "bpm": 60,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "Desde la raíz: mayor es 4 semitonos y después 3; menor, 3 y después 4. Contá blancas y negras."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 0.4,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "acorde:doce-raices"
+  ]
+}

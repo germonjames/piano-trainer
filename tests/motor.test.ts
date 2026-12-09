@@ -425,3 +425,19 @@ describe('fase 2: a tiempo con el metrónomo', () => {
     }
   })
 })
+
+describe('fase 2: corcheas', () => {
+  it('el margen es medio golpe, no medio tiempo', () => {
+    const tecla = (e: Ejercicio, c: string) => e.rondaActual.ventana.find((m) => claseDe(m) === c)!
+    // 60 bpm en corcheas: un golpe cada 500 ms; 300 ms tarde ya es otro golpe
+    const e = new Ejercicio(base({ objetivos: ['C'], acordes: [{ raiz: 'C', calidad: 'mayor' }], secuencia: true, pulso: { bpm: 60, tiempos: 0.5, golpes: 4 }, rondas: 4 }), opc)
+    e.empezarPulso(0)
+    expect(e.unidadMs).toBe(500)
+    for (const c of ['C', 'E', 'G']) e.tocar(tecla(e, c), 200)
+    expect(e.resultado().errores).toBe(0)
+    expect(e.tiempoObjetivo).toBe(500)
+    for (const c of ['C', 'E', 'G']) e.tocar(tecla(e, c), 800)
+    expect(e.resultado().errores).toBe(1)
+    expect(e.tiempoObjetivo).toBe(1500) // 800 ya pasó el golpe de 1000 a medias: sigue en 1500
+  })
+})

@@ -16,7 +16,8 @@ En cada ronda se ve una ventana al azar de 8 blancas (vertical) o 15 (horizontal
 | `construir-acorde` | Armar un acorde: tocar sus teclas (en cualquier orden) como una sola respuesta. Requiere `acordes`. |
 | `escala` | Tocar una escala mayor en orden, desde la tónica marcada hasta la octava. Requiere `escalas`. |
 | `oido` | Suena algo y se elige entre botones. Requiere `oido`. |
-| `midi` | **En el esquema pero sin implementar.** No usarlo. |
+| `melodia` | Tocar notas exactas en orden, con número de dedo. Requiere `melodias`. |
+| `grabar` | Grabarse y escucharse. No se mide. Requiere `grabar`. |
 
 ## Opciones dentro de un paso
 
@@ -78,9 +79,21 @@ En la intro, un acorde que suena junto se escribe "C4+E4+G4".
 ### Oído: `oido`
 `{ "opciones": [{ "nombre": "Mayor", "acorde": "mayor" }, { "nombre": "Menor", "acorde": "menor" }] }`. Una opción también puede ser `"semitonos": 7` (intervalo de dos notas) o `"grados": ["I","IV","V","I"]` (progresión). Suena sola al empezar la ronda y hay un botón "Escuchar otra vez". En el paso guiado se marca la opción correcta.
 
+### Fase 2 (con teclado MIDI o en la pantalla)
+Solo desde la fase 2 (las pruebas lo exigen). La app recibe un teclado MIDI por USB (Chrome o Edge; Safari no). La primera nota de cada ronda elige la octava; desde ahí cuenta la distancia real.
+
+**Melodías: `melodias`.** `[{ "notas": ["C4","D4","E4"], "dedos": [1,2,3] }]`. Teclas exactas, en orden; se ven en el pentagrama con el dedo debajo. No más de una octava. `objetivos` = las clases de todas las notas. Con `mostrarNombre`, cada tecla muestra nombre y dedo. Mano derecha en Do: C4=1 ... G4=5. Izquierda: C3=5 ... G3=1.
+
+**Las dos manos: `conBajo`.** Con `acordes`: primero la fundamental abajo (izquierda) y después las tres notas del acorde arriba (derecha).
+
+**A tiempo: `pulso`.** Con `acordes`: `{ "bpm": 60, "tiempos": 4, "golpes": 1 }`. Cuatro clics de cuenta y cada acorde va en su tiempo; `tiempos` es cuánto dura cada golpe (0,5 = corcheas) y `golpes`, cuántas veces se toca cada acorde. Lo que se mide es el desvío respecto del clic: `maxPromedioS` de la meta es ese desvío (0,2 a 0,4 s). Más de medio golpe afuera es un error. Muestra cuál acorde viene. Las rondas son golpes: con 4 acordes y `golpes: 4` van 16.
+
+**Grabarse: `grabar`.** `{ "segundos": 60 }`, tipo `grabar`, `rondas: 1`. No puede ser la meta.
+
+**Canción propia: `cancion`.** Con `acordes`, `secuencia` y `pulso`: antes del primer paso así, el usuario escribe los acordes de su canción ("C G Am F") y elige la velocidad. Los `acordes` del JSON son el ejemplo.
+
 ### Inventario para las pruebas de "enseñar antes de medir"
-Cada tipo de acorde (`calidad` o `grado`, con su inversión), cada escala y cada opción de oído tiene que aparecer antes en un paso con `mostrarNombre`.
+Cada tipo de acorde (`calidad` o `grado`, con su inversión), cada escala, cada opción de oído, cada mano en melodías, las dos manos (`conBajo`) y el pulso en negras y en corcheas tienen que aparecer antes en un paso con `mostrarNombre`.
 
 ## Lo que necesita trabajo de motor antes de escribir la lección
-- Todo lo que pida teclado físico (fase 2 en adelante): MIDI.
 - Tareas fuera de la app (Ableton, fase 4): tarea externa, que el usuario marca como hecha.

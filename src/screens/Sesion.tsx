@@ -53,7 +53,7 @@ export function Sesion(ctx: Ctx & { dia: number }) {
   const [intento, setIntento] = useState(0)
   const sesionContada = useRef(false)
   // canción: se eligen los acordes antes del paso (una vez por sesión)
-  const [cancionElegida, setCancionElegida] = useState<number | null>(null)
+  const [cancionElegida, setCancionElegida] = useState(false)
   const progresoRef = useRef(progreso)
   progresoRef.current = progreso
 
@@ -190,7 +190,7 @@ export function Sesion(ctx: Ctx & { dia: number }) {
   }
 
   const paso = etapa.paso
-  if (paso.cancion && cancionElegida !== i) {
+  if (paso.cancion && !cancionElegida) {
     return (
       <main class="pantalla">
         {barra}
@@ -199,7 +199,7 @@ export function Sesion(ctx: Ctx & { dia: number }) {
           cancion={progreso.ajustes.cancion}
           onElegir={(cancion) => {
             actualizar({ ...progreso, ajustes: { ...progreso.ajustes, cancion } })
-            setCancionElegida(i)
+            setCancionElegida(true)
           }}
         />
       </main>
@@ -379,10 +379,10 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
     if (ev.desvioMs !== undefined) {
       const d = Math.abs(ev.desvioMs)
       const lado = ev.desvioMs > 0 ? 'tarde' : 'antes'
-      if (d > pulsoMs / 2) {
+      if (d > ej.unidadMs / 2) {
         errores.current++
         setAviso({ tipo: 'mal', texto: `A destiempo: ${segundos(d)} ${lado}. Contá con el clic y tocá justo en el 1.` })
-      } else setAviso({ tipo: 'bien', texto: d <= pulsoMs / 8 ? `${que}: ¡a tiempo!` : `${que}: un poco ${lado} (${segundos(d)}).` })
+      } else setAviso({ tipo: 'bien', texto: d <= ej.unidadMs / 8 ? `${que}: ¡a tiempo!` : `${que}: un poco ${lado} (${segundos(d)}).` })
       cerrarRonda(ev.terminado)
       return
     }
@@ -433,7 +433,7 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
   const pedido = a
     ? a.grado
       ? `Grado ${a.grado} en ${nombreClase(a.tonalidad!, nombres)} mayor`
-      : `${nombreRaiz(a, nombres)} ${a.calidad}`
+      : nombreCorto(a, nombres)
     : ronda.escala
       ? `Escala de ${nombreClase(ronda.escala, nombres)} mayor`
       : ronda.oido
@@ -540,9 +540,6 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
                 ...(paso.mostrarNombre ? { color: true, nombre: par(claseDe(m), nombres)[0] } : {}),
               }))}
             />
-            <p class="equivalente">
-              {ronda.melodia.notas.length - ronda.exacta!.length} de {ronda.melodia.notas.length}
-            </p>
           </>
         ) : ronda.nota ? (
           <Pentagrama

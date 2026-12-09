@@ -1,0 +1,214 @@
+{
+  "id": "L39",
+  "dia": 28,
+  "fase": 2,
+  "titulo": "Examen de fase 2: I-V-vi-IV en 3 tonalidades a 80 bpm",
+  "minutos": 6,
+  "intro": {
+    "texto": "Examen de la fase 2: I-V-vi-IV en Do, Sol y Fa, una vuelta en cada una, con metrónomo a 80. Primero repasás cada tonalidad a 70. Si no sale, repetí solo el ejercicio final: no hace falta empezar de nuevo.",
+    "ejemplo": {
+      "notas": [
+        "C4+E4+G4",
+        "G3+B3+D4",
+        "A3+C4+E4",
+        "F3+A3+C4"
+      ],
+      "bpm": 70
+    }
+  },
+  "pasos": [
+    {
+      "id": "do",
+      "tipo": "construir-acorde",
+      "consigna": "En Do mayor, a 70",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F"
+      ],
+      "rondas": 8,
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "C"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 70,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    },
+    {
+      "id": "sol",
+      "tipo": "construir-acorde",
+      "consigna": "En Sol mayor, a 70",
+      "objetivos": [
+        "G",
+        "D",
+        "E",
+        "C"
+      ],
+      "rondas": 8,
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "G"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 70,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    },
+    {
+      "id": "fa",
+      "tipo": "construir-acorde",
+      "consigna": "En Fa mayor, a 70",
+      "objetivos": [
+        "F",
+        "C",
+        "D",
+        "A#"
+      ],
+      "rondas": 8,
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "F"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "F"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "F"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "F"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 70,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Do, Sol y Fa seguidas a 80. Mirá la pantalla, no la mano.",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F",
+        "D",
+        "E",
+        "A#"
+      ],
+      "rondas": 24,
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "I",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "I",
+          "tonalidad": "F"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "F"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "F"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "F"
+        }
+      ],
+      "secuencia": true,
+      "pulso": {
+        "bpm": 80,
+        "tiempos": 4
+      },
+      "pistas": {
+        "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 0.25,
+    "maxErrores": 3
+  },
+  "introduce": []
+}
