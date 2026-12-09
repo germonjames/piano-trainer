@@ -96,6 +96,7 @@ async function jugarHastaResumen(page: Page) {
 }
 
 test('día 1: lección 1 completa, con error, pista, resumen y progreso guardado', async ({ page }) => {
+  test.setTimeout(240_000) // juega tres sesiones enteras; en horizontal tarda más
   await page.goto('./?hoy=2026-12-03')
   await expect(page.locator('.hoy-panel')).toContainText('Día 1')
   await expect(page.locator('.hoy-panel')).toContainText('Negras y Do')
