@@ -587,12 +587,13 @@ async function jugarConTeclado(page: Page) {
     for (const nombre of [/^Empezar: 4 clics/, /^Practicar con estos acordes$/, /^Grabar$/, /^Parar$/, /^Seguir$/, /^Empezar$/]) {
       const b = page.getByRole('button', { name: nombre })
       if (await b.isVisible().catch(() => false)) {
+        // con límite: si el botón se redibuja justo al apretarlo, se vuelve a mirar en la vuelta siguiente
+        await b.click({ timeout: 2000 }).catch(() => {})
         if (nombre.source === '^Grabar$') {
-          await b.click()
           await midi(page, [60, 64, 67])
           await page.waitForTimeout(300)
-        } else await b.click()
-        continue
+        }
+        break
       }
     }
     const caja = page.locator('.pedido')
