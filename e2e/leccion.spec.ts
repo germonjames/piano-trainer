@@ -517,3 +517,38 @@ test('al girar el teléfono el teclado pasa de 8 a 15 blancas sin perder la rond
   await page.setViewportSize({ width: 412, height: 915 })
   await expect(page.locator('.blanca')).toHaveCount(8)
 })
+
+test('teclado MIDI: se conecta en Ajustes y un acorde apretado de golpe cuenta, en cualquier octava', async ({ page }) => {
+  await page.addInitScript(() => {
+    const entrada = { name: 'Teclado de prueba', state: 'connected', onmidimessage: null as null | ((e: { data: Uint8Array }) => void) }
+    const acceso = { inputs: new Map([['1', entrada]]), outputs: new Map(), onstatechange: null }
+    Object.defineProperty(navigator, 'requestMIDIAccess', { value: async () => acceso })
+    ;(window as unknown as { midi: (n: number[]) => void }).midi = (notas) => notas.forEach((n) => entrada.onmidimessage?.({ data: new Uint8Array([0x90, n, 100]) }))
+  })
+  const midi = (p: Page, notas: number[]) => p.evaluate((n) => (window as unknown as { midi: (n: number[]) => void }).midi(n), notas)
+
+  await page.goto('./?hoy=2026-12-03')
+  await page.getByRole('button', { name: 'Ajustes' }).click()
+  await page.getByRole('button', { name: 'Conectar teclado' }).click()
+  await expect(page.locator('.estado-midi')).toContainText('Conectado: Teclado de prueba')
+  await midi(page, [62 + 24])
+  await expect(page.getByText(/Última tecla: D \(Re\), octava 6/)).toBeVisible()
+
+  // al volver a abrir la app se reconecta sola; un acorde invertido apretado de golpe, de agudo a grave
+  await abrirDia(page, 11, { L19: { cumplidaEn: '2026-12-20' } })
+  await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
+  await expect(page.getByRole('heading', { name: 'Inversiones: raíz, primera y segunda' })).toBeVisible()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+  for (let ronda = 0; ronda < 3; ronda++) {
+    const caja = page.locator('.pedido')
+    await expect(caja).toHaveAttribute('data-faltan', /.+/)
+    const faltan = (await caja.getAttribute('data-faltan'))!.split(',').map((c) => CLASES.indexOf(c))
+    const bajo = CLASES.indexOf((await caja.getAttribute('data-bajo')) || CLASES[faltan[0]])
+    const abajo = 84 + bajo // dos octavas más arriba que la pantalla
+    const notas = [abajo, ...faltan.filter((c) => c !== bajo).map((c) => abajo + ((c - bajo + 12) % 12))]
+    await midi(page, notas.reverse())
+    await expect(page.locator('.aviso.bien')).toContainText('¡Eso!')
+    await expect(page.locator('.stat.mal')).toHaveCount(0)
+    await page.waitForTimeout(650)
+  }
+})

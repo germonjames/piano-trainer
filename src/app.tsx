@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { setSilencio } from './audio/piano'
+import { midiPorDefecto, reconectarMidi } from './audio/midi'
+import { prepararAudio, setSilencio, tocarNota } from './audio/piano'
 import { fechaLocal } from './core/fechas'
 import { fusionar } from './core/fusion'
 import type { Progreso } from './core/progreso'
@@ -120,6 +121,16 @@ export function App() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [ruta])
+
+  // teclado MIDI: fuera de los ejercicios, cada tecla suena
+  useEffect(() => {
+    midiPorDefecto((m) => {
+      if (!m.on) return
+      void prepararAudio()
+      tocarNota(m.nota, { volumen: 0.3 + (0.6 * m.velocidad) / 127 })
+    })
+    reconectarMidi()
+  }, [])
 
   if (!progreso) return null
   const ctx: Ctx = {

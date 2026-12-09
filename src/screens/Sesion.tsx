@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { Ctx } from '../app'
 import type { EstadoSync } from '../store/sync'
 import { aprendidoAntes, lecciones, pistas, plan } from '../content'
+import { alTocarMidi, type MensajeNota } from '../audio/midi'
 import { prepararAudio, sonidoAcierto, tocarNota, tocarPasos } from '../audio/piano'
+import { ubicarEnVentana, type Anterior } from '../core/fisico'
 import { Ejercicio, type Resultado, type EvaluacionMeta, type Ronda } from '../core/motor'
 import { proximaLeccion } from '../core/planificador'
 import { completarSesion, leccionesCumplidas, nombreInsignia, pasoDeRepaso, registrarPaso } from '../core/progreso'
@@ -286,12 +288,14 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
   }
   const nombreAlAcertar = paso.nombreAlAcertar !== false
 
-  const tocar = (midi: number) => {
+  /** fisica: con teclado MIDI. La tecla real ya sonó al apretarla, acá no suena nada. */
+  const tocar = (midi: number, fisica?: boolean) => {
+    const sonar = !fisica
     if (bloqueado) return
     const ev = ej.tocar(midi, performance.now())
     if (ev.tipo === 'error') {
       errores.current++
-      tocarNota(midi, { error: true })
+      if (sonar) tocarNota(midi, { error: true })
       setMarcas((m) => ({ ...m, [midi]: { estado: 'mal' } }))
       setAviso({ tipo: 'mal', texto: ev.pista! })
       despues(450, () =>
@@ -304,10 +308,12 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
       return
     }
     if (ev.tipo === 'repetida') {
-      tocarNota(midi, { duracion: 0.6 })
+      if (sonar) tocarNota(midi, { duracion: 0.6 })
       return
     }
-    if (ev.tipo === 'acierto' && ronda.acorde) {
+    if (!sonar) {
+      /* ya sonó la tecla real */
+    } else if (ev.tipo === 'acierto' && ronda.acorde) {
       // suena el acorde completo con las teclas tocadas
       for (const m of [...Object.keys(marcas).map(Number).filter((k) => marcas[k].estado === 'ok'), midi]) tocarNota(m, { duracion: 1.4 })
     } else sonidoAcierto(midi)
@@ -324,6 +330,43 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
     setAviso({ tipo: 'bien', texto: nombreAlAcertar ? `¡Eso! ${que}, ${segundos(ev.tiempoMs!)}.` : `¡Eso! ${segundos(ev.tiempoMs!)}.` })
     cerrarRonda(ev.terminado)
   }
+
+  // teclado MIDI: cada tecla real suena al apretarla y se ubica en la ventana de la pantalla.
+  // Las que llegan juntas (un acorde) se ordenan de grave a agudo: la de abajo entra primero.
+  const fis = useRef<{ numero: number; anterior: Anterior | null; cola: number[]; timer: number }>({ numero: 0, anterior: null, cola: [], timer: 0 })
+  const vaciarCola = () => {
+    const notas = fis.current.cola.sort((x, y) => x - y)
+    fis.current.cola = []
+    for (const nota of notas) {
+      if (fis.current.numero !== vista.numero) fis.current = { ...fis.current, numero: vista.numero, anterior: null }
+      const r = ej.rondaActual
+      const esperadas = r.exacta ?? (r.pendientes.length ? r.pendientes : r.acorde?.bajo && r.primera === undefined ? r.ventana.filter((k) => claseDe(k) === r.acorde!.bajo) : undefined)
+      const pantalla = ubicarEnVentana(nota, { ventana: r.ventana, esperadas }, fis.current.anterior)
+      fis.current.anterior = { fisica: nota, pantalla }
+      tocarRef.current(pantalla, true)
+    }
+  }
+  const tocarFisica = (m: MensajeNota) => {
+    if (!m.on) return
+    tocarNota(m.nota, { volumen: 0.3 + (0.6 * m.velocidad) / 127 })
+    if (ronda.oido) return
+    fis.current.cola.push(m.nota)
+    clearTimeout(fis.current.timer)
+    fis.current.timer = window.setTimeout(() => vaciarRef.current(), 40)
+  }
+  const tocarRef = useRef(tocar)
+  tocarRef.current = tocar
+  const vaciarRef = useRef(vaciarCola)
+  vaciarRef.current = vaciarCola
+  const fisicaRef = useRef(tocarFisica)
+  fisicaRef.current = tocarFisica
+  useEffect(() => {
+    const dejar = alTocarMidi((m) => fisicaRef.current(m))
+    return () => {
+      dejar()
+      clearTimeout(fis.current.timer)
+    }
+  }, [])
 
   const tiempo = Math.max(0, ahora - inicio.current)
   const a = ronda.acorde
@@ -458,7 +501,7 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
           </div>
         </div>
       ) : (
-        <Teclado teclas={ronda.ventana} marcas={marcasVista} onTocar={tocar} deshabilitado={bloqueado} />
+        <Teclado teclas={ronda.ventana} marcas={marcasVista} onTocar={(m) => tocar(m)} deshabilitado={bloqueado} />
       )}
     </>
   )

@@ -3,6 +3,8 @@ import type { Ctx } from '../app'
 import type { Ajustes, Progreso } from '../core/progreso'
 import { comoTexto, exportar, leerArchivo, leerTexto } from '../store/db'
 import { Atras } from '../ui/Iconos'
+import { TecladoMidi } from '../ui/TecladoMidi'
+import { primario } from '../ui/textos'
 
 function Opciones<T extends string>({ valor, opciones, onCambio, etiqueta }: { valor: T; opciones: [T, string][]; onCambio: (v: T) => void; etiqueta: string }) {
   return (
@@ -99,6 +101,13 @@ export function AjustesPantalla({ progreso, actualizar, ir, hoy, sync }: Ctx) {
         <p class="suave" style={{ marginTop: '8px', fontSize: '15px' }}>
           Si no escuchás nada en el iPhone, sacá el modo silencio del costado del teléfono.
         </p>
+      </section>
+
+      <section aria-labelledby="midi-titulo">
+        <h2 id="midi-titulo" style={{ fontSize: '20px', marginBottom: '8px' }}>
+          Teclado MIDI
+        </h2>
+        <TecladoMidi nombres={primario(a, 2)} />
       </section>
 
       <section aria-labelledby="sync-titulo">
