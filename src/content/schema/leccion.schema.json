@@ -66,7 +66,8 @@
               "type": "array",
               "minItems": 1,
               "items": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[A-G][#b]?-?\\d(\\+[A-G][#b]?-?\\d)*$"
               }
             },
             "bpm": {
@@ -109,6 +110,7 @@
               "mezcla",
               "leer-pentagrama",
               "construir-acorde",
+              "escala",
               "oido",
               "midi"
             ]
@@ -228,6 +230,177 @@
           },
           "marcarPosicion": {
             "type": "boolean"
+          },
+          "acordes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "raiz": {
+                  "type": "string"
+                },
+                "calidad": {
+                  "enum": [
+                    "mayor",
+                    "menor"
+                  ]
+                },
+                "grado": {
+                  "enum": [
+                    "I",
+                    "ii",
+                    "iii",
+                    "IV",
+                    "V",
+                    "vi"
+                  ]
+                },
+                "tonalidad": {
+                  "type": "string"
+                },
+                "inversion": {
+                  "enum": [
+                    0,
+                    1,
+                    2
+                  ]
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "raiz",
+                    "calidad"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "grado"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "tonalidad"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "grado",
+                    "tonalidad"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "raiz"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "calidad"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "secuencia": {
+            "type": "boolean"
+          },
+          "escalas": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "raiz"
+              ],
+              "properties": {
+                "raiz": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "oido": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "opciones"
+            ],
+            "properties": {
+              "opciones": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "nombre"
+                  ],
+                  "properties": {
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "acorde": {
+                      "enum": [
+                        "mayor",
+                        "menor"
+                      ]
+                    },
+                    "semitonos": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12
+                      }
+                    },
+                    "grados": {
+                      "type": "array",
+                      "minItems": 2,
+                      "items": {
+                        "enum": [
+                          "I",
+                          "ii",
+                          "iii",
+                          "IV",
+                          "V",
+                          "vi"
+                        ]
+                      }
+                    }
+                  },
+                  "oneOf": [
+                    {
+                      "required": [
+                        "acorde"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "semitonos"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "grados"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -258,7 +431,7 @@
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^(nota|acorde|intervalo|lectura):"
+        "pattern": "^(nota|acorde|intervalo|lectura|escala|oido):"
       }
     }
   }

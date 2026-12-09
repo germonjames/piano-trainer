@@ -1,0 +1,140 @@
+{
+  "id": "L18",
+  "dia": 10,
+  "fase": 1,
+  "titulo": "Oído: intervalos de segunda y tercera",
+  "minutos": 4,
+  "intro": {
+    "texto": "Ahora dos notas seguidas. En una segunda las notas están pegadas: suena como un paso. En una tercera hay un saltito: es la distancia entre las dos primeras notas de un acorde.",
+    "ejemplo": {
+      "notas": [
+        "C4",
+        "D4",
+        "C4",
+        "E4"
+      ],
+      "bpm": 70
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia",
+      "tipo": "oido",
+      "consigna": "Escuchá y tocá la opción marcada",
+      "objetivos": [
+        "C",
+        "D",
+        "F",
+        "G"
+      ],
+      "oido": {
+        "opciones": [
+          {
+            "nombre": "Segunda",
+            "semitonos": [
+              1,
+              2
+            ]
+          },
+          {
+            "nombre": "Tercera",
+            "semitonos": [
+              3,
+              4
+            ]
+          }
+        ]
+      },
+      "rondas": 6,
+      "pistas": {
+        "*": "Segunda: un paso, las notas pegadas. Tercera: un saltito, como el comienzo de un acorde."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "practica",
+      "tipo": "oido",
+      "consigna": "Escuchá y elegí",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "oido": {
+        "opciones": [
+          {
+            "nombre": "Segunda",
+            "semitonos": [
+              1,
+              2
+            ]
+          },
+          {
+            "nombre": "Tercera",
+            "semitonos": [
+              3,
+              4
+            ]
+          }
+        ]
+      },
+      "rondas": 10,
+      "pistas": {
+        "*": "Segunda: un paso, las notas pegadas. Tercera: un saltito, como el comienzo de un acorde."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Escuchá y elegí",
+      "objetivos": [
+        "C",
+        "C#",
+        "D",
+        "D#",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "G#",
+        "A",
+        "A#",
+        "B"
+      ],
+      "oido": {
+        "opciones": [
+          {
+            "nombre": "Segunda",
+            "semitonos": [
+              1,
+              2
+            ]
+          },
+          {
+            "nombre": "Tercera",
+            "semitonos": [
+              3,
+              4
+            ]
+          }
+        ]
+      },
+      "rondas": 12,
+      "pistas": {
+        "*": "Segunda: un paso, las notas pegadas. Tercera: un saltito, como el comienzo de un acorde."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 5,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "oido:segunda-tercera"
+  ]
+}

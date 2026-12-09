@@ -1,0 +1,144 @@
+{
+  "id": "L24",
+  "dia": 13,
+  "fase": 1,
+  "titulo": "Oído: reconocer la progresión",
+  "minutos": 4,
+  "intro": {
+    "texto": "Ahora de oído. I-V-vi-IV tiene un acorde menor en el tercer lugar que le da un color más emotivo. I-IV-V-I suena a canción de siempre y termina en el mismo acorde del principio.",
+    "ejemplo": {
+      "notas": [
+        "C4+E4+G4",
+        "G3+B3+D4",
+        "A3+C4+E4",
+        "F3+A3+C4",
+        "C4+E4+G4",
+        "F3+A3+C4",
+        "G3+B3+D4",
+        "C4+E4+G4"
+      ],
+      "bpm": 60
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia",
+      "tipo": "oido",
+      "consigna": "Escuchá y tocá la opción marcada",
+      "objetivos": [
+        "C",
+        "G"
+      ],
+      "oido": {
+        "opciones": [
+          {
+            "nombre": "I-V-vi-IV",
+            "grados": [
+              "I",
+              "V",
+              "vi",
+              "IV"
+            ]
+          },
+          {
+            "nombre": "I-IV-V-I",
+            "grados": [
+              "I",
+              "IV",
+              "V",
+              "I"
+            ]
+          }
+        ]
+      },
+      "rondas": 4,
+      "pistas": {
+        "*": "Escuchá el tercer acorde: en I-V-vi-IV es menor y suena más oscuro. I-IV-V-I termina en el mismo acorde del principio."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "practica",
+      "tipo": "oido",
+      "consigna": "Escuchá y elegí",
+      "objetivos": [
+        "C",
+        "G",
+        "D",
+        "F"
+      ],
+      "oido": {
+        "opciones": [
+          {
+            "nombre": "I-V-vi-IV",
+            "grados": [
+              "I",
+              "V",
+              "vi",
+              "IV"
+            ]
+          },
+          {
+            "nombre": "I-IV-V-I",
+            "grados": [
+              "I",
+              "IV",
+              "V",
+              "I"
+            ]
+          }
+        ]
+      },
+      "rondas": 6,
+      "pistas": {
+        "*": "Escuchá el tercer acorde: en I-V-vi-IV es menor y suena más oscuro. I-IV-V-I termina en el mismo acorde del principio."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Escuchá y elegí",
+      "objetivos": [
+        "C",
+        "G",
+        "D",
+        "F",
+        "A"
+      ],
+      "oido": {
+        "opciones": [
+          {
+            "nombre": "I-V-vi-IV",
+            "grados": [
+              "I",
+              "V",
+              "vi",
+              "IV"
+            ]
+          },
+          {
+            "nombre": "I-IV-V-I",
+            "grados": [
+              "I",
+              "IV",
+              "V",
+              "I"
+            ]
+          }
+        ]
+      },
+      "rondas": 8,
+      "pistas": {
+        "*": "Escuchá el tercer acorde: en I-V-vi-IV es menor y suena más oscuro. I-IV-V-I termina en el mismo acorde del principio."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 8,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "oido:progresiones"
+  ]
+}

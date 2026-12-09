@@ -1,0 +1,239 @@
+{
+  "id": "L16",
+  "dia": 9,
+  "fase": 1,
+  "titulo": "Mayores y menores en las 7 raíces blancas",
+  "minutos": 5,
+  "intro": {
+    "texto": "Ahora mayor y menor mezclados, sobre las 7 blancas. Primero ubicá la raíz y después contá: mayor 4 y 3, menor 3 y 4. Ojo con Si mayor: lleva dos negras.",
+    "ejemplo": {
+      "notas": [
+        "C4+E4+G4",
+        "A3+C4+E4",
+        "G3+B3+D4",
+        "E4+G4+B4"
+      ],
+      "bpm": 45
+    }
+  },
+  "pasos": [
+    {
+      "id": "mayores",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "B",
+          "calidad": "mayor"
+        }
+      ],
+      "rondas": 8,
+      "pistas": {
+        "*": "Desde la raíz: 4 semitonos y después 3. Contá todas las teclas, también las negras."
+      }
+    },
+    {
+      "id": "menores",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "B",
+          "calidad": "menor"
+        }
+      ],
+      "rondas": 8,
+      "pistas": {
+        "*": "Desde la raíz: 3 semitonos y después 4. Contá todas las teclas, también las negras."
+      }
+    },
+    {
+      "id": "misma-raiz",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C",
+        "D",
+        "G"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "C",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        }
+      ],
+      "rondas": 8,
+      "pistas": {
+        "*": "Mayor: 4 semitonos y después 3. Menor: 3 y después 4. Contá desde la raíz."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "B",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "C",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "B",
+          "calidad": "menor"
+        }
+      ],
+      "rondas": 12,
+      "pistas": {
+        "*": "Mayor: 4 semitonos y después 3. Menor: 3 y después 4. Contá desde la raíz."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 6,
+    "maxErrores": 3
+  },
+  "introduce": []
+}

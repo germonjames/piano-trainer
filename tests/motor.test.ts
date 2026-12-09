@@ -200,3 +200,112 @@ describe('ayuda', () => {
     expect(r.porClase.map((x) => x.conAyuda)).toEqual([true, false, true])
   })
 })
+
+describe('acordes', () => {
+  const tecla = (e: Ejercicio, c: string, arribaDe = -1) => e.rondaActual.ventana.find((m) => claseDe(m) === c && m > arribaDe)!
+  it('se arma tocando sus tres notas en cualquier orden; una nota de afuera es error', () => {
+    const e = new Ejercicio(base({ objetivos: ['C'], acordes: [{ raiz: 'C', calidad: 'mayor' }], rondas: 2 }), opc)
+    e.iniciarRonda(0)
+    const r = e.rondaActual
+    expect(r.acorde).toMatchObject({ raiz: 'C', calidad: 'mayor', clases: ['C', 'E', 'G'] })
+    expect(e.tocar(tecla(e, 'G'), 500).tipo).toBe('parcial')
+    expect(e.tocar(tecla(e, 'D'), 700).tipo).toBe('error')
+    expect(e.tocar(tecla(e, 'G'), 800).tipo).toBe('repetida')
+    expect(e.tocar(tecla(e, 'C'), 900).tipo).toBe('parcial')
+    const ev = e.tocar(tecla(e, 'E'), 1500)
+    expect(ev.tipo).toBe('acierto')
+    expect(ev.tiempoMs).toBe(1500)
+    expect(e.resultado().porClase).toEqual([])
+  })
+  it('menor: 3 y 4 semitonos', () => {
+    const e = new Ejercicio(base({ objetivos: ['A'], acordes: [{ raiz: 'A', calidad: 'menor' }] }), opc)
+    expect(e.rondaActual.acorde!.clases).toEqual(['A', 'C', 'E'])
+  })
+  it('por grado en una tonalidad', () => {
+    const e = new Ejercicio(base({ objetivos: ['G'], acordes: [{ grado: 'V', tonalidad: 'C' }] }), opc)
+    expect(e.rondaActual.acorde).toMatchObject({ raiz: 'G', calidad: 'mayor', grado: 'V', tonalidad: 'C' })
+  })
+  it('inversión: la primera tecla es la de abajo y las otras van arriba de ella', () => {
+    const e = new Ejercicio(base({ objetivos: ['C'], acordes: [{ raiz: 'C', calidad: 'mayor', inversion: 1 }], rondas: 1 }), opc)
+    expect(e.rondaActual.acorde!.bajo).toBe('E')
+    expect(e.tocar(tecla(e, 'C'), 100).tipo).toBe('error') // empezó por otra
+    const bajo = tecla(e, 'E')
+    expect(e.tocar(bajo, 200).tipo).toBe('parcial')
+    const abajo = e.rondaActual.ventana.find((m) => claseDe(m) === 'G' && m < bajo)
+    if (abajo !== undefined) expect(e.tocar(abajo, 250).tipo).toBe('error')
+    expect(e.tocar(tecla(e, 'G', bajo), 300).tipo).toBe('parcial')
+    expect(e.tocar(tecla(e, 'C', bajo), 400).tipo).toBe('acierto')
+  })
+  it('en secuencia, los acordes van en el orden de la lista', () => {
+    const lista = ['I', 'V', 'vi', 'IV'].map((grado) => ({ grado, tonalidad: 'C' }))
+    const e = new Ejercicio(base({ objetivos: ['C'], acordes: lista, secuencia: true, rondas: 8 }), opc)
+    const vistos: string[] = []
+    while (!e.terminado) {
+      const a = e.rondaActual.acorde!
+      vistos.push(a.grado!)
+      for (const c of a.clases) e.tocar(tecla(e, c), 0)
+    }
+    expect(vistos).toEqual(['I', 'V', 'vi', 'IV', 'I', 'V', 'vi', 'IV'])
+  })
+})
+
+describe('escalas', () => {
+  it('desde la tónica marcada, las 7 teclas siguientes en orden; error no reinicia', () => {
+    const e = new Ejercicio(base({ objetivos: ['G'], escalas: [{ raiz: 'G' }], rondas: 1 }), { ...opc, blancas: 15 })
+    const r = e.rondaActual
+    const t = r.referencia!
+    expect(claseDe(t)).toBe('G')
+    expect(r.escala).toBe('G')
+    const pasos = [2, 4, 5, 7, 9, 11, 12].map((s) => t + s)
+    expect(e.tocar(pasos[0], 100).tipo).toBe('parcial')
+    expect(e.tocar(t + 3, 150).tipo).toBe('error')
+    for (const m of pasos.slice(1, -1)) expect(e.tocar(m, 200).tipo).toBe('parcial')
+    expect(e.tocar(pasos.at(-1)!, 900).tipo).toBe('acierto')
+  })
+  it('la escala entra entera en el teclado de 8 blancas', () => {
+    const e = new Ejercicio(base({ objetivos: ['C', 'G', 'F', 'D'], escalas: ['C', 'G', 'F', 'D'].map((raiz) => ({ raiz })), rondas: 12 }), opc)
+    while (!e.terminado) {
+      const r = e.rondaActual
+      expect(r.ventana).toContain(r.referencia! + 12)
+      for (const m of r.exacta!) e.tocar(m, 0)
+    }
+  })
+})
+
+describe('oído', () => {
+  const p = base({ tipo: 'oido', objetivos: ['C', 'F', 'G'], oido: { opciones: [{ nombre: 'Mayor', acorde: 'mayor' }, { nombre: 'Menor', acorde: 'menor' }] }, rondas: 10 })
+  it('cada ronda trae un sonido y la respuesta; elegir mal es error con pista, bien avanza', () => {
+    const e = new Ejercicio({ ...p, pistas: { '*': 'Mayor suena abierto.' } }, opc)
+    for (let k = 0; k < 10; k++) {
+      const o = e.rondaActual.oido!
+      expect(o.opciones).toEqual(['Mayor', 'Menor'])
+      expect(o.sonido).toHaveLength(1)
+      expect(o.sonido[0]).toHaveLength(3)
+      const mala = o.opciones.find((x) => x !== o.respuesta)!
+      const ev = e.elegir(mala, k * 1000)
+      expect(ev.tipo).toBe('error')
+      expect(ev.pista).toBe('Mayor suena abierto.')
+      expect(e.elegir(o.respuesta, k * 1000 + 500).tipo).toBe('acierto')
+    }
+    expect(e.resultado().errores).toBe(10)
+  })
+  it('el sonido corresponde a la respuesta', () => {
+    const e = new Ejercicio(p, opc)
+    for (let k = 0; k < 10; k++) {
+      const o = e.rondaActual.oido!
+      const [a, b] = o.sonido[0]
+      expect(b - a).toBe(o.respuesta === 'Mayor' ? 4 : 3)
+      e.elegir(o.respuesta, 0)
+    }
+  })
+  it('intervalos de oído y progresiones', () => {
+    const iv = new Ejercicio(base({ tipo: 'oido', objetivos: ['C'], oido: { opciones: [{ nombre: 'Segunda', semitonos: [1, 2] }, { nombre: 'Tercera', semitonos: [3, 4] }] } }), opc)
+    const s = iv.rondaActual.oido!.sonido
+    expect(s).toHaveLength(2)
+    expect(iv.rondaActual.oido!.respuesta === 'Segunda' ? [1, 2] : [3, 4]).toContain(s[1][0] - s[0][0])
+    const pr = new Ejercicio(base({ tipo: 'oido', objetivos: ['C'], oido: { opciones: [{ nombre: 'I-V-vi-IV', grados: ['I', 'V', 'vi', 'IV'] }] } }), opc)
+    const ac = pr.rondaActual.oido!.sonido
+    expect(ac).toHaveLength(4)
+    expect(ac.map((x) => x.map((m) => claseDe(m)))).toEqual([['C', 'E', 'G'], ['G', 'B', 'D'], ['A', 'C', 'E'], ['F', 'A', 'C']])
+  })
+})

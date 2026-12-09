@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { Ctx } from '../app'
 import type { EstadoSync } from '../store/sync'
 import { aprendidoAntes, lecciones, pistas, plan } from '../content'
-import { prepararAudio, sonidoAcierto, tocarNota, tocarSecuencia } from '../audio/piano'
-import { Ejercicio, type Resultado, type EvaluacionMeta } from '../core/motor'
+import { prepararAudio, sonidoAcierto, tocarNota, tocarPasos } from '../audio/piano'
+import { Ejercicio, type Resultado, type EvaluacionMeta, type Ronda } from '../core/motor'
 import { proximaLeccion } from '../core/planificador'
 import { completarSesion, leccionesCumplidas, nombreInsignia, pasoDeRepaso, registrarPaso } from '../core/progreso'
 import { calcularRacha } from '../core/racha'
-import { blancasEntre, claseDe, esNegra, nombreBemol, nombreClase, notaAMidi, ventanaTeclas, type Nombres } from '../core/teoria'
+import { blancasEntre, claseDe, esNegra, nombreAcorde, nombreBemol, nombreClase, notaAMidi, ventanaTeclas, type Nombres } from '../core/teoria'
 import type { Leccion, Paso } from '../core/tipos'
 import { Teclado, type Marca } from '../ui/Teclado'
 import { Pentagrama, lugarEnPentagrama } from '../ui/Pentagrama'
@@ -214,6 +214,7 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
   const [aviso, setAviso] = useState<{ tipo: 'bien' | 'mal'; texto: string } | null>(null)
   const [bloqueado, setBloqueado] = useState(false)
   const [ayuda, setAyuda] = useState(false)
+  const [elegida, setElegida] = useState<{ opcion: string; ok: boolean } | null>(null)
   const [ahora, setAhora] = useState(performance.now())
   const inicio = useRef(performance.now())
   const errores = useRef(0)
@@ -244,6 +245,45 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
 
   const despues = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms))
   const ronda = vista.ronda
+
+  // oído: cada ronda nueva suena sola; se puede volver a escuchar
+  const escucharRonda = () => {
+    if (ronda.oido) tocarPasos(ronda.oido.sonido, 70)
+  }
+  useEffect(() => {
+    if (!ronda.oido) return
+    const t = window.setTimeout(escucharRonda, 250)
+    return () => clearTimeout(t)
+  }, [vista.numero])
+
+  /** Pasa a la ronda siguiente o termina, después del destello del acierto. */
+  const cerrarRonda = (terminado: boolean) => {
+    setBloqueado(true)
+    despues(terminado ? 700 : 550, () => {
+      setBloqueado(false)
+      setMarcas({})
+      setElegida(null)
+      if (terminado) onTerminar(ej.resultado())
+      else {
+        ej.iniciarRonda(performance.now())
+        setVista({ ronda: ej.rondaActual, numero: ej.numeroRonda })
+      }
+    })
+  }
+
+  const elegir = (opcion: string) => {
+    if (bloqueado) return
+    const ev = ej.elegir(opcion, performance.now())
+    if (ev.tipo === 'error') {
+      errores.current++
+      setElegida({ opcion, ok: false })
+      setAviso({ tipo: 'mal', texto: ev.pista! })
+      return
+    }
+    setElegida({ opcion, ok: true })
+    setAviso({ tipo: 'bien', texto: `¡Eso! ${opcion}, ${segundos(ev.tiempoMs!)}.` })
+    cerrarRonda(ev.terminado)
+  }
   const nombreAlAcertar = paso.nombreAlAcertar !== false
 
   const tocar = (midi: number) => {
@@ -267,35 +307,48 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
       tocarNota(midi, { duracion: 0.6 })
       return
     }
-    sonidoAcierto(midi)
-    const nombre = par(claseDe(midi), nombres, ronda.bemol)
+    if (ev.tipo === 'acierto' && ronda.acorde) {
+      // suena el acorde completo con las teclas tocadas
+      for (const m of [...Object.keys(marcas).map(Number).filter((k) => marcas[k].estado === 'ok'), midi]) tocarNota(m, { duracion: 1.4 })
+    } else sonidoAcierto(midi)
+    const nombre = par(claseDe(midi), nombres, ronda.bemol || ronda.escala === 'F') // en Fa mayor, la negra es Si♭
     const marca: Marca = { estado: 'ok', nombre: nombreAlAcertar ? nombre : undefined }
     setMarcas((m) => ({ ...m, [midi]: marca }))
     if (ev.tipo === 'parcial') {
-      const faltan = ej.rondaActual.pendientes.length
+      const r = ej.rondaActual
+      const faltan = r.acorde ? r.faltan!.length : r.escala ? r.exacta!.length : r.pendientes.length
       setAviso({ tipo: 'bien', texto: `Bien. ${faltan === 1 ? 'Falta 1' : `Faltan ${faltan}`}.` })
       return
     }
-    setAviso({
-      tipo: 'bien',
-      texto: nombreAlAcertar ? `¡Eso! ${nombre[0]} (${nombre[1]}), ${segundos(ev.tiempoMs!)}.` : `¡Eso! ${segundos(ev.tiempoMs!)}.`,
-    })
-    setBloqueado(true)
-    despues(ev.terminado ? 700 : 550, () => {
-      setBloqueado(false)
-      setMarcas({})
-      if (ev.terminado) onTerminar(ej.resultado())
-      else {
-        ej.iniciarRonda(performance.now())
-        setVista({ ronda: ej.rondaActual, numero: ej.numeroRonda })
-      }
-    })
+    const que = ronda.acorde ? nombreDeAcorde(ronda.acorde, nombres) : ronda.escala ? `Escala de ${doble(ronda.escala, nombres)} mayor` : `${nombre[0]} (${nombre[1]})`
+    setAviso({ tipo: 'bien', texto: nombreAlAcertar ? `¡Eso! ${que}, ${segundos(ev.tiempoMs!)}.` : `¡Eso! ${segundos(ev.tiempoMs!)}.` })
+    cerrarRonda(ev.terminado)
   }
 
   const tiempo = Math.max(0, ahora - inicio.current)
-  const pedido = ronda.intervalo ?? paso.textoObjetivo ?? par(ronda.clase, nombres, ronda.bemol)[0]
-  const equivalente =
-    ronda.referencia !== undefined
+  const a = ronda.acorde
+  const pedido = a
+    ? a.grado
+      ? `Grado ${a.grado} en ${nombreClase(a.tonalidad!, nombres)} mayor`
+      : `${nombreClase(a.raiz, nombres)} ${a.calidad}`
+    : ronda.escala
+      ? `Escala de ${nombreClase(ronda.escala, nombres)} mayor`
+      : ronda.oido
+        ? '¿Qué escuchaste?'
+        : (ronda.intervalo ?? paso.textoObjetivo ?? par(ronda.clase, nombres, ronda.bemol)[0])
+  const equivalente = a
+    ? [
+        a.grado ? (paso.mostrarNombre ? `= ${nombreDeAcorde(a, nombres)}` : '') : nombreAcorde(a.raiz, a.calidad, otro(nombres)).split(' (')[0],
+        a.bajo ? `con ${nombreClase(a.bajo, nombres)} abajo` : '',
+        paso.secuencia ? `acorde ${(vista.numero - 1) % paso.acordes!.length + 1} de ${paso.acordes!.length}` : '',
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : ronda.escala
+      ? `Desde ${doble(ronda.escala, nombres)}, la tecla marcada, hacia la derecha`
+      : ronda.oido
+        ? ''
+        : ronda.referencia !== undefined
       ? paso.mostrarNombre
         ? `De ${doble(claseDe(ronda.referencia), nombres)} a ${doble(ronda.clase, nombres)}`
         : `Partís de ${doble(claseDe(ronda.referencia), nombres)}`
@@ -304,7 +357,11 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
         : par(ronda.clase, nombres, ronda.bemol)[1]
   // paso guiado de teclado: las teclas de las notas que se practican muestran su nombre
   const guia: Record<number, Marca> = {}
-  if (paso.mostrarNombre && !paso.intervalos && !paso.pentagrama) {
+  if (paso.mostrarNombre && a) {
+    for (const m of ronda.ventana) if (a.clases.includes(claseDe(m))) guia[m] = { estado: 'guia', nombre: par(claseDe(m), nombres) }
+  } else if (paso.mostrarNombre && ronda.escala) {
+    for (const m of ronda.exacta!) if (ronda.ventana.includes(m)) guia[m] = { estado: 'guia', nombre: par(claseDe(m), nombres, ronda.escala === 'F') }
+  } else if (paso.mostrarNombre && !paso.intervalos && !paso.pentagrama && !paso.oido) {
     for (const m of ronda.ventana) {
       const c = claseDe(m)
       // todas las blancas (o todas las negras) si se practican blancas (o negras): sirven de referencia
@@ -341,7 +398,14 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
           <span>ronda</span>
         </div>
       </div>
-      <div class="pedido" aria-live="polite">
+      <div
+        class="pedido"
+        aria-live="polite"
+        data-faltan={a ? ronda.faltan!.join(',') : undefined}
+        data-bajo={a ? (a.bajo ?? '') : undefined}
+        data-siguiente={ronda.escala ? ronda.exacta![0] : undefined}
+        data-respuesta={ronda.oido ? ronda.oido.respuesta : undefined}
+      >
         <p class="consigna">{repaso ? `Repaso de lo anterior. ${paso.consigna}` : paso.consigna}</p>
         {ronda.nota ? (
           <Pentagrama
@@ -356,7 +420,7 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
           />
         ) : (
           <>
-            <h1 class={paso.textoObjetivo || ronda.intervalo ? 'texto' : ''}>{pedido}</h1>
+            <h1 class={paso.textoObjetivo || ronda.intervalo || a?.grado || ronda.escala || ronda.oido ? 'texto' : ''}>{pedido}</h1>
             <p class="equivalente">{equivalente}</p>
           </>
         )}
@@ -376,28 +440,48 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
       </div>
       </div>
       {ayuda ? <Ayuda paso={paso} ronda={ronda} nombres={nombres} onCerrar={() => setAyuda(false)} /> : <span class="espacio" />}
-      <Teclado teclas={ronda.ventana} marcas={marcasVista} onTocar={tocar} deshabilitado={bloqueado} />
+      {ronda.oido ? (
+        <div class="oido">
+          <button class="boton2 fila" style={{ justifyContent: 'center' }} onClick={escucharRonda}>
+            <Play /> Escuchar otra vez
+          </button>
+          <div class="opciones-oido">
+            {ronda.oido.opciones.map((o) => {
+              const marca = elegida?.opcion === o ? (elegida.ok ? 'ok' : 'mal') : paso.mostrarNombre && o === ronda.oido!.respuesta ? 'pista' : ''
+              return (
+                <button key={o} class={`opcion-oido ${marca}`} onClick={() => elegir(o)} disabled={bloqueado}>
+                  {o}
+                  {marca === 'pista' && <small>Esto es lo que suena</small>}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ) : (
+        <Teclado teclas={ronda.ventana} marcas={marcasVista} onTocar={tocar} deshabilitado={bloqueado} />
+      )}
     </>
   )
 }
 
 function Intro({ leccion, nombres, onEmpezar }: { leccion: Leccion; nombres: Nombres; onEmpezar: () => void }) {
-  const notas = leccion.intro.ejemplo.notas.map(notaAMidi)
+  const grupos = leccion.intro.ejemplo.notas.map((x) => x.split('+').map(notaAMidi))
+  const notas = grupos.flat()
   const desde = Math.min(...notas) - (Math.min(...notas) % 12)
   const hasta = Math.max(...notas)
   const teclas = ventanaTeclas(desde, Math.min(15, Math.max(8, blancasEntre(desde, hasta).length)))
-  const [sonando, setSonando] = useState<number | null>(null)
+  const [sonando, setSonando] = useState<number[]>([])
   const timers = useRef<number[]>([])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
   const escuchar = async () => {
     await prepararAudio()
-    tocarSecuencia(notas, leccion.intro.ejemplo.bpm)
+    tocarPasos(grupos, leccion.intro.ejemplo.bpm)
     const paso = 60000 / leccion.intro.ejemplo.bpm
-    notas.forEach((m, k) => timers.current.push(window.setTimeout(() => setSonando(m), k * paso)))
-    timers.current.push(window.setTimeout(() => setSonando(null), notas.length * paso + 200))
+    grupos.forEach((g, k) => timers.current.push(window.setTimeout(() => setSonando(g), k * paso)))
+    timers.current.push(window.setTimeout(() => setSonando([]), grupos.length * paso + 200))
   }
-  const marcas: Record<number, Marca> = sonando !== null ? { [sonando]: { estado: 'ok' } } : {}
+  const marcas: Record<number, Marca> = Object.fromEntries(sonando.map((m) => [m, { estado: 'ok' as const }]))
 
   return (
     <>
@@ -415,8 +499,8 @@ function Intro({ leccion, nombres, onEmpezar }: { leccion: Leccion; nombres: Nom
               color: true,
               nombre: par(claseDe(m), nombres)[0],
               detalle: lugarEnPentagrama(m, leccion.intro.ejemplo.clave!),
-              activa: m === sonando,
-              marcar: m === sonando,
+              activa: sonando.includes(m),
+              marcar: sonando.includes(m),
             }))}
           />
         )}
@@ -438,7 +522,17 @@ function Intro({ leccion, nombres, onEmpezar }: { leccion: Leccion; nombres: Nom
   )
 }
 
+function nombreDeAcorde(a: NonNullable<Ronda['acorde']>, nombres: Nombres): string {
+  return nombreAcorde(a.raiz, a.calidad, nombres)
+}
+
 function descripcionPaso(p: Paso, nombres: Nombres): string {
+  if (p.oido) return `Escuchar y elegir: ${p.oido.opciones.map((o) => o.nombre).join(' o ')}`
+  if (p.escalas) return `Escalas mayores de ${p.escalas.map((e) => nombreClase(e.raiz, nombres)).join(', ')}`
+  if (p.acordes) {
+    if (p.acordes.some((x) => x.grado)) return `Acordes por grado: ${[...new Set(p.acordes.map((x) => x.grado))].join(', ')}`
+    return `Armar acordes: ${[...new Set(p.acordes.map((x) => `${nombreClase(x.raiz!, nombres)} ${x.calidad}`))].slice(0, 4).join(', ')}${p.acordes.length > 4 ? '…' : ''}`
+  }
   if (p.intervalos) return `${p.consigna}: ${p.intervalos.map((i) => i.nombre.toLowerCase()).join(', ')}`
   if (p.pentagrama) return `Leer notas en ${[p.pentagrama.sol && 'clave de sol', p.pentagrama.fa && 'clave de fa'].filter(Boolean).join(' y ')}`
   return `${p.consigna} ${p.textoObjetivo ?? p.objetivos.map((o) => par(o, nombres, p.alteraciones === 'bemoles')[0]).join(', ')}`
@@ -508,6 +602,7 @@ function Resumen(props: {
   // Errores agrupados: "Tocaste Re (D) en vez de Do (C)".
   const grupos = new Map<string, number>()
   for (const h of hechos) {
+    if (h.paso.acordes) continue // en acordes, "en vez de" no dice nada útil
     for (const e of h.resultado.erroresDetalle) {
       const pedido = h.paso.textoObjetivo ?? doble(e.pedido, nombres)
       const tocado = h.paso.textoObjetivo ? (esNegra(notaAMidi(`${e.tocado}4`)) ? 'una negra del otro grupo' : 'una blanca') : doble(e.tocado, nombres)

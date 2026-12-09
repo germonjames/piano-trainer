@@ -1,0 +1,175 @@
+{
+  "id": "L19",
+  "dia": 11,
+  "fase": 1,
+  "titulo": "Menores en las 12 raíces",
+  "minutos": 5,
+  "intro": {
+    "texto": "Lo mismo con los menores: 3 semitonos y después 4, aunque la raíz sea negra. Do♯ menor (C♯m): Do♯, Mi, Sol♯. Fa♯ menor (F♯m): Fa♯, La, Do♯.",
+    "ejemplo": {
+      "notas": [
+        "C#4+E4+G#4",
+        "F#3+A3+C#4"
+      ],
+      "bpm": 45
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia-negras",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde: sus notas están marcadas",
+      "objetivos": [
+        "C#",
+        "D#",
+        "F#",
+        "G#",
+        "A#"
+      ],
+      "acordes": [
+        {
+          "raiz": "C#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "G#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A#",
+          "calidad": "menor"
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Desde la raíz: 3 semitonos y después 4. Contá todas las teclas, también las negras."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "negras",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C#",
+        "D#",
+        "F#",
+        "G#",
+        "A#"
+      ],
+      "acordes": [
+        {
+          "raiz": "C#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "G#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A#",
+          "calidad": "menor"
+        }
+      ],
+      "rondas": 8,
+      "pistas": {
+        "*": "Desde la raíz: 3 semitonos y después 4. Contá todas las teclas, también las negras."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C",
+        "C#",
+        "D",
+        "D#",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "G#",
+        "A",
+        "A#",
+        "B"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "C#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "G#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "B",
+          "calidad": "menor"
+        }
+      ],
+      "rondas": 12,
+      "pistas": {
+        "*": "Desde la raíz: 3 semitonos y después 4. Contá todas las teclas, también las negras."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 6.5,
+    "maxErrores": 3
+  },
+  "introduce": []
+}

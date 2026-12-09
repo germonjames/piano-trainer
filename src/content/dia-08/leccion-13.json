@@ -1,0 +1,157 @@
+{
+  "id": "L13",
+  "dia": 8,
+  "fase": 1,
+  "titulo": "Acorde mayor (4 + 3 semitonos)",
+  "minutos": 5,
+  "intro": {
+    "texto": "Un acorde son tres notas que suenan juntas. El mayor se arma desde la raíz: subís 4 semitonos y después 3 más. Do mayor (C): Do, Mi, Sol. Suena firme y luminoso.",
+    "ejemplo": {
+      "notas": [
+        "C4",
+        "E4",
+        "G4",
+        "C4+E4+G4"
+      ],
+      "bpm": 70
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde: sus notas están marcadas",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Desde la raíz: 4 semitonos y después 3. Contá todas las teclas, también las negras."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "do-fa-sol",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Desde la raíz: 4 semitonos y después 3. Contá todas las teclas, también las negras."
+      }
+    },
+    {
+      "id": "re-mi-la",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "D",
+        "E",
+        "A"
+      ],
+      "acordes": [
+        {
+          "raiz": "D",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "mayor"
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Desde la raíz: 4 semitonos y después 3. Contá todas las teclas, también las negras."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "mayor"
+        }
+      ],
+      "rondas": 10,
+      "pistas": {
+        "*": "Desde la raíz: 4 semitonos y después 3. Contá todas las teclas, también las negras."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 6,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "acorde:mayor"
+  ]
+}

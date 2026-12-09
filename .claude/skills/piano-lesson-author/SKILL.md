@@ -14,15 +14,15 @@ Se usa a pedido: "escribí el día 9", "hacé L20 y L21", "seguí con la semana 
 
 ## 2. Ver si el motor puede
 Leé `referencia/ejercicios.md`: lista lo que el motor sabe hacer hoy, con un ejemplo de JSON de cada cosa.
-- Si la lección necesita algo que no está (armar acordes con varias teclas a la vez, oído, MIDI, tarea fuera de la app), **pará y decilo**. No la simules con otro ejercicio que entrene otra cosa. Proponé el cambio al motor y esperá el visto bueno. No inventes un tipo nuevo sin pedirlo.
+- Si la lección necesita algo que no está (MIDI, tarea fuera de la app), **pará y decilo**. No la simules con otro ejercicio que entrene otra cosa. Proponé el cambio al motor y esperá el visto bueno. No inventes un tipo nuevo sin pedirlo.
 - Si solo falta un detalle chico del motor (una opción nueva dentro de un paso), se puede agregar, con su prueba en `tests/motor.test.ts` antes del cambio, y documentarlo en `referencia/ejercicios.md`.
 
 ## 3. Escribir la lección
 Archivo: `src/content/dia-XX/leccion-YY.json` (día con 2 cifras, id sin la L). Forma:
 - `intro.texto`: unos 20 segundos de lectura (máximo 320 caracteres), con `intro.ejemplo` que suena (notas como "C4", y bpm).
 - 3 a 5 pasos (máximo 7), de lo simple a lo combinado. Con muchas cosas nuevas, de a dos por vez: un paso guiado y uno de práctica por cada par. El último es de tipo `mezcla` y es el que decide la meta.
-- `meta`: `paso` (id de la mezcla), `maxPromedioS` y `maxErrores`. Tienen que poder cumplirse en 3 sesiones de 8 a 10 minutos. Referencia de la semana 1: 3 a 3,5 s para ubicar teclas, 4 a 4,5 s para intervalos y lectura, 2 o 3 errores.
-- `introduce`: ítems nuevos de la lección (`nota:`, `intervalo:`, `lectura:`, `acorde:`). Los días múltiplos de 7 son de repaso: `introduce` vacío y nada nuevo.
+- `meta`: `paso` (id de la mezcla), `maxPromedioS` y `maxErrores`. Tienen que poder cumplirse en 3 sesiones de 8 a 10 minutos. Referencia de la semana 1: 3 a 3,5 s para ubicar teclas, 4 a 4,5 s para intervalos y lectura, 2 o 3 errores. Semana 2: 6 s para acordes, 7 s con inversiones, 8 s para grados y progresiones, 14 s para una escala, 5 s para oído, 3 errores.
+- `introduce`: ítems nuevos de la lección (`nota:`, `intervalo:`, `lectura:`, `acorde:`, `escala:`, `oido:`). Los días múltiplos de 7 son de repaso: `introduce` vacío y nada nuevo.
 - `minutos`: 4 o 5 (hasta 6 en repaso). Calculá unas 50 a 60 rondas en total por lección.
 
 ### Reglas de pedagogía

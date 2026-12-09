@@ -1,0 +1,253 @@
+{
+  "id": "L25",
+  "dia": 14,
+  "fase": 1,
+  "titulo": "Examen de fase 1: leer, construir acordes y oído",
+  "minutos": 6,
+  "intro": {
+    "texto": "Día de repaso, sin nada nuevo: es el examen de la fase 1. Leer en las dos claves, armar acordes y reconocer mayor y menor de oído. La meta de hoy es el último paso: acordes mayores y menores en las 12 raíces.",
+    "ejemplo": {
+      "notas": [
+        "C4+E4+G4",
+        "A3+C4+E4",
+        "F3+A3+C4",
+        "G3+B3+D4"
+      ],
+      "bpm": 50
+    }
+  },
+  "pasos": [
+    {
+      "id": "lectura",
+      "tipo": "leer-pentagrama",
+      "consigna": "¿Qué nota es?",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "pentagrama": {
+        "sol": [
+          "C4",
+          "D4",
+          "E4",
+          "F4",
+          "G4",
+          "A4",
+          "B4",
+          "C5",
+          "D5",
+          "E5",
+          "F5"
+        ],
+        "fa": [
+          "C3",
+          "D3",
+          "E3",
+          "F3",
+          "G3"
+        ]
+      },
+      "rondas": 10,
+      "pistas": {
+        "*": "Mirá primero la clave. Sol: el rulo marca la línea 2. Fa: los puntos marcan la línea 4."
+      }
+    },
+    {
+      "id": "oido",
+      "tipo": "oido",
+      "consigna": "Escuchá y elegí",
+      "objetivos": [
+        "C",
+        "C#",
+        "D",
+        "D#",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "G#",
+        "A",
+        "A#",
+        "B"
+      ],
+      "oido": {
+        "opciones": [
+          {
+            "nombre": "Mayor",
+            "acorde": "mayor"
+          },
+          {
+            "nombre": "Menor",
+            "acorde": "menor"
+          }
+        ]
+      },
+      "rondas": 8,
+      "pistas": {
+        "*": "Mayor suena abierto y luminoso. Menor, más oscuro, como triste."
+      }
+    },
+    {
+      "id": "grados",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C"
+      ],
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "C"
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Contá en la escala desde la tónica. Mayúscula: mayor. Minúscula: menor."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C",
+        "C#",
+        "D",
+        "D#",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "G#",
+        "A",
+        "A#",
+        "B"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "C#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A#",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "B",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "C",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "C#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "D#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "F#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "G#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A#",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "B",
+          "calidad": "menor"
+        }
+      ],
+      "rondas": 12,
+      "pistas": {
+        "*": "Mayor: 4 semitonos y después 3. Menor: 3 y después 4. Contá desde la raíz."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 7,
+    "maxErrores": 3
+  },
+  "introduce": []
+}

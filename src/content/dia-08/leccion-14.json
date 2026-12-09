@@ -1,0 +1,120 @@
+{
+  "id": "L14",
+  "dia": 8,
+  "fase": 1,
+  "titulo": "Oído: mayor contra menor",
+  "minutos": 4,
+  "intro": {
+    "texto": "El acorde menor cambia una sola nota: la del medio baja un semitono. Do mayor: Do, Mi, Sol. Do menor: Do, Mi♭, Sol. El mayor suena abierto y luminoso; el menor, más oscuro. Escuchá la diferencia.",
+    "ejemplo": {
+      "notas": [
+        "C4+E4+G4",
+        "C4+D#4+G4",
+        "F4+A4+C5",
+        "F4+G#4+C5"
+      ],
+      "bpm": 45
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia",
+      "tipo": "oido",
+      "consigna": "Escuchá y tocá la opción marcada",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "oido": {
+        "opciones": [
+          {
+            "nombre": "Mayor",
+            "acorde": "mayor"
+          },
+          {
+            "nombre": "Menor",
+            "acorde": "menor"
+          }
+        ]
+      },
+      "rondas": 6,
+      "pistas": {
+        "*": "Mayor suena abierto y luminoso. Menor, más oscuro, como triste."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "practica",
+      "tipo": "oido",
+      "consigna": "Escuchá y elegí",
+      "objetivos": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "A"
+      ],
+      "oido": {
+        "opciones": [
+          {
+            "nombre": "Mayor",
+            "acorde": "mayor"
+          },
+          {
+            "nombre": "Menor",
+            "acorde": "menor"
+          }
+        ]
+      },
+      "rondas": 10,
+      "pistas": {
+        "*": "Mayor suena abierto y luminoso. Menor, más oscuro, como triste."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Escuchá y elegí",
+      "objetivos": [
+        "C",
+        "C#",
+        "D",
+        "D#",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "G#",
+        "A",
+        "A#",
+        "B"
+      ],
+      "oido": {
+        "opciones": [
+          {
+            "nombre": "Mayor",
+            "acorde": "mayor"
+          },
+          {
+            "nombre": "Menor",
+            "acorde": "menor"
+          }
+        ]
+      },
+      "rondas": 12,
+      "pistas": {
+        "*": "Mayor suena abierto y luminoso. Menor, más oscuro, como triste."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 5,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "oido:mayor-menor"
+  ]
+}

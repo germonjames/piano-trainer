@@ -1,0 +1,149 @@
+{
+  "id": "L22",
+  "dia": 12,
+  "fase": 1,
+  "titulo": "Los acordes de Do mayor por grado",
+  "minutos": 5,
+  "intro": {
+    "texto": "Sobre cada nota de la escala de Do se arma un acorde con blancas. Los grados van en números romanos: I Do, ii Re menor, iii Mi menor, IV Fa, V Sol, vi La menor. Mayúscula: mayor. Minúscula: menor.",
+    "ejemplo": {
+      "notas": [
+        "C4+E4+G4",
+        "D4+F4+A4",
+        "E4+G4+B4",
+        "F4+A4+C5",
+        "G4+B4+D5",
+        "A4+C5+E5"
+      ],
+      "bpm": 50
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia-mayores",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde: sus notas están marcadas",
+      "objetivos": [
+        "C"
+      ],
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "C"
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Contá en la escala desde la tónica. Mayúscula: mayor. Minúscula: menor."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "guia-menores",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde: sus notas están marcadas",
+      "objetivos": [
+        "C"
+      ],
+      "acordes": [
+        {
+          "grado": "ii",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "iii",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "C"
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Contá en la escala desde la tónica. Mayúscula: mayor. Minúscula: menor."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "mayores",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C"
+      ],
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "C"
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Contá en la escala desde la tónica. Mayúscula: mayor. Minúscula: menor."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C"
+      ],
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "ii",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "iii",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "C"
+        }
+      ],
+      "rondas": 12,
+      "pistas": {
+        "*": "Contá en la escala desde la tónica. Mayúscula: mayor. Minúscula: menor."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 8,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "acorde:grados"
+  ]
+}

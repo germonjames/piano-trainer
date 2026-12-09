@@ -31,7 +31,7 @@ function Clave({ clave, nombres }: { clave: 'sol' | 'fa'; nombres: Nombres }) {
 
 /** Teclas que la ayuda marca con su nombre en el teclado (anclas), o ninguna. */
 export function anclasEnTeclado(paso: Paso): string[] {
-  if (paso.pentagrama || paso.intervalos || paso.textoObjetivo) return []
+  if (paso.pentagrama || paso.intervalos || paso.textoObjetivo || paso.acordes || paso.escalas || paso.oido) return []
   return ['C', 'F']
 }
 
@@ -44,6 +44,34 @@ export function Ayuda({ paso, ronda, nombres, onCerrar }: { paso: Paso; ronda: R
       <>
         <Clave clave={ronda.nota.clave} nombres={nombres} />
         {mezcla && <p class="suave">{DIFERENCIA}</p>}
+      </>
+    )
+  } else if (ronda.acorde?.grado) {
+    contenido = (
+      <>
+        <p>Contá en la escala desde la tónica: el I es la tónica, el IV la cuarta nota, el V la quinta, el vi la sexta.</p>
+        <p class="suave">En mayúscula (I, IV, V) el acorde es mayor; en minúscula (ii, iii, vi), menor.</p>
+      </>
+    )
+  } else if (ronda.acorde) {
+    contenido = (
+      <>
+        <p>Desde la raíz: mayor es 4 semitonos y después 3. Menor es 3 y después 4. Contá todas las teclas, blancas y negras.</p>
+        {ronda.acorde.bajo && <p class="suave">Inversión: tocá primero la nota que va abajo y después las otras dos, a su derecha.</p>}
+      </>
+    )
+  } else if (ronda.escala) {
+    contenido = (
+      <>
+        <p>Tono, tono, semitono, tono, tono, tono, semitono.</p>
+        <p class="suave">Tono: salteás una tecla. Semitono: la de al lado, sea blanca o negra.</p>
+      </>
+    )
+  } else if (ronda.oido) {
+    contenido = (
+      <>
+        <p>{paso.pistas?.['*'] ?? 'Escuchalo otra vez y compará.'}</p>
+        <p class="suave">Podés volver a escucharlo las veces que quieras.</p>
       </>
     )
   } else if (ronda.intervalo) {

@@ -49,7 +49,7 @@ describe.each(archivos)('lección $ruta', ({ carpeta, archivo, leccion }) => {
     expect(dia.lecciones.find((l) => l.id === leccion.id)!.titulo).toBe(leccion.titulo)
   })
   it('usa notas que existen', () => {
-    for (const n of leccion.intro.ejemplo.notas) expect(() => notaAMidi(n)).not.toThrow()
+    for (const n of leccion.intro.ejemplo.notas.flatMap((x) => x.split('+'))) expect(() => notaAMidi(n)).not.toThrow()
     for (const p of leccion.pasos) {
       for (const o of p.objetivos) expect(normalizarClase(o)).not.toBeNull()
       for (const n of p.rango ?? []) expect(() => notaAMidi(n)).not.toThrow()
@@ -86,6 +86,19 @@ describe.each(archivos)('lección $ruta', ({ carpeta, archivo, leccion }) => {
         let t = 0
         while (!e.terminado) {
           const r = e.rondaActual
+          if (r.oido) {
+            e.elegir(r.oido.respuesta, (t += 1000))
+            continue
+          }
+          if (r.acorde) {
+            // la de abajo primero y las demás arriba de ella
+            const bajo = r.acorde.bajo ?? r.acorde.raiz
+            const m0 = r.ventana.find((x) => claseDe(x) === bajo && r.acorde!.clases.every((c) => c === bajo || r.ventana.some((y) => y > x && claseDe(y) === c)))
+            expect(m0, `${p.id}: el acorde no entra`).toBeDefined()
+            expect(e.tocar(m0!, (t += 300)).tipo).not.toBe('error')
+            for (const c of r.acorde.clases.filter((c) => c !== bajo)) expect(e.tocar(r.ventana.find((y) => y > m0! && claseDe(y) === c)!, (t += 300)).tipo).not.toBe('error')
+            continue
+          }
           const m = r.exacta?.[0] ?? r.pendientes[0] ?? r.ventana.find((x) => r.aceptar.includes(claseDe(x)))
           expect(m).toBeDefined()
           e.tocar(m!, (t += 1000))
@@ -132,12 +145,27 @@ describe('enseñar antes de medir', () => {
       }
     }
   })
+  const clavesNuevas = (p: Leccion['pasos'][number]) => [
+    ...(p.acordes ?? []).map((a) => `acorde:${a.grado ? 'grado' : a.calidad}:${a.inversion ?? 0}`),
+    ...(p.escalas ? ['escala:mayor'] : []),
+    ...(p.oido?.opciones ?? []).map((o) => `oido:${o.nombre}`),
+  ]
+  it('cada tipo de acorde, inversión, escala y sonido de oído aparece primero en un paso guiado', () => {
+    const vistos = new Set<string>()
+    for (const l of escritas) {
+      for (const p of l.pasos) {
+        const nuevos = clavesNuevas(p).filter((k) => !vistos.has(k))
+        if (nuevos.length) expect(p.mostrarNombre, `${l.id}/${p.id}: ${nuevos.join(', ')} sin guía`).toBe(true)
+        for (const k of nuevos) vistos.add(k)
+      }
+    }
+  })
   it('las notas y los nombres en bemol se muestran en el teclado antes de pedirlos sin ayuda', () => {
     const vistas = new Set<string>()
     let bemoles = false
     for (const l of escritas) {
       for (const p of l.pasos) {
-        if (p.intervalos || p.pentagrama || p.textoObjetivo) continue
+        if (p.intervalos || p.pentagrama || p.textoObjetivo || p.acordes || p.escalas || p.oido) continue
         const nuevas = p.objetivos.filter((o) => !vistas.has(o))
         const pideBemol = p.alteraciones === 'bemoles' || p.alteraciones === 'ambos'
         // L01 y L02 enseñan Do y Fa por los grupos de negras; desde ahí, toda nota nueva va primero con guía

@@ -13,7 +13,10 @@ En cada ronda se ve una ventana al azar de 8 blancas (vertical) o 15 (horizontal
 | `encontrar-notas` | Tocar todas las teclas de esa nota que se ven. |
 | `mezcla` | Igual que `tocar-tecla`, pero es el paso final que decide la meta. Puede usar las opciones de abajo. |
 | `leer-pentagrama` | Una nota escrita en el pentagrama (requiere `pentagrama`). |
-| `construir-acorde`, `oido`, `midi` | **Están en el esquema pero el motor todavía no los implementa.** No usarlos. |
+| `construir-acorde` | Armar un acorde: tocar sus teclas (en cualquier orden) como una sola respuesta. Requiere `acordes`. |
+| `escala` | Tocar una escala mayor en orden, desde la tónica marcada hasta la octava. Requiere `escalas`. |
+| `oido` | Suena algo y se elige entre botones. Requiere `oido`. |
+| `midi` | **En el esquema pero sin implementar.** No usarlo. |
 
 ## Opciones dentro de un paso
 
@@ -60,12 +63,24 @@ En la intro, `"clave": "sol"` (o `"fa"`) dentro de `intro.ejemplo` dibuja las no
 ### Distinguir notas vecinas: `marcarPosicion`
 En lectura, `"marcarPosicion": true` resalta la línea o el espacio donde está la nota, sin decir cuál es. Usarlo en todos los pasos de la primera lección de cada clave y en los pasos de práctica de la segunda. Para notas nuevas, practicarlas primero de a pares de vecinas (por ejemplo Do-Re, Re-Mi) antes de mezclar.
 
-## Ideas que encajan sin tocar el motor
-- Escala mayor (L21): `encontrar-notas` o `tocar-tecla` con las clases de la escala, y `intervalos` de tono y semitono.
-- Grados de una tonalidad: `intervalos` por grados desde la tónica.
+### Acordes: `acordes` y `secuencia`
+Cada ítem es `{ "raiz": "F", "calidad": "mayor" }` (calidad: `mayor`, `menor`, `disminuido`) o `{ "grado": "V", "tonalidad": "C" }` (mayúscula = mayor, minúscula = menor). Opcional `"inversion": 1` o `2`: la nota de abajo tiene que ser la tercera o la quinta, y el pedido dice "con Mi abajo". Con `"secuencia": true` los acordes salen en el orden de la lista (progresiones); si no, al azar sin repetir el anterior. Con `mostrarNombre` se marcan las teclas del acorde. `objetivos` lleva las clases de todas las notas que aparecen.
+```json
+{ "id": "progresion", "tipo": "mezcla", "consigna": "Tocá la progresión", "objetivos": ["C","E","G","F","A","B","D"],
+  "acordes": [{ "grado": "I", "tonalidad": "C" }, { "grado": "IV", "tonalidad": "C" }, { "grado": "V", "tonalidad": "C" }, { "grado": "I", "tonalidad": "C" }],
+  "secuencia": true, "rondas": 8 }
+```
+En la intro, un acorde que suena junto se escribe "C4+E4+G4".
+
+### Escalas: `escalas`
+`[{ "raiz": "G" }]`. La ventana siempre muestra la tónica y su octava; vale solo la tecla exacta, en orden. Fa mayor se nombra con bemoles.
+
+### Oído: `oido`
+`{ "opciones": [{ "nombre": "Mayor", "acorde": "mayor" }, { "nombre": "Menor", "acorde": "menor" }] }`. Una opción también puede ser `"semitonos": 7` (intervalo de dos notas) o `"grados": ["I","IV","V","I"]` (progresión). Suena sola al empezar la ronda y hay un botón "Escuchar otra vez". En el paso guiado se marca la opción correcta.
+
+### Inventario para las pruebas de "enseñar antes de medir"
+Cada tipo de acorde (`calidad` o `grado`, con su inversión), cada escala y cada opción de oído tiene que aparecer antes en un paso con `mostrarNombre`.
 
 ## Lo que necesita trabajo de motor antes de escribir la lección
-- Armar acordes (L13, L15 a L17, L19 a L23): tocar 3 teclas como una respuesta.
-- Oído (L14, L18, L24): escuchar y elegir entre opciones.
 - Todo lo que pida teclado físico (fase 2 en adelante): MIDI.
 - Tareas fuera de la app (Ableton, fase 4): tarea externa, que el usuario marca como hecha.

@@ -1,6 +1,6 @@
 // Tipos del contenido (JSON) y del progreso.
 
-export type TipoPaso = 'tocar-tecla' | 'encontrar-notas' | 'mezcla' | 'leer-pentagrama' | 'construir-acorde' | 'oido' | 'midi'
+export type TipoPaso = 'tocar-tecla' | 'encontrar-notas' | 'mezcla' | 'leer-pentagrama' | 'construir-acorde' | 'escala' | 'oido' | 'midi'
 
 export interface Paso {
   id: string
@@ -29,6 +29,33 @@ export interface Paso {
   marcarPosicion?: boolean
   /** Intervalos desde una tecla marcada: en semitonos o en grados (blancas). Negativo, hacia abajo. */
   intervalos?: Intervalo[]
+  /** Armar acordes: por raíz y calidad, o por grado en una tonalidad. */
+  acordes?: AcordePedido[]
+  /** Con acordes: ir en el orden de la lista (progresiones) en vez de al azar. */
+  secuencia?: boolean
+  /** Tocar la escala mayor desde la tónica marcada. */
+  escalas?: { raiz: string }[]
+  /** Oído: suena algo y se elige qué es entre opciones. Las raíces salen de objetivos. */
+  oido?: { opciones: OpcionOido[] }
+}
+
+export interface AcordePedido {
+  raiz?: string
+  calidad?: 'mayor' | 'menor'
+  grado?: string
+  tonalidad?: string
+  /** 0 raíz abajo, 1 la tercera abajo, 2 la quinta abajo. */
+  inversion?: 0 | 1 | 2
+}
+
+export interface OpcionOido {
+  nombre: string
+  /** Un acorde de esa calidad. */
+  acorde?: 'mayor' | 'menor'
+  /** Dos notas seguidas a alguna de estas distancias (en semitonos). */
+  semitonos?: number[]
+  /** Progresión por grados en tonalidad mayor ("I", "V", "vi"). */
+  grados?: string[]
 }
 
 export interface Intervalo {
@@ -49,7 +76,7 @@ export interface Leccion {
   fase: 1 | 2 | 3 | 4
   titulo: string
   /** clave: el ejemplo se muestra también escrito en el pentagrama. */
-  intro: { texto: string; ejemplo: { notas: string[]; bpm: number; clave?: 'sol' | 'fa' } }
+  intro: { texto: string; ejemplo: { notas: string[]; bpm: number; clave?: 'sol' | 'fa' } } // una nota "C4" o un acorde "C4+E4+G4"
   pasos: Paso[]
   meta: Meta
   /** Ítems de repaso que la lección agrega ("nota:C"). */

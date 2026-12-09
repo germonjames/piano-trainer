@@ -1,0 +1,126 @@
+{
+  "id": "L21",
+  "dia": 12,
+  "fase": 1,
+  "titulo": "Escala mayor (T T S T T T S)",
+  "minutos": 5,
+  "intro": {
+    "texto": "La escala mayor son 8 notas desde la tónica, con este patrón: tono, tono, semitono, tono, tono, tono, semitono. Desde Do salen solo blancas. Desde Sol, la séptima es negra: Fa♯.",
+    "ejemplo": {
+      "notas": [
+        "C4",
+        "D4",
+        "E4",
+        "F4",
+        "G4",
+        "A4",
+        "B4",
+        "C5"
+      ],
+      "bpm": 120
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia",
+      "tipo": "escala",
+      "consigna": "Tocá la escala: sus teclas están marcadas",
+      "objetivos": [
+        "C",
+        "G"
+      ],
+      "escalas": [
+        {
+          "raiz": "C"
+        },
+        {
+          "raiz": "G"
+        }
+      ],
+      "rondas": 3,
+      "pistas": {
+        "*": "Tono: salteás una tecla. Semitono: la de al lado. Tono, tono, semitono, tono, tono, tono, semitono."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "do-sol",
+      "tipo": "escala",
+      "consigna": "Tocá la escala, de a una tecla",
+      "objetivos": [
+        "C",
+        "G"
+      ],
+      "escalas": [
+        {
+          "raiz": "C"
+        },
+        {
+          "raiz": "G"
+        }
+      ],
+      "rondas": 3,
+      "pistas": {
+        "*": "Tono: salteás una tecla. Semitono: la de al lado. Tono, tono, semitono, tono, tono, tono, semitono."
+      }
+    },
+    {
+      "id": "re-fa",
+      "tipo": "escala",
+      "consigna": "Tocá la escala, de a una tecla",
+      "objetivos": [
+        "D",
+        "F"
+      ],
+      "escalas": [
+        {
+          "raiz": "D"
+        },
+        {
+          "raiz": "F"
+        }
+      ],
+      "rondas": 4,
+      "pistas": {
+        "*": "Tono: salteás una tecla. Semitono: la de al lado. Tono, tono, semitono, tono, tono, tono, semitono."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Tocá la escala, de a una tecla",
+      "objetivos": [
+        "C",
+        "G",
+        "D",
+        "F"
+      ],
+      "escalas": [
+        {
+          "raiz": "C"
+        },
+        {
+          "raiz": "G"
+        },
+        {
+          "raiz": "D"
+        },
+        {
+          "raiz": "F"
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Tono: salteás una tecla. Semitono: la de al lado. Tono, tono, semitono, tono, tono, tono, semitono."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 14,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "escala:mayor"
+  ]
+}

@@ -19,6 +19,21 @@ function claseDeNombre(nombre: string): number | null {
 async function correctas(page: Page): Promise<number[]> {
   const teclas = await page.locator('.tecla[data-midi]').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.midi)))
   const yaOk = await page.locator('.tecla.ok').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.midi)))
+  const caja = page.locator('.pedido')
+  const datos = (await caja.count()) ? await caja.evaluate((e) => ({ ...(e as HTMLElement).dataset })).catch(() => ({}) as Record<string, string>) : {}
+  if (datos.siguiente) return [Number(datos.siguiente)]
+  if (datos.faltan !== undefined) {
+    // acorde: la de abajo primero (si es inversión) y las demás arriba de la primera tocada
+    const faltan = datos.faltan.split(',').filter(Boolean).map((c) => CLASES.indexOf(c))
+    const primera = yaOk.length ? Math.min(...yaOk) : null
+    const bajo = datos.bajo ? CLASES.indexOf(datos.bajo) : null
+    if (primera === null) {
+      const inicio = bajo ?? faltan[0]
+      const base = teclas.find((m) => m % 12 === inicio && faltan.every((c) => c === inicio || teclas.some((x) => x > m && x % 12 === c)))
+      return base === undefined ? [] : [base]
+    }
+    return faltan.map((c) => teclas.find((x) => x > primera && x % 12 === c)!).filter((x) => x !== undefined)
+  }
   const pent = page.locator('.pedido .pentagrama')
   const escrita = (await pent.count()) ? await pent.getAttribute('data-nota', { timeout: 100 }).catch(() => null) : null
   if (escrita !== null) return teclas.filter((m) => m % 12 === Number(escrita) % 12 && !yaOk.includes(m))
@@ -63,6 +78,12 @@ async function jugarHastaResumen(page: Page) {
     }
     if (await page.getByRole('button', { name: 'Empezar', exact: true }).isVisible()) {
       await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+      continue
+    }
+    const respuesta = await page.locator('.pedido[data-respuesta]').getAttribute('data-respuesta', { timeout: 100 }).catch(() => null)
+    if (respuesta) {
+      await page.getByRole('button', { name: new RegExp(`^${respuesta.replace(/[-]/g, '\\-')}`) }).click({ timeout: 1500 }).catch(() => {})
+      await page.waitForTimeout(700)
       continue
     }
     const ok = await correctas(page)
@@ -254,7 +275,7 @@ async function abrirDia(page: Page, dia: number, lecciones: Record<string, { cum
   await page.evaluate(
     async ([dia, lecciones]) => {
       const dias: Record<number, string> = {}
-      for (let d = 1; d < (dia as number); d++) dias[d] = `2026-12-0${d}`
+      for (let d = 1; d < (dia as number); d++) dias[d] = `2026-12-${String(d).padStart(2, "0")}`
       const prog = { version: 1, ajustes: { tema: 'auto', silencio: true, nombres: 'auto' }, lecciones, dias, adelantos: {}, sesiones: {}, fechasMeta: [], items: {}, intentos: [], insignias: {}, puntos: 0 }
       await new Promise((res) => {
         const r = indexedDB.open('piano-trainer', 1)
@@ -443,6 +464,26 @@ test('si hay dos gists de la app, al conectar se usa el más viejo y se suma lo 
   await p.getByRole('button', { name: 'Volver' }).click()
   await expect(p.locator('.puntos-sesion i.hecha')).toHaveCount(1)
   await ctx.close()
+})
+
+test('semana 2: acordes, inversiones, escalas, grados, progresiones y oído llegan a la meta', async ({ page }) => {
+  test.setTimeout(420_000)
+  const casos: [number, Record<string, { cumplidaEn: string }>, string][] = [
+    [8, {}, 'Acorde mayor (4 + 3 semitonos)'],
+    [8, { L13: { cumplidaEn: '2026-12-20' } }, 'Oído: mayor contra menor'],
+    [11, { L19: { cumplidaEn: '2026-12-20' } }, 'Inversiones: raíz, primera y segunda'],
+    [12, {}, 'Escala mayor (T T S T T T S)'],
+    [12, { L21: { cumplidaEn: '2026-12-20' } }, 'Los acordes de Do mayor por grado'],
+    [13, {}, 'Progresión I-V-vi-IV en 3 tonalidades'],
+    [13, { L23: { cumplidaEn: '2026-12-20' } }, 'Oído: reconocer la progresión'],
+  ]
+  for (const [dia, lecciones, titulo] of casos) {
+    await abrirDia(page, dia, lecciones)
+    await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
+    await expect(page.getByRole('heading', { name: titulo })).toBeVisible()
+    await jugarHastaResumen(page)
+    await expect(page.locator('.veredicto h2'), titulo).toHaveText('Meta cumplida')
+  }
 })
 
 test('ayuda: muestra la diferencia de la clave sin dar la respuesta y queda contada en el resumen', async ({ page }) => {

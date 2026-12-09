@@ -1,0 +1,215 @@
+{
+  "id": "L20",
+  "dia": 11,
+  "fase": 1,
+  "titulo": "Inversiones: raíz, primera y segunda",
+  "minutos": 5,
+  "intro": {
+    "texto": "Un acorde se puede tocar con otra nota abajo. En raíz, abajo va la raíz: Do Mi Sol. En primera inversión, abajo va la del medio: Mi Sol Do. En segunda, la de arriba: Sol Do Mi. Son las mismas tres notas.",
+    "ejemplo": {
+      "notas": [
+        "C4+E4+G4",
+        "E4+G4+C5",
+        "G4+C5+E5"
+      ],
+      "bpm": 45
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia-primera",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde: sus notas están marcadas",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 1
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Tocá primero la nota que va abajo y después las otras dos, a su derecha."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "guia-segunda",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde: sus notas están marcadas",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 2
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 2
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 2
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Tocá primero la nota que va abajo y después las otras dos, a su derecha."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "practica",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C",
+        "F",
+        "G"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 2
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 2
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 2
+        }
+      ],
+      "rondas": 8,
+      "pistas": {
+        "*": "Tocá primero la nota que va abajo y después las otras dos, a su derecha."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C",
+        "D",
+        "F",
+        "G"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 0
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 0
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 0
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor",
+          "inversion": 0
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 2
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 2
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 2
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor",
+          "inversion": 2
+        }
+      ],
+      "rondas": 12,
+      "pistas": {
+        "*": "Tocá primero la nota que va abajo y después las otras dos, a su derecha."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 7,
+    "maxErrores": 3
+  },
+  "introduce": [
+    "acorde:inversiones"
+  ]
+}

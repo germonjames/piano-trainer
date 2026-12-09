@@ -105,3 +105,24 @@ export function blancasEntre(desde: number, hasta: number): number[] {
   for (let m = desde; m <= hasta; m++) if (!esNegra(m)) out.push(m)
   return out
 }
+
+const ESCALA_MAYOR = [0, 2, 4, 5, 7, 9, 11]
+const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII']
+
+/** Las 8 teclas de la escala mayor desde una tónica: tono, tono, semitono, tono, tono, tono, semitono. */
+export function escalaMayor(tonica: number): number[] {
+  return [...ESCALA_MAYOR.map((s) => tonica + s), tonica + 12]
+}
+
+/** Acorde de un grado ("V", "vi") en una tonalidad mayor. Mayúscula: mayor; minúscula: menor. */
+export function acordeDeGrado(grado: string, tonalidad: string): { raiz: Clase; calidad: Calidad } {
+  const i = ROMANOS.indexOf(grado.toUpperCase())
+  const t = normalizarClase(tonalidad)
+  if (i < 0 || !t) throw new Error(`Grado inválido: ${grado} en ${tonalidad}`)
+  return { raiz: CLASES[(CLASES.indexOf(t) + ESCALA_MAYOR[i]) % 12], calidad: grado === grado.toUpperCase() ? 'mayor' : 'menor' }
+}
+
+/** Nota de abajo según la inversión: 0 raíz, 1 la tercera, 2 la quinta. */
+export function bajoDeInversion(raiz: string, calidad: Calidad, inversion: 0 | 1 | 2): Clase {
+  return acorde(raiz, calidad)[inversion]
+}

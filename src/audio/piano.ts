@@ -119,6 +119,13 @@ export function tocarSecuencia(midis: number[], bpm: number) {
   return midis.length * paso * 1000
 }
 
+/** Pasos seguidos; cada paso puede ser una nota o varias juntas (un acorde). */
+export function tocarPasos(pasos: number[][], bpm: number) {
+  const paso = 60 / bpm
+  pasos.forEach((g, i) => g.forEach((m) => tocarNota(m, { cuando: i * paso, duracion: paso * 1.2 })))
+  return pasos.length * paso * 1000
+}
+
 /** Sonido corto de acierto: la nota y su octava suave. */
 export function sonidoAcierto(midi: number) {
   tocarNota(midi, { duracion: 0.9 })

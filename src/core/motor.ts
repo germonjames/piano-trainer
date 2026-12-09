@@ -1,6 +1,6 @@
 // Motor de ejercicios: genera rondas, evalúa cada tecla y junta el resultado.
-import { blancasEntre, claseDe, esNegra, notaAMidi, normalizarClase, ventanaTeclas, type Clase } from './teoria'
-import type { Intervalo, Meta, Paso } from './tipos'
+import { acorde as notasAcorde, acordeDeGrado, blancasEntre, claseDe, escalaMayor, esNegra, notaAMidi, normalizarClase, ventanaTeclas, type Calidad, type Clase } from './teoria'
+import type { AcordePedido, Intervalo, Meta, OpcionOido, Paso } from './tipos'
 
 export type Rng = () => number
 
@@ -32,6 +32,15 @@ export interface Ronda {
   referencia?: number
   intervalo?: string
   exacta?: number[]
+  /** Acorde a armar: sus clases, las que faltan y la nota de abajo si es una inversión. */
+  acorde?: { raiz: Clase; calidad: Calidad; inversion: 0 | 1 | 2; grado?: string; tonalidad?: Clase; clases: Clase[]; bajo?: Clase }
+  faltan?: Clase[]
+  /** Primera tecla tocada del acorde (las demás van arriba en una inversión). */
+  primera?: number
+  /** Escala mayor: tónica. Las teclas van en `exacta`, en orden. */
+  escala?: Clase
+  /** Oído: qué suena (pasos, cada uno con sus notas juntas), la respuesta y las opciones. */
+  oido?: { sonido: number[][]; respuesta: string; opciones: string[] }
 }
 
 export interface ErrorDetalle {
@@ -123,12 +132,24 @@ export class Ejercicio {
     const r = this.ronda
     const esEncontrar = this.paso.tipo === 'encontrar-notas'
 
-    if (r.exacta ? !r.exacta.includes(midi) : !r.aceptar.includes(c)) {
-      this.res.errores++
-      this.res.erroresDetalle.push({ pedido: r.clase, tocado: c })
-      this.errorEnRonda = true
-      return { tipo: 'error', midi, pista: this.pista(r.clase), rondaCompleta: false, terminado: false }
+    if (r.acorde) {
+      const a = r.acorde
+      const fueraDeOrden = r.primera === undefined ? a.bajo !== undefined && c !== a.bajo : a.bajo !== undefined && midi <= r.primera
+      if (!a.clases.includes(c) || fueraDeOrden) return this.fallar(midi, a.raiz, c)
+      if (!r.faltan!.includes(c)) return { tipo: 'repetida', midi, rondaCompleta: false, terminado: false }
+      r.faltan = r.faltan!.filter((x) => x !== c)
+      if (r.primera === undefined) r.primera = midi
+      if (r.faltan.length) return { tipo: 'parcial', midi, rondaCompleta: false, terminado: false }
+      return this.completar(r, ahora, midi)
     }
+    if (r.escala) {
+      if (midi !== r.exacta![0]) return this.fallar(midi, claseDe(r.exacta![0]), c)
+      r.exacta = r.exacta!.slice(1)
+      if (r.exacta.length) return { tipo: 'parcial', midi, rondaCompleta: false, terminado: false }
+      return this.completar(r, ahora, midi)
+    }
+
+    if (r.exacta ? !r.exacta.includes(midi) : !r.aceptar.includes(c)) return this.fallar(midi, r.clase, c)
 
     if (esEncontrar) {
       if (!r.pendientes.includes(midi)) return { tipo: 'repetida', midi, rondaCompleta: false, terminado: false }
@@ -136,10 +157,36 @@ export class Ejercicio {
       if (r.pendientes.length) return { tipo: 'parcial', midi, rondaCompleta: false, terminado: false }
     }
 
+    return this.completar(r, ahora, midi)
+  }
+
+  /** Oído: elegir una de las opciones. */
+  elegir(opcion: string, ahora: number): Evento {
+    if (this.terminado) return { tipo: 'repetida', midi: -1, rondaCompleta: false, terminado: true }
+    if (this.inicio === null) this.iniciarRonda(ahora)
+    const r = this.ronda
+    if (!r.oido) throw new Error('Este paso no es de oído')
+    if (opcion !== r.oido.respuesta) {
+      this.res.errores++
+      this.errorEnRonda = true
+      return { tipo: 'error', midi: -1, pista: this.pista(r.clase), rondaCompleta: false, terminado: false }
+    }
+    return this.completar(r, ahora, -1)
+  }
+
+  private fallar(midi: number, pedido: Clase, tocado: Clase): Evento {
+    this.res.errores++
+    this.res.erroresDetalle.push({ pedido, tocado })
+    this.errorEnRonda = true
+    return { tipo: 'error', midi, pista: this.pista(pedido), rondaCompleta: false, terminado: false }
+  }
+
+  private completar(r: Ronda, ahora: number, midi: number): Evento {
     const t = ahora - this.inicioRonda
     this.res.aciertos++
     this.res.tiemposMs.push(t)
-    if (!this.paso.intervalos) this.res.porClase.push({ clase: r.clase, tiempoMs: t, conError: this.errorEnRonda, conAyuda: this.ayudaEnRonda })
+    // solo las rondas de una nota suman al repaso de notas
+    if (!this.paso.intervalos && !r.acorde && !r.escala && !r.oido) this.res.porClase.push({ clase: r.clase, tiempoMs: t, conError: this.errorEnRonda, conAyuda: this.ayudaEnRonda })
     this.indice++
     this.fin = ahora
     const terminado = this.terminado
@@ -181,6 +228,9 @@ export class Ejercicio {
     const azar = <T,>(xs: T[]) => xs[Math.floor(rng() * xs.length)]
     const otraQue = <T,>(xs: T[], igual: (x: T) => boolean) => (xs.length > 1 ? xs.filter((x) => !igual(x)) : xs)
     if (this.paso.intervalos) return this.rondaIntervalo(anterior, mantener)
+    if (this.paso.acordes) return this.rondaAcorde(anterior, mantener)
+    if (this.paso.escalas) return this.rondaEscala(anterior, mantener)
+    if (this.paso.oido) return this.rondaOido(anterior, mantener)
 
     // Si el paso acepta varias clases como una sola respuesta (ej. "una negra del grupo de 2"), es una sola ronda con todas.
     const grupo = !!this.paso.textoObjetivo
@@ -219,6 +269,79 @@ export class Ejercicio {
     return ventanaTeclas(inicio, this.opc.blancas)
   }
 
+  private rondaAcorde(anterior: Ronda | null, mantener?: Ronda): Ronda {
+    const lista = this.paso.acordes!
+    const igual = (x: AcordePedido, a: NonNullable<Ronda['acorde']>) => {
+      const r = resolverAcorde(x)
+      return r.raiz === a.raiz && r.calidad === a.calidad && r.inversion === a.inversion
+    }
+    let pedido: AcordePedido
+    if (this.paso.secuencia) pedido = lista[this.indice % lista.length]
+    else if (mantener?.acorde) pedido = lista.find((x) => igual(x, mantener.acorde!))!
+    else {
+      const ant = anterior?.acorde
+      const opciones = ant && lista.length > 1 ? lista.filter((x) => !igual(x, ant)) : lista
+      pedido = opciones[Math.floor(this.opc.rng() * opciones.length)]
+    }
+    const acorde = resolverAcorde(pedido)
+    // ventana donde entra el acorde completo arriba de alguna nota de abajo
+    const candidatos = this.inicios()
+    const primero = Math.floor(this.opc.rng() * candidatos.length)
+    let ventana = ventanaTeclas(candidatos[primero], this.opc.blancas)
+    for (let k = 0; k < candidatos.length; k++) {
+      const v = ventanaTeclas(candidatos[(primero + k) % candidatos.length], this.opc.blancas)
+      const bajo = acorde.bajo ?? acorde.raiz
+      const entra = v.some((m) => claseDe(m) === bajo && acorde.clases.every((c) => v.some((x) => x > m && claseDe(x) === c) || c === bajo))
+      if (entra && (!anterior || candidatos.length === 1 || v[0] !== anterior.ventana[0])) {
+        ventana = v
+        break
+      }
+    }
+    return { aceptar: acorde.clases, ventana, pendientes: [], clase: acorde.raiz, acorde, faltan: [...acorde.clases] }
+  }
+
+  private rondaEscala(anterior: Ronda | null, mantener?: Ronda): Ronda {
+    const lista = this.paso.escalas!.map((e) => clase(e.raiz))
+    const opciones = anterior?.escala && lista.length > 1 ? lista.filter((x) => x !== anterior.escala) : lista
+    const raiz = mantener?.escala ?? opciones[Math.floor(this.opc.rng() * opciones.length)]
+    const candidatos = this.inicios()
+    const primero = Math.floor(this.opc.rng() * candidatos.length)
+    for (let k = 0; k < candidatos.length; k++) {
+      const ventana = ventanaTeclas(candidatos[(primero + k) % candidatos.length], this.opc.blancas)
+      const tonicas = ventana.filter((m) => claseDe(m) === raiz && ventana.includes(m + 12))
+      if (!tonicas.length) continue
+      const referencia = tonicas[0]
+      return { aceptar: [raiz], ventana, pendientes: [], clase: raiz, escala: raiz, referencia, exacta: escalaMayor(referencia).slice(1) }
+    }
+    throw new Error(`Paso ${this.paso.id}: la escala de ${raiz} no entra en el teclado`)
+  }
+
+  private rondaOido(anterior: Ronda | null, mantener?: Ronda): Ronda {
+    if (mantener?.oido) return mantener
+    const { rng } = this.opc
+    const opciones = this.paso.oido!.opciones
+    const op: OpcionOido = opciones[Math.floor(rng() * opciones.length)]
+    const raices = anterior && this.pool.length > 1 ? this.pool.filter((x) => x !== anterior.clase) : this.pool
+    const raiz = raices[Math.floor(rng() * raices.length)]
+    let sonido: number[][]
+    if (op.acorde) {
+      const base = 60 + CLASES_IDX(raiz)
+      const s = op.acorde === 'mayor' ? [0, 4, 7] : [0, 3, 7]
+      sonido = [s.map((x) => base + x)]
+    } else if (op.semitonos) {
+      const base = 60 + CLASES_IDX(raiz)
+      sonido = [[base], [base + op.semitonos[Math.floor(rng() * op.semitonos.length)]]]
+    } else {
+      const tonica = PROGRESION_BASE + CLASES_IDX(raiz)
+      sonido = op.grados!.map((g) => {
+        const a = acordeDeGrado(g, raiz)
+        const r = tonica + ((CLASES_IDX(a.raiz) - CLASES_IDX(raiz) + 12) % 12)
+        return (a.calidad === 'mayor' ? [0, 4, 7] : [0, 3, 7]).map((x) => r + x)
+      })
+    }
+    return { aceptar: [], ventana: [], pendientes: [], clase: raiz, oido: { sonido, respuesta: op.nombre, opciones: opciones.map((o) => o.nombre) } }
+  }
+
   private rondaIntervalo(anterior: Ronda | null, mantener?: Ronda): Ronda {
     const { rng } = this.opc
     const lista = this.paso.intervalos!
@@ -240,6 +363,23 @@ export class Ejercicio {
   }
 }
 
+export const PROGRESION_BASE = 48 // tónica de las progresiones de oído: octava 3
+
+/** Acorde pedido resuelto a raíz, calidad y notas. */
+export function resolverAcorde(a: AcordePedido): NonNullable<Ronda['acorde']> {
+  const { raiz, calidad } = a.grado ? acordeDeGrado(a.grado, a.tonalidad!) : { raiz: clase(a.raiz!), calidad: a.calidad! as Calidad }
+  const clases = notasAcorde(raiz, calidad)
+  const inversion = a.inversion ?? 0
+  return {
+    raiz,
+    calidad,
+    inversion,
+    clases,
+    ...(a.grado ? { grado: a.grado, tonalidad: clase(a.tonalidad!) } : {}),
+    ...(a.inversion !== undefined ? { bajo: clases[inversion] } : {}),
+  }
+}
+
 /** Tecla a la que llega un intervalo. Por grados, solo desde blancas. */
 function destino(desde: number, iv: Intervalo): number | null {
   if (iv.semitonos !== undefined) return desde + iv.semitonos
@@ -252,6 +392,8 @@ function destino(desde: number, iv: Intervalo): number | null {
   }
   return m
 }
+
+const CLASES_IDX = (c: Clase) => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].indexOf(c)
 
 function clase(x: string): Clase {
   const c = normalizarClase(x)

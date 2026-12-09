@@ -1,0 +1,187 @@
+{
+  "id": "L23",
+  "dia": 13,
+  "fase": 1,
+  "titulo": "Progresión I-V-vi-IV en 3 tonalidades",
+  "minutos": 5,
+  "intro": {
+    "texto": "La progresión I, V, vi, IV está en cientos de canciones. En Do mayor: Do, Sol, La menor, Fa. En Sol mayor: Sol, Re, Mi menor, Do. En Re mayor: Re, La, Si menor, Sol. Se toca en ese orden.",
+    "ejemplo": {
+      "notas": [
+        "C4+E4+G4",
+        "G3+B3+D4",
+        "A3+C4+E4",
+        "F3+A3+C4"
+      ],
+      "bpm": 50
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia-do",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde: sus notas están marcadas",
+      "objetivos": [
+        "C"
+      ],
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "C"
+        }
+      ],
+      "rondas": 4,
+      "pistas": {
+        "*": "Contá en la escala desde la tónica. Mayúscula: mayor. Minúscula: menor."
+      },
+      "secuencia": true,
+      "mostrarNombre": true
+    },
+    {
+      "id": "do",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C"
+      ],
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "C"
+        }
+      ],
+      "rondas": 4,
+      "pistas": {
+        "*": "Contá en la escala desde la tónica. Mayúscula: mayor. Minúscula: menor."
+      },
+      "secuencia": true
+    },
+    {
+      "id": "guia-sol",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde: sus notas están marcadas",
+      "objetivos": [
+        "G"
+      ],
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "G"
+        }
+      ],
+      "rondas": 4,
+      "pistas": {
+        "*": "Contá en la escala desde la tónica. Mayúscula: mayor. Minúscula: menor."
+      },
+      "secuencia": true,
+      "mostrarNombre": true
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C",
+        "D",
+        "G"
+      ],
+      "acordes": [
+        {
+          "grado": "I",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "C"
+        },
+        {
+          "grado": "I",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "G"
+        },
+        {
+          "grado": "I",
+          "tonalidad": "D"
+        },
+        {
+          "grado": "V",
+          "tonalidad": "D"
+        },
+        {
+          "grado": "vi",
+          "tonalidad": "D"
+        },
+        {
+          "grado": "IV",
+          "tonalidad": "D"
+        }
+      ],
+      "rondas": 12,
+      "pistas": {
+        "*": "Contá en la escala desde la tónica. Mayúscula: mayor. Minúscula: menor."
+      },
+      "secuencia": true
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 8,
+    "maxErrores": 3
+  },
+  "introduce": []
+}
