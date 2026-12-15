@@ -9,6 +9,7 @@ import { cargarConfig, conectar, guardarConfig, mensajeDeError, sincronizar, typ
 import { AjustesPantalla } from './screens/Ajustes'
 import { Inicio } from './screens/Inicio'
 import { Sesion } from './screens/Sesion'
+import { useRecordatorio } from './ui/Recordatorio'
 
 export type Ruta = { a: 'inicio' } | { a: 'ajustes' } | { a: 'sesion'; dia: number; id: number }
 
@@ -111,6 +112,8 @@ export function App() {
       removeEventListener('online', online)
     }
   }, [])
+
+  useRecordatorio(progreso?.fechasMeta)
 
   useEffect(() => {
     if (!progreso) return

@@ -51,3 +51,27 @@ export async function leerArchivo(f: File): Promise<Progreso | string> {
     return 'No pude leer el archivo. Tiene que ser el .json que exporta la app.'
   }
 }
+
+/** Lo que el service worker necesita para el recordatorio diario (ver public/recordatorio-sw.js). */
+export interface DatosRecordatorio {
+  activo: boolean
+  hora: number
+  fechasMeta: string[]
+  ultimoAviso?: string
+}
+
+export async function leerRecordatorio(): Promise<DatosRecordatorio | undefined> {
+  try {
+    return await (await db()).get('estado', 'recordatorio')
+  } catch {
+    return undefined
+  }
+}
+
+export async function guardarRecordatorio(r: DatosRecordatorio): Promise<void> {
+  try {
+    await (await db()).put('estado', r, 'recordatorio')
+  } catch {
+    /* sin IndexedDB no hay recordatorio en segundo plano */
+  }
+}

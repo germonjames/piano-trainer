@@ -668,3 +668,75 @@ test('canción propia: se escriben los acordes, se avisa lo que no se entiende y
   await page.getByRole('button', { name: /^Empezar: 4 clics/ }).click()
   await expect(page.locator('.cuenta-texto')).toHaveText(/Preparate|[1-4]/)
 })
+
+async function sembrarRacha(page: Page, hoy: string, fechasMeta: string[]) {
+  await page.goto(`./?hoy=${hoy}`)
+  await page.evaluate(async (fechasMeta) => {
+    const prog = { version: 1, ajustes: { tema: 'auto', silencio: true, nombres: 'auto' }, lecciones: {}, dias: {}, adelantos: {}, sesiones: {}, fechasMeta, items: {}, intentos: [], insignias: {}, puntos: 0 }
+    await new Promise((res) => {
+      const r = indexedDB.open('piano-trainer', 1)
+      r.onupgradeneeded = () => r.result.createObjectStore('estado')
+      r.onsuccess = () => {
+        const tx = r.result.transaction('estado', 'readwrite')
+        tx.objectStore('estado').put(prog, 'progreso')
+        tx.oncomplete = res
+      }
+    })
+  }, fechasMeta)
+  await page.reload()
+}
+
+test('racha en peligro: avisa cuánto falta y qué pasa si no practicás', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2027, 0, 11, 1, 0))
+  await sembrarRacha(page, '2027-01-10', ['2027-01-08', '2027-01-09'])
+  const tarjeta = page.getByRole('status', { name: 'Racha en peligro' })
+  await expect(tarjeta).toContainText('Tu racha de 2 días está en peligro')
+  await expect(tarjeta).toContainText('Quedan 3 h 0 min')
+  await expect(tarjeta).toContainText('día de gracia')
+  await expect(tarjeta).toHaveClass(/urgente/)
+
+  // con la meta de hoy cumplida, no aparece
+  await sembrarRacha(page, '2027-01-10', ['2027-01-09', '2027-01-10'])
+  await expect(page.locator('.racha-chip')).toHaveText('2')
+  await expect(page.locator('.racha-peligro')).toHaveCount(0)
+
+  // gracia ya usada esta semana (martes 5): si no practica, vuelve a 0
+  await sembrarRacha(page, '2027-01-07', ['2027-01-03', '2027-01-04', '2027-01-06'])
+  await expect(page.locator('.racha-peligro')).toContainText('la racha vuelve a 0')
+})
+
+test('recordatorio diario: se activa con permiso, elige la hora y baja el evento de calendario', async ({ page, context }) => {
+  await context.grantPermissions(['notifications'])
+  await sembrarRacha(page, '2027-01-10', ['2027-01-09'])
+  await page.getByRole('button', { name: 'Ajustes' }).click()
+  const seccion = page.getByRole('region', { name: 'Recordatorio diario' })
+  await seccion.getByRole('combobox').selectOption({ label: '21:30' })
+  await seccion.getByRole('checkbox', { name: 'Avisarme si todavía no practiqué' }).check()
+  await expect(seccion.locator('.estado-recordatorio')).toContainText('21:30')
+  await expect(seccion.getByRole('button', { name: 'Probar aviso' })).toBeVisible()
+  // lo que lee el service worker con la app cerrada
+  const guardado = await page.evaluate(
+    () =>
+      new Promise((res) => {
+        const r = indexedDB.open('piano-trainer')
+        r.onsuccess = () => {
+          const g = r.result.transaction('estado').objectStore('estado').get('recordatorio')
+          g.onsuccess = () => res(g.result)
+        }
+      }),
+  )
+  expect(guardado).toMatchObject({ activo: true, hora: 21 * 60 + 30, fechasMeta: ['2027-01-09'] })
+
+  const descarga = page.waitForEvent('download')
+  await seccion.getByRole('button', { name: 'Agregar al calendario' }).click()
+  const d = await descarga
+  expect(d.suggestedFilename()).toBe('practicar-piano.ics')
+  const texto = await (await import('node:fs/promises')).readFile(await d.path(), 'utf8')
+  expect(texto).toContain('RRULE:FREQ=DAILY')
+  expect(texto).toMatch(/DTSTART:\d{8}T213000/)
+
+  // se conserva al volver a abrir
+  await page.reload()
+  await page.getByRole('button', { name: 'Ajustes' }).click()
+  await expect(seccion.getByRole('checkbox')).toBeChecked()
+})

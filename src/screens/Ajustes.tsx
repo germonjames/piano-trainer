@@ -4,6 +4,7 @@ import type { Ajustes, Progreso } from '../core/progreso'
 import { comoTexto, exportar, leerArchivo, leerTexto } from '../store/db'
 import { Atras } from '../ui/Iconos'
 import { TecladoMidi } from '../ui/TecladoMidi'
+import { AjustesRecordatorio } from '../ui/Recordatorio'
 import { primario } from '../ui/textos'
 
 function Opciones<T extends string>({ valor, opciones, onCambio, etiqueta }: { valor: T; opciones: [T, string][]; onCambio: (v: T) => void; etiqueta: string }) {
@@ -101,6 +102,13 @@ export function AjustesPantalla({ progreso, actualizar, ir, hoy, sync }: Ctx) {
         <p class="suave" style={{ marginTop: '8px', fontSize: '15px' }}>
           Si no escuchás nada en el iPhone, sacá el modo silencio del costado del teléfono.
         </p>
+      </section>
+
+      <section aria-labelledby="recordatorio-titulo">
+        <h2 id="recordatorio-titulo" style={{ fontSize: '20px', marginBottom: '8px' }}>
+          Recordatorio diario
+        </h2>
+        <AjustesRecordatorio />
       </section>
 
       <section aria-labelledby="midi-titulo">

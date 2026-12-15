@@ -7,6 +7,7 @@ import { calcularRacha } from '../core/racha'
 import { prepararAudio } from '../audio/piano'
 import { Ajustes, Candado, Check, Llama, Repetir } from '../ui/Iconos'
 import { useMidi } from '../ui/TecladoMidi'
+import { RachaEnPeligro } from '../ui/Recordatorio'
 import { POR_FASE, Trofeo } from '../ui/ilustraciones'
 import { FASES, METAS_FASE, fechaCorta, plural, segundos } from '../ui/textos'
 
@@ -154,6 +155,7 @@ export function Inicio({ progreso, hoy, ir, actualizar }: Ctx) {
       </div>
 
       <footer class="hoy-panel" aria-label="Hoy">
+        {escrita && <RachaEnPeligro fechasMeta={progreso.fechasMeta} hoy={hoy} />}
         <div class="fila" style={{ justifyContent: 'space-between' }}>
           <div>
             <b>Día {dia.dia}</b>{' '}
