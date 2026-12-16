@@ -10,37 +10,99 @@ const buffers = new Map<number, AudioBuffer>()
 let carga: Promise<void> | null = null
 let silencio = false
 
-function contexto(): AudioContext {
-  if (!ctx) {
-    // En iPhone, "playback" hace que suene aunque el interruptor de silencio esté activado (Safari 16.4+).
-    const nav = navigator as Navigator & { audioSession?: { type: string } }
-    if (nav.audioSession) {
-      try {
-        nav.audioSession.type = 'playback'
-      } catch {
-        /* sin soporte */
-      }
+// Para notar un contexto trabado: el reloj del audio tiene que avanzar con el reloj de la página.
+let ultimo: { reloj: number; t: number } | null = null
+let despertando = 0
+let creado = 0
+
+function crear(): AudioContext {
+  const viejo = ctx
+  // En iPhone, "playback" hace que suene aunque el interruptor de silencio esté activado (Safari 16.4+).
+  const nav = navigator as Navigator & { audioSession?: { type: string } }
+  if (nav.audioSession) {
+    try {
+      nav.audioSession.type = 'playback'
+    } catch {
+      /* sin soporte */
     }
-    ctx = new AudioContext({ latencyHint: 'interactive' })
-    salida = ctx.createGain()
-    salida.gain.value = 0.9
-    salida.connect(ctx.destination)
   }
+  ctx = new AudioContext({ latencyHint: 'interactive' })
+  salida = ctx.createGain()
+  salida.gain.value = 0.9
+  salida.connect(ctx.destination)
+  creado = performance.now()
+  despertando = 0
+  ultimo = null
+  if (ctx.state !== 'running') void ctx.resume().catch(() => {})
+  if (viejo && viejo.state !== 'closed') void viejo.close().catch(() => {})
   return ctx
 }
 
-/** Carga las muestras. Llamar después de un toque del usuario. */
+/**
+ * El contexto de audio, listo para sonar. Si quedó dormido lo despierta y, si no se despierta o quedó
+ * mudo (pasa en el celular después de bloquear la pantalla, una llamada o cambiar de app), lo reemplaza
+ * por uno nuevo. Las muestras ya cargadas sirven para el nuevo.
+ */
+function contexto(): AudioContext {
+  const ahora = performance.now()
+  const puedeReemplazar = ahora - creado > 2000
+  if (!ctx || ctx.state === 'closed') crear()
+  else if (ctx.state !== 'running') {
+    // "suspended" o "interrupted" (iPhone)
+    if (despertando && ahora - despertando > 600 && puedeReemplazar) crear()
+    else {
+      if (!despertando) despertando = ahora
+      const c = ctx
+      void c.resume().then(
+        () => {
+          if (c === ctx && c.state === 'running') despertando = 0
+        },
+        () => {},
+      )
+    }
+  } else {
+    despertando = 0
+    const pasoReloj = ultimo ? ahora - ultimo.reloj : 0
+    // corriendo, pero el reloj del audio casi no avanzó: está trabado aunque diga "running"
+    if (ultimo && pasoReloj > 1000 && (ctx.currentTime - ultimo.t) * 1000 < pasoReloj / 4 && puedeReemplazar) crear()
+  }
+  const c = ctx!
+  ultimo = c.state === 'running' ? { reloj: ahora, t: c.currentTime } : null
+  return c
+}
+
+/** Despierta el audio con cada toque: los navegadores solo lo dejan arrancar después de un gesto. */
+export function desbloquearConGestos() {
+  const despertar = () => {
+    if (ctx && ctx.state !== 'running') contexto()
+  }
+  for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) document.addEventListener(ev, despertar, { capture: true, passive: true })
+}
+
+async function cargarMuestras(c: AudioContext) {
+  const faltan = BASES.filter((m) => !buffers.has(m))
+  const r = await Promise.allSettled(
+    faltan.map(async (m) => {
+      const resp = await fetch(`${import.meta.env.BASE_URL}audio/${MUESTRAS[m]}.mp3`)
+      if (!resp.ok) throw new Error(`audio ${resp.status}`)
+      buffers.set(m, await c.decodeAudioData(await resp.arrayBuffer()))
+    }),
+  )
+  if (r.some((x) => x.status === 'rejected')) throw new Error('faltan muestras')
+}
+
+/** Carga las muestras. Llamar después de un toque del usuario. Si falla (sin conexión), reintenta la próxima vez. */
 export function prepararAudio(): Promise<void> {
   const c = contexto()
-  if (c.state === 'suspended') void c.resume()
-  carga ??= Promise.all(
-    BASES.map(async (m) => {
-      const r = await fetch(`${import.meta.env.BASE_URL}audio/${MUESTRAS[m]}.mp3`)
-      const buf = await c.decodeAudioData(await r.arrayBuffer())
-      buffers.set(m, buf)
-    }),
-  ).then(() => undefined)
+  carga ??= cargarMuestras(c).catch(() => {
+    carga = null
+  })
   return carga
+}
+
+/** Para Ajustes: cómo está el audio. */
+export function estadoAudio(): { estado: string; muestras: number; total: number } {
+  return { estado: ctx?.state ?? 'sin-iniciar', muestras: buffers.size, total: BASES.length }
 }
 
 export function setSilencio(v: boolean) {
@@ -51,8 +113,11 @@ export function estaListo() {
   return buffers.size === BASES.length
 }
 
-function cercana(midi: number): number {
-  return BASES.reduce((a, b) => (Math.abs(b - midi) < Math.abs(a - midi) ? b : a))
+/** La muestra cargada más cercana (si alguna no cargó, se usa la de al lado). */
+function cercana(midi: number): number | null {
+  let mejor: number | null = null
+  for (const b of buffers.keys()) if (mejor === null || Math.abs(b - midi) < Math.abs(mejor - midi)) mejor = b
+  return mejor
 }
 
 interface Opciones {
@@ -66,12 +131,16 @@ interface Opciones {
 export function tocarNota(midi: number, o: Opciones = {}) {
   if (silencio) return
   const c = contexto()
-  if (c.state === 'suspended') void c.resume()
+  if (!salida) return
   const base = cercana(midi)
-  const buf = buffers.get(base)
-  if (!buf || !salida) return
   const t = c.currentTime + (o.cuando ?? 0)
   const dur = o.duracion ?? 1.6
+  if (base === null) {
+    // las muestras todavía no llegaron: un tono sintetizado, para que nunca quede mudo
+    void prepararAudio()
+    return tonoDeRespaldo(midi, t, Math.min(dur, 1), o.volumen ?? 0.8)
+  }
+  const buf = buffers.get(base)!
   const src = c.createBufferSource()
   src.buffer = buf
   src.playbackRate.value = Math.pow(2, (midi - base) / 12)
@@ -94,6 +163,20 @@ export function tocarNota(midi: number, o: Opciones = {}) {
   g.connect(salida)
   src.start(t)
   src.stop(t + dur + 1)
+}
+
+function tonoDeRespaldo(midi: number, t: number, dur: number, vol: number) {
+  const c = contexto()
+  const o = c.createOscillator()
+  const g = c.createGain()
+  o.type = 'triangle'
+  o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12)
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.exponentialRampToValueAtTime(vol * 0.5, t + 0.01)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+  o.connect(g).connect(salida!)
+  o.start(t)
+  o.stop(t + dur + 0.05)
 }
 
 /** Golpe grave y corto que marca el error. */
@@ -134,7 +217,6 @@ export function sonidoAcierto(midi: number) {
 /** Clic del metrónomo en un momento de performance.now(). Suena aunque la app esté en silencio: con un teclado que tiene parlante, se silencian las notas pero el pulso hace falta. */
 function clic(cuandoMs: number, fuerte: boolean) {
   const c = contexto()
-  if (c.state === 'suspended') void c.resume()
   if (!salida) return
   const t = Math.max(c.currentTime, c.currentTime + (cuandoMs - performance.now()) / 1000)
   const o = c.createOscillator()

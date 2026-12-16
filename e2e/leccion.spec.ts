@@ -740,3 +740,13 @@ test('recordatorio diario: se activa con permiso, elige la hora y baja el evento
   await page.getByRole('button', { name: 'Ajustes' }).click()
   await expect(seccion.getByRole('checkbox')).toBeChecked()
 })
+
+test('probar sonido: carga el piano y dice qué revisar, o avisa si está en Silencio', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Ajustes' }).click()
+  await page.getByRole('button', { name: 'Probar sonido' }).click()
+  await expect(page.locator('.estado-sonido')).toContainText('Tiene que haber sonado Do, Mi, Sol')
+  await page.getByRole('button', { name: 'Silencio', exact: true }).click()
+  await page.getByRole('button', { name: 'Probar sonido' }).click()
+  await expect(page.locator('.estado-sonido')).toContainText('Está en Silencio')
+})

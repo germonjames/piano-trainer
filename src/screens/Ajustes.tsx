@@ -2,6 +2,7 @@ import { useRef, useState } from 'preact/hooks'
 import type { Ctx } from '../app'
 import type { Ajustes, Progreso } from '../core/progreso'
 import { comoTexto, exportar, leerArchivo, leerTexto } from '../store/db'
+import { estadoAudio, prepararAudio, tocarPasos } from '../audio/piano'
 import { Atras } from '../ui/Iconos'
 import { TecladoMidi } from '../ui/TecladoMidi'
 import { AjustesRecordatorio } from '../ui/Recordatorio'
@@ -99,9 +100,7 @@ export function AjustesPantalla({ progreso, actualizar, ir, hoy, sync }: Ctx) {
       <section>
         <h2 style={{ fontSize: '20px', marginBottom: '8px' }}>Sonido</h2>
         <Opciones etiqueta="Sonido" valor={a.silencio ? 'no' : 'si'} onCambio={(v) => set({ silencio: v === 'no' })} opciones={[['si', 'Con sonido'], ['no', 'Silencio']]} />
-        <p class="suave" style={{ marginTop: '8px', fontSize: '15px' }}>
-          Si no escuchás nada en el iPhone, sacá el modo silencio del costado del teléfono.
-        </p>
+        <ProbarSonido silencio={a.silencio} />
       </section>
 
       <section aria-labelledby="recordatorio-titulo">
@@ -262,5 +261,37 @@ export function AjustesPantalla({ progreso, actualizar, ir, hoy, sync }: Ctx) {
         </p>
       </section>
     </main>
+  )
+}
+
+function ProbarSonido({ silencio }: { silencio: boolean }) {
+  const [texto, setTexto] = useState('')
+  const probar = async () => {
+    if (silencio) return setTexto('Está en Silencio: elegí "Con sonido".')
+    await Promise.race([prepararAudio(), new Promise((r) => setTimeout(r, 4000))])
+    tocarPasos([[60], [64], [67], [60, 64, 67, 72]], 160)
+    const e = estadoAudio()
+    setTexto(
+      e.muestras < e.total
+        ? `Sonó un tono simple: el piano no terminó de cargar (${e.muestras} de ${e.total}). Revisá la conexión y probá de nuevo.`
+        : e.estado === 'running'
+          ? 'Tiene que haber sonado Do, Mi, Sol y el acorde. Si no lo escuchaste, subí el volumen multimedia del teléfono (no el del timbre) y revisá que no haya auriculares Bluetooth conectados a otro lado.'
+          : 'El navegador no dejó arrancar el audio. Tocá Probar sonido otra vez; si sigue, cerrá la app del todo y volvé a abrirla.',
+    )
+  }
+  return (
+    <div style={{ display: 'grid', gap: '8px', marginTop: '8px' }}>
+      <button class="boton2" onClick={() => void probar()}>
+        Probar sonido
+      </button>
+      {texto && (
+        <p role="status" class="suave estado-sonido" style={{ fontSize: '15px' }}>
+          {texto}
+        </p>
+      )}
+      <p class="suave" style={{ fontSize: '15px' }}>
+        En iPhone, si no escuchás nada, sacá el modo silencio del costado del teléfono.
+      </p>
+    </div>
   )
 }

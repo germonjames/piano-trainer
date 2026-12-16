@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { appSuenaConTeclado, midiPorDefecto, reconectarMidi } from './audio/midi'
-import { prepararAudio, setSilencio, tocarNota } from './audio/piano'
+import { desbloquearConGestos, prepararAudio, setSilencio, tocarNota } from './audio/piano'
 import { fechaLocal } from './core/fechas'
 import { fusionar } from './core/fusion'
 import type { Progreso } from './core/progreso'
@@ -133,6 +133,7 @@ export function App() {
       tocarNota(m.nota, { volumen: 0.3 + (0.6 * m.velocidad) / 127 })
     })
     reconectarMidi()
+    desbloquearConGestos()
   }, [])
 
   if (!progreso) return null
