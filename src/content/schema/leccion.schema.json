@@ -17,7 +17,7 @@
   "properties": {
     "id": {
       "type": "string",
-      "pattern": "^L\\d{2}$"
+      "pattern": "^L\\d{2}[a-z]?$"
     },
     "dia": {
       "type": "integer",

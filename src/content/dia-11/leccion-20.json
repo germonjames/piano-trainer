@@ -5,80 +5,69 @@
   "titulo": "Inversiones: raíz, primera y segunda",
   "minutos": 5,
   "intro": {
-    "texto": "Un acorde se puede tocar con otra nota abajo. En raíz, abajo va la raíz: Do Mi Sol. En primera inversión, abajo va la del medio: Mi Sol Do. En segunda, la de arriba: Sol Do Mi. Son las mismas tres notas.",
+    "texto": "Último paso: sumamos Re mayor (Re, Fa♯, La) y mezclamos todo, también sin inversión. Mismo pensamiento de siempre: las tres notas del acorde, empezando por la que dice abajo.",
     "ejemplo": {
       "notas": [
-        "C4+E4+G4",
-        "E4+G4+C5",
-        "G4+C5+E5"
+        "D4+F#4+A4",
+        "F#4+A4+D5",
+        "A3+D4+F#4"
       ],
       "bpm": 45
     }
   },
   "pasos": [
     {
-      "id": "guia-primera",
+      "id": "guia-re",
       "tipo": "construir-acorde",
       "consigna": "Armá el acorde: sus notas están marcadas",
       "objetivos": [
-        "C",
-        "F",
-        "G"
+        "D",
+        "F#",
+        "A"
       ],
       "acordes": [
         {
-          "raiz": "C",
+          "raiz": "D",
           "calidad": "mayor",
           "inversion": 1
         },
         {
-          "raiz": "F",
+          "raiz": "D",
           "calidad": "mayor",
-          "inversion": 1
-        },
-        {
-          "raiz": "G",
-          "calidad": "mayor",
-          "inversion": 1
+          "inversion": 2
         }
       ],
       "rondas": 6,
       "pistas": {
-        "*": "Tocá primero la nota que va abajo y después las otras dos, a su derecha."
+        "*": "Pensá las tres notas del acorde. Empezá por la que dice abajo y seguí hacia la derecha con las otras dos."
       },
       "mostrarNombre": true
     },
     {
-      "id": "guia-segunda",
+      "id": "re",
       "tipo": "construir-acorde",
-      "consigna": "Armá el acorde: sus notas están marcadas",
+      "consigna": "Armá el acorde",
       "objetivos": [
-        "C",
-        "F",
-        "G"
+        "D",
+        "F#",
+        "A"
       ],
       "acordes": [
         {
-          "raiz": "C",
+          "raiz": "D",
           "calidad": "mayor",
-          "inversion": 2
+          "inversion": 1
         },
         {
-          "raiz": "F",
-          "calidad": "mayor",
-          "inversion": 2
-        },
-        {
-          "raiz": "G",
+          "raiz": "D",
           "calidad": "mayor",
           "inversion": 2
         }
       ],
       "rondas": 6,
       "pistas": {
-        "*": "Tocá primero la nota que va abajo y después las otras dos, a su derecha."
-      },
-      "mostrarNombre": true
+        "*": "Pensá las tres notas del acorde. Empezá por la que dice abajo y seguí hacia la derecha con las otras dos."
+      }
     },
     {
       "id": "practica",
@@ -86,8 +75,13 @@
       "consigna": "Armá el acorde",
       "objetivos": [
         "C",
+        "E",
+        "G",
         "F",
-        "G"
+        "A",
+        "B",
+        "D",
+        "F#"
       ],
       "acordes": [
         {
@@ -96,16 +90,6 @@
           "inversion": 1
         },
         {
-          "raiz": "F",
-          "calidad": "mayor",
-          "inversion": 1
-        },
-        {
-          "raiz": "G",
-          "calidad": "mayor",
-          "inversion": 1
-        },
-        {
           "raiz": "C",
           "calidad": "mayor",
           "inversion": 2
@@ -113,17 +97,37 @@
         {
           "raiz": "F",
           "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
           "inversion": 2
         },
         {
           "raiz": "G",
           "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 2
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor",
           "inversion": 2
         }
       ],
-      "rondas": 8,
+      "rondas": 10,
       "pistas": {
-        "*": "Tocá primero la nota que va abajo y después las otras dos, a su derecha."
+        "*": "Pensá las tres notas del acorde. Empezá por la que dice abajo y seguí hacia la derecha con las otras dos."
       }
     },
     {
@@ -200,7 +204,7 @@
       ],
       "rondas": 12,
       "pistas": {
-        "*": "Tocá primero la nota que va abajo y después las otras dos, a su derecha."
+        "*": "Pensá las tres notas del acorde. Empezá por la que dice abajo y seguí hacia la derecha con las otras dos."
       }
     }
   ],
@@ -209,7 +213,5 @@
     "maxPromedioS": 7,
     "maxErrores": 3
   },
-  "introduce": [
-    "acorde:inversiones"
-  ]
+  "introduce": []
 }

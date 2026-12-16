@@ -1,0 +1,183 @@
+{
+  "id": "L20b",
+  "dia": 11,
+  "fase": 1,
+  "titulo": "Inversiones de Fa y Sol mayor",
+  "minutos": 5,
+  "intro": {
+    "texto": "Lo mismo con otros acordes. Fa mayor es Fa, La, Do: con La abajo queda La, Do, Fa. Sol mayor es Sol, Si, Re: con Si abajo queda Si, Re, Sol. Siempre igual: las tres notas, empezando por la que dice abajo.",
+    "ejemplo": {
+      "notas": [
+        "F3+A3+C4",
+        "A3+C4+F4",
+        "G3+B3+D4",
+        "B3+D4+G4"
+      ],
+      "bpm": 45
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia-fa",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde: sus notas están marcadas",
+      "objetivos": [
+        "F",
+        "A",
+        "C"
+      ],
+      "acordes": [
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 2
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Pensá las tres notas del acorde. Empezá por la que dice abajo y seguí hacia la derecha con las otras dos."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "fa",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "F",
+        "A",
+        "C"
+      ],
+      "acordes": [
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 2
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Pensá las tres notas del acorde. Empezá por la que dice abajo y seguí hacia la derecha con las otras dos."
+      }
+    },
+    {
+      "id": "guia-sol",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde: sus notas están marcadas",
+      "objetivos": [
+        "G",
+        "B",
+        "D"
+      ],
+      "acordes": [
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 2
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Pensá las tres notas del acorde. Empezá por la que dice abajo y seguí hacia la derecha con las otras dos."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "sol",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "G",
+        "B",
+        "D"
+      ],
+      "acordes": [
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 2
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Pensá las tres notas del acorde. Empezá por la que dice abajo y seguí hacia la derecha con las otras dos."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C",
+        "E",
+        "G",
+        "F",
+        "A",
+        "B",
+        "D"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 2
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor",
+          "inversion": 2
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor",
+          "inversion": 2
+        }
+      ],
+      "rondas": 12,
+      "pistas": {
+        "*": "Pensá las tres notas del acorde. Empezá por la que dice abajo y seguí hacia la derecha con las otras dos."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 8,
+    "maxErrores": 3
+  },
+  "introduce": []
+}

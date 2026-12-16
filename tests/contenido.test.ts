@@ -16,11 +16,12 @@ const archivos = readdirSync(dir).filter((d) => d.startsWith('dia-')).flatMap((d
 const validar = new Ajv({ allErrors: true }).compile(schema)
 
 describe('plan', () => {
-  it('tiene 56 días y 67 lecciones únicas', () => {
+  // 67 del plan original y 2 de inversiones más graduales (L20a y L20b)
+  it('tiene 56 días y 69 lecciones únicas', () => {
     expect(plan.dias).toHaveLength(56)
     const ids = plan.dias.flatMap((d) => d.lecciones.map((l) => l.id))
-    expect(ids).toHaveLength(67)
-    expect(new Set(ids).size).toBe(67)
+    expect(ids).toHaveLength(69)
+    expect(new Set(ids).size).toBe(69)
   })
   it('marca como repaso los múltiplos de 7', () => {
     for (const d of plan.dias) expect(d.repaso).toBe(d.dia % 7 === 0)

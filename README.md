@@ -39,7 +39,7 @@ Si el repositorio tiene otro nombre: `BASE=/<nombre>/ npm run build` antes de pu
 
 ## Contenido
 
-- `src/content/plan.json`: los 56 días y las 67 lecciones.
+- `src/content/plan.json`: los 56 días y las 69 lecciones (67 del plan más L20a y L20b, inversiones más graduales).
 - `src/content/dia-XX/leccion-YY.json`: cada lección. El esquema está en `src/content/schema/`.
 - `src/content/pistas.json`: pistas generales por nota, sin revelar la respuesta.
 - Para escribir lecciones nuevas: skill `.claude/skills/piano-lesson-author`.

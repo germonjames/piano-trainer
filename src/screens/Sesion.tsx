@@ -632,7 +632,7 @@ function Intro({ leccion, nombres, onEmpezar }: { leccion: Leccion; nombres: Nom
     <>
       <section class="tarjeta">
         <span class="etiqueta">
-          Día {leccion.dia}, lección {Number(leccion.id.slice(1))}
+          Día {leccion.dia}, lección {leccion.id.slice(1).replace(/^0/, '')}
         </span>
         <h2 style={{ fontSize: '34px', margin: '14px 0 10px' }}>{leccion.titulo}</h2>
         <p style={{ fontSize: '18px' }}>{leccion.intro.texto}</p>

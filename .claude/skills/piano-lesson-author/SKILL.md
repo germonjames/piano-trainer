@@ -1,6 +1,6 @@
 ---
 name: "piano-lesson-author"
-description: "Escribe a pedido lecciones del Piano Trainer (L01 a L67) en JSON a partir del plan de 56 días, las valida, las prueba y las publica. Usala cuando pidan \"escribí el día N\", \"hacé la lección L13\", \"seguí con la semana 2\" o revisar una lección existente."
+description: "Escribe a pedido lecciones del Piano Trainer (L01 a L67, más L20a y L20b) en JSON a partir del plan de 56 días, las valida, las prueba y las publica. Usala cuando pidan \"escribí el día N\", \"hacé la lección L13\", \"seguí con la semana 2\" o revisar una lección existente."
 ---
 
 # Autor de lecciones del Piano Trainer
@@ -18,7 +18,7 @@ Leé `referencia/ejercicios.md`: lista lo que el motor sabe hacer hoy, con un ej
 - Si solo falta un detalle chico del motor (una opción nueva dentro de un paso), se puede agregar, con su prueba en `tests/motor.test.ts` antes del cambio, y documentarlo en `referencia/ejercicios.md`.
 
 ## 3. Escribir la lección
-Archivo: `src/content/dia-XX/leccion-YY.json` (día con 2 cifras, id sin la L). Forma:
+Archivo: `src/content/dia-XX/leccion-YY.json` (día con 2 cifras, id sin la L). Para sumar una lección intermedia sin renumerar, el id lleva una letra: L20a va en `leccion-20a.json` y se agrega en `plan.json` en su lugar del día. Forma:
 - `intro.texto`: unos 20 segundos de lectura (máximo 320 caracteres), con `intro.ejemplo` que suena (notas como "C4", y bpm).
 - 3 a 5 pasos (máximo 7), de lo simple a lo combinado. Con muchas cosas nuevas, de a dos por vez: un paso guiado y uno de práctica por cada par. El último es de tipo `mezcla` y es el que decide la meta.
 - `meta`: `paso` (id de la mezcla), `maxPromedioS` y `maxErrores`. Tienen que poder cumplirse en 3 sesiones de 8 a 10 minutos. Referencia de la semana 1: 3 a 3,5 s para ubicar teclas, 4 a 4,5 s para intervalos y lectura, 2 o 3 errores. Semana 2: 6 s para acordes, 7 s con inversiones, 8 s para grados y progresiones, 14 s para una escala, 5 s para oído, 3 errores. Fase 2: 6 s por melodía de 5 notas, 4 a 4,5 s por acorde, y con `pulso` de 0,2 a 0,4 s de desvío.

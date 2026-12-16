@@ -1,0 +1,167 @@
+{
+  "id": "L20a",
+  "dia": 11,
+  "fase": 1,
+  "titulo": "Inversiones de Do mayor, de a una",
+  "minutos": 5,
+  "intro": {
+    "texto": "Do mayor es Do, Mi, Sol. \"Con Mi abajo\" quiere decir: empezá por Mi y seguí hacia la derecha con las otras dos. Queda Mi, Sol, Do. \"Con Sol abajo\": Sol, Do, Mi. Son las mismas tres notas, en otro orden.",
+    "ejemplo": {
+      "notas": [
+        "C4+E4+G4",
+        "E4+G4+C5",
+        "G4+C5+E5"
+      ],
+      "bpm": 45
+    }
+  },
+  "pasos": [
+    {
+      "id": "guia-raiz",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde: sus notas están marcadas",
+      "objetivos": [
+        "C",
+        "E",
+        "G"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 0
+        }
+      ],
+      "rondas": 4,
+      "pistas": {
+        "*": "Pensá las tres notas del acorde. Empezá por la que dice abajo y seguí hacia la derecha con las otras dos."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "guia-primera",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde: sus notas están marcadas",
+      "objetivos": [
+        "C",
+        "E",
+        "G"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 1
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Pensá las tres notas del acorde. Empezá por la que dice abajo y seguí hacia la derecha con las otras dos."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "primera",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C",
+        "E",
+        "G"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 1
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Pensá las tres notas del acorde. Empezá por la que dice abajo y seguí hacia la derecha con las otras dos."
+      }
+    },
+    {
+      "id": "guia-segunda",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde: sus notas están marcadas",
+      "objetivos": [
+        "C",
+        "E",
+        "G"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 2
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Pensá las tres notas del acorde. Empezá por la que dice abajo y seguí hacia la derecha con las otras dos."
+      },
+      "mostrarNombre": true
+    },
+    {
+      "id": "segunda",
+      "tipo": "construir-acorde",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C",
+        "E",
+        "G"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 2
+        }
+      ],
+      "rondas": 6,
+      "pistas": {
+        "*": "Pensá las tres notas del acorde. Empezá por la que dice abajo y seguí hacia la derecha con las otras dos."
+      }
+    },
+    {
+      "id": "mezcla",
+      "tipo": "mezcla",
+      "consigna": "Armá el acorde",
+      "objetivos": [
+        "C",
+        "E",
+        "G"
+      ],
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 0
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 1
+        },
+        {
+          "raiz": "C",
+          "calidad": "mayor",
+          "inversion": 2
+        }
+      ],
+      "rondas": 12,
+      "pistas": {
+        "*": "Pensá las tres notas del acorde. Empezá por la que dice abajo y seguí hacia la derecha con las otras dos."
+      }
+    }
+  ],
+  "meta": {
+    "paso": "mezcla",
+    "maxPromedioS": 9,
+    "maxErrores": 4
+  },
+  "introduce": [
+    "acorde:inversiones"
+  ]
+}

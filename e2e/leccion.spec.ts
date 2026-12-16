@@ -469,11 +469,13 @@ test('si hay dos gists de la app, al conectar se usa el más viejo y se suma lo 
 })
 
 test('semana 2: acordes, inversiones, escalas, grados, progresiones y oído llegan a la meta', async ({ page }) => {
-  test.setTimeout(420_000)
+  test.setTimeout(600_000)
   const casos: [number, Record<string, { cumplidaEn: string }>, string][] = [
     [8, {}, 'Acorde mayor (4 + 3 semitonos)'],
     [8, { L13: { cumplidaEn: '2026-12-20' } }, 'Oído: mayor contra menor'],
-    [11, { L19: { cumplidaEn: '2026-12-20' } }, 'Inversiones: raíz, primera y segunda'],
+    [11, { L19: { cumplidaEn: '2026-12-20' } }, 'Inversiones de Do mayor, de a una'],
+    [11, { L19: { cumplidaEn: '2026-12-20' }, L20a: { cumplidaEn: '2026-12-20' } }, 'Inversiones de Fa y Sol mayor'],
+    [11, { L19: { cumplidaEn: '2026-12-20' }, L20a: { cumplidaEn: '2026-12-20' }, L20b: { cumplidaEn: '2026-12-20' } }, 'Inversiones: raíz, primera y segunda'],
     [12, {}, 'Escala mayor (T T S T T T S)'],
     [12, { L21: { cumplidaEn: '2026-12-20' } }, 'Los acordes de Do mayor por grado'],
     [13, {}, 'Progresión I-V-vi-IV en 3 tonalidades'],
