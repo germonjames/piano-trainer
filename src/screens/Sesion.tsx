@@ -16,7 +16,7 @@ import type { Leccion, Paso } from '../core/tipos'
 import { Teclado, type Marca } from '../ui/Teclado'
 import { Pentagrama, lugarEnPentagrama } from '../ui/Pentagrama'
 import { Ayuda, anclasEnTeclado } from '../ui/Ayuda'
-import { Cerrar, Play, Silencio, Sonido } from '../ui/Iconos'
+import { Cerrar, Play, Repetir, Silencio, Sonido } from '../ui/Iconos'
 import { doble, otro, par, plural, primario, reloj, segundos } from '../ui/textos'
 
 type Etapa = { tipo: 'intro' } | { tipo: 'paso'; paso: Paso; repaso?: boolean } | { tipo: 'resumen' }
@@ -97,6 +97,10 @@ export function Sesion(ctx: Ctx & { dia: number }) {
     setI(etapas.findIndex((e) => e.tipo === 'paso' && !e.repaso && e.paso.id === leccion.meta.paso))
   }
 
+  // con un ejercicio en juego: lo que se hizo de ese paso se descarta y empieza de nuevo
+  const jugando = etapa.tipo === 'paso' && !entre && !(etapa.paso.cancion && !cancionElegida)
+  const reiniciarPaso = () => setIntento((n) => n + 1)
+
   const cambiarNombres = () => actualizar({ ...progreso, ajustes: { ...progreso.ajustes, nombres: otro(nombres) } })
   const cambiarSonido = () => actualizar({ ...progreso, ajustes: { ...progreso.ajustes, silencio: !progreso.ajustes.silencio } })
   const salir = () => {
@@ -116,6 +120,11 @@ export function Sesion(ctx: Ctx & { dia: number }) {
             <i key={k} class={k < pasoActual - (etapa.tipo === 'paso' && !entre ? 1 : 0) ? 'hecho' : ''} />
           ))}
       </div>
+      {jugando && (
+        <button class="icono" aria-label="Reiniciar ejercicio" title="Reiniciar ejercicio" onClick={reiniciarPaso}>
+          <Repetir />
+        </button>
+      )}
       <button class="chip" onClick={cambiarNombres} aria-label={`Mostrar primero ${nombres === 'solfeo' ? 'las letras' : 'Do Re Mi'}`}>
         {nombres === 'solfeo' ? 'Do = C' : 'C = Do'}
       </button>

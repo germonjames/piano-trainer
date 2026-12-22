@@ -752,3 +752,28 @@ test('probar sonido: carga el piano y dice qué revisar, o avisa si está en Sil
   await page.getByRole('button', { name: 'Probar sonido' }).click()
   await expect(page.locator('.estado-sonido')).toContainText('Está en Silencio')
 })
+
+test('reiniciar el ejercicio en curso: vuelve a la ronda 1 sin errores, en el mismo paso', async ({ page }) => {
+  await page.goto('./?hoy=2026-12-03')
+  await expect(page.getByRole('button', { name: 'Reiniciar ejercicio' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
+  // en la explicación todavía no hay ejercicio que reiniciar
+  await expect(page.getByRole('button', { name: 'Reiniciar ejercicio' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+
+  const ronda = page.locator('.stat').nth(2).locator('b')
+  await expect(ronda).toHaveText(/^1\//)
+  // un error y un acierto
+  await tocar(page, Number(await page.locator('.blanca').first().getAttribute('data-midi')))
+  await expect(page.locator('.stat.mal b')).toHaveText('1')
+  const pedido = await page.locator('.pedido h1').innerText()
+  await tocar(page, (await correctas(page))[0])
+  await expect(ronda).toHaveText(/^2\//)
+
+  await page.getByRole('button', { name: 'Reiniciar ejercicio' }).click()
+  await expect(ronda).toHaveText(/^1\//)
+  await expect(page.locator('.stat').nth(1).locator('b')).toHaveText('0')
+  await expect(page.locator('.stat.mal')).toHaveCount(0)
+  await expect(page.locator('.pedido h1')).toHaveText(pedido)
+  await expect(page.locator('.progreso-pasos i.hecho')).toHaveCount(0)
+})
