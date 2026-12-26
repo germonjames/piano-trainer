@@ -4,7 +4,7 @@ import type { Ajustes, Progreso } from '../core/progreso'
 import { comoTexto, exportar, leerArchivo, leerTexto } from '../store/db'
 import { estadoAudio, prepararAudio, tocarPasos } from '../audio/piano'
 import { Atras } from '../ui/Iconos'
-import { TecladoMidi } from '../ui/TecladoMidi'
+import { ControlesMidi, TecladoMidi, useMidi } from '../ui/TecladoMidi'
 import { AjustesRecordatorio } from '../ui/Recordatorio'
 import { primario } from '../ui/textos'
 
@@ -22,6 +22,7 @@ function Opciones<T extends string>({ valor, opciones, onCambio, etiqueta }: { v
 
 export function AjustesPantalla({ progreso, actualizar, ir, hoy, sync }: Ctx) {
   const a = progreso.ajustes
+  const midi = useMidi()
   const set = (x: Partial<Ajustes>) => actualizar({ ...progreso, ajustes: { ...a, ...x } })
   const archivo = useRef<HTMLInputElement>(null)
   const [mensaje, setMensaje] = useState<string | null>(null)
@@ -115,6 +116,7 @@ export function AjustesPantalla({ progreso, actualizar, ir, hoy, sync }: Ctx) {
           Teclado MIDI
         </h2>
         <TecladoMidi nombres={primario(a, 2)} />
+        {midi.estado === 'conectado' && <ControlesMidi />}
       </section>
 
       <section aria-labelledby="sync-titulo">

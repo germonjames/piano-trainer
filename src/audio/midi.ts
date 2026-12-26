@@ -1,4 +1,5 @@
 // Teclado MIDI por USB (Web MIDI). Funciona en Chrome y Edge (compu y Android); Safari no lo tiene.
+import { accionDe, esApretar, leerAsignaciones, leerControl, moverPerilla, perillaNueva, sirveParaAprender, type Accion, type Asignaciones, type EstadoPerilla, type MensajeControl } from '../core/controles'
 
 export type Estado = 'sin-soporte' | 'apagado' | 'pidiendo' | 'sin-permiso' | 'sin-teclado' | 'conectado'
 export interface EstadoMidi {
@@ -27,6 +28,58 @@ export function leerMensaje(data: ArrayLike<number>): MensajeNota | null {
 
 const CLAVE = 'piano-midi'
 const CLAVE_SONAR = 'piano-midi-sonar'
+const CLAVE_CONTROLES = 'piano-midi-controles'
+
+// ---------- botones y perillas para manejar la app ----------
+let asignaciones: Asignaciones | null = null
+let aprendiz: ((m: MensajeControl) => void) | null = null
+let alAccion: ((a: Accion, mover: number) => void) | null = null
+const perillas = new Map<string, EstadoPerilla>()
+
+export function asignacionesMidi(): Asignaciones {
+  asignaciones ??= leerAsignaciones(typeof localStorage === 'undefined' ? null : localStorage.getItem(CLAVE_CONTROLES))
+  return asignaciones
+}
+export function setAsignacionesMidi(a: Asignaciones) {
+  asignaciones = a
+  perillas.clear()
+  localStorage.setItem(CLAVE_CONTROLES, JSON.stringify(a))
+}
+/** El próximo botón, pad o perilla que se toque se le pasa a f (y no hace nada más). Devuelve cómo cancelar. */
+export function aprenderControl(f: (m: MensajeControl) => void): () => void {
+  aprendiz = f
+  return () => {
+    if (aprendiz === f) aprendiz = null
+  }
+}
+/** Qué hacer con una acción del teclado. mover: botones a moverse (perilla), con signo. */
+export function alAccionMidi(f: (a: Accion, mover: number) => void) {
+  alAccion = f
+}
+
+/** true si el mensaje era de un control (para aprender o asignado) y ya se usó. */
+function usarControl(data: ArrayLike<number>): boolean {
+  const c = leerControl(data)
+  if (!c) return false
+  if (aprendiz) {
+    // mientras aprende, nada suena ni cuenta
+    if (sirveParaAprender(c)) {
+      const f = aprendiz
+      aprendiz = null
+      f(c)
+    }
+    return true
+  }
+  const accion = accionDe(asignacionesMidi(), c)
+  if (!accion) return false
+  if (accion === 'mover' && c.tipo === 'cc') {
+    const clave = `${c.canal}:${c.numero}`
+    const r = moverPerilla(perillas.get(clave) ?? perillaNueva(), c.valor)
+    perillas.set(clave, r.estado)
+    if (r.mover) alAccion?.('mover', r.mover)
+  } else if (esApretar(c)) alAccion?.(accion, accion === 'mover' ? 1 : 0)
+  return true
+}
 
 /** Si la app toca las notas del teclado. No, cuando el teclado tiene su propio parlante. */
 export function appSuenaConTeclado(): boolean {
@@ -57,7 +110,8 @@ function escuchar(a: MIDIAccess) {
     if (entrada.state === 'disconnected') return
     teclados.push(entrada.name || 'Teclado MIDI')
     entrada.onmidimessage = (ev) => {
-      const m = ev.data && leerMensaje(ev.data)
+      if (!ev.data || usarControl(ev.data)) return
+      const m = leerMensaje(ev.data)
       if (!m) return
       if (alNota.size) alNota.forEach((f) => f(m))
       else porDefecto?.(m)

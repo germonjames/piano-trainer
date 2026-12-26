@@ -538,10 +538,13 @@ test('teclado MIDI: se conecta en Ajustes y un acorde apretado de golpe cuenta, 
   await expect(page.getByText(/Última tecla: D \(Re\), octava 6/)).toBeVisible()
 
   // al volver a abrir la app se reconecta sola; un acorde invertido apretado de golpe, de agudo a grave
-  await abrirDia(page, 11, { L19: { cumplidaEn: '2026-12-20' } })
+  await abrirDia(page, 11, { L19: { cumplidaEn: '2026-12-20' }, L20a: { cumplidaEn: '2026-12-20' }, L20b: { cumplidaEn: '2026-12-20' } })
   await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
   await expect(page.getByRole('heading', { name: 'Inversiones: raíz, primera y segunda' })).toBeVisible()
   await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+  // con teclado: una casilla por nota, vacías hasta acertar
+  await expect(page.locator('.casillero')).toHaveCount(3)
+  await expect(page.locator('.casillero.ok')).toHaveCount(0)
   for (let ronda = 0; ronda < 3; ronda++) {
     const caja = page.locator('.pedido')
     await expect(caja).toHaveAttribute('data-faltan', /.+/)
@@ -776,4 +779,77 @@ test('reiniciar el ejercicio en curso: vuelve a la ronda 1 sin errores, en el mi
   await expect(page.locator('.stat.mal')).toHaveCount(0)
   await expect(page.locator('.pedido h1')).toHaveText(pedido)
   await expect(page.locator('.progreso-pasos i.hecho')).toHaveCount(0)
+})
+
+test('botones del teclado MIDI: se asignan tocándolos y manejan la app; con teclado, el de la pantalla queda chico', async ({ page }) => {
+  await page.addInitScript(() => {
+    const entrada = { name: 'MiniLab de prueba', state: 'connected', onmidimessage: null as null | ((e: { data: Uint8Array }) => void) }
+    const acceso = { inputs: new Map([['1', entrada]]), outputs: new Map(), onstatechange: null }
+    Object.defineProperty(navigator, 'requestMIDIAccess', { value: async () => acceso })
+    localStorage.setItem('piano-midi', '1')
+    ;(window as unknown as { crudo: (b: number[]) => void }).crudo = (b) => entrada.onmidimessage?.({ data: new Uint8Array(b) })
+  })
+  const crudo = (b: number[]) => page.evaluate((x) => (window as unknown as { crudo: (b: number[]) => void }).crudo(x), b)
+  const ACEPTAR = [0xb0, 22, 127]
+  const SOLTAR_ACEPTAR = [0xb0, 22, 0]
+  const PAD_ATRAS = [0x99, 36, 100]
+  const REINICIAR = [0xb0, 23, 127]
+
+  await page.goto('./?hoy=2026-12-03')
+  await page.getByRole('button', { name: 'Ajustes' }).click()
+  const fila = (a: string) => page.locator(`.lista-controles li[data-accion="${a}"]`)
+  for (const [nombre, accion, mensaje, texto] of [
+    ['Aceptar', 'aceptar', ACEPTAR, 'Control 22, canal 1'],
+    ['Atrás o salir', 'atras', PAD_ATRAS, 'Nota o pad 36, canal 10'],
+    ['Reiniciar ejercicio', 'reiniciar', REINICIAR, 'Control 23, canal 1'],
+    ['Moverse con una perilla', 'mover', [0xb0, 28, 65], 'Control 28, canal 1'],
+  ] as const) {
+    await page.getByRole('button', { name: `Asignar: ${nombre}` }).click()
+    await expect(fila(accion).locator('.asignado')).toContainText('…')
+    await crudo([...mensaje])
+    await expect(fila(accion).locator('.asignado')).toHaveText(texto)
+  }
+  // un control sirve para una sola acción: el 23 pasa a Ayuda
+  await page.getByRole('button', { name: 'Asignar: Ayuda' }).click()
+  await crudo(REINICIAR)
+  await expect(fila('reiniciar').locator('.asignado')).toHaveText('Sin asignar')
+  await page.getByRole('button', { name: 'Asignar: Reiniciar ejercicio' }).click()
+  await crudo([0xb0, 24, 127])
+
+  // atrás (un pad) vuelve al inicio; aceptar empieza la sesión y, en la intro, el ejercicio
+  await crudo(PAD_ATRAS)
+  await expect(page.locator('.home')).toBeVisible()
+  await crudo(ACEPTAR)
+  await crudo(SOLTAR_ACEPTAR) // soltar no hace nada
+  await expect(page.getByRole('heading', { name: 'Negras y Do' })).toBeVisible()
+  await crudo(ACEPTAR)
+  await expect(page.locator('.pedido h1')).toBeVisible()
+
+  // teclado de la pantalla chico
+  const alto = await page.locator('.teclado').evaluate((el) => el.getBoundingClientRect().height)
+  expect(alto).toBeLessThan(140)
+
+  // una tecla de música equivocada cuenta; reiniciar (otro botón) vuelve a 0
+  const blanca = Number(await page.locator('.blanca').first().getAttribute('data-midi'))
+  await crudo([0x90, blanca, 100])
+  await expect(page.locator('.stat.mal b')).toHaveText('1')
+  await crudo([0xb0, 24, 127])
+  await expect(page.locator('.stat.mal')).toHaveCount(0)
+  // el pad asignado no cuenta como nota
+  await crudo([0x99, 36, 100])
+  await expect(page.getByRole('heading', { name: '¿Salir de la sesión?' })).toBeVisible()
+  await expect(page.locator('.stat.mal')).toHaveCount(0)
+  await crudo(PAD_ATRAS)
+  await expect(page.locator('.home')).toBeVisible()
+
+  // la perilla marca otro botón y aceptar aprieta el marcado
+  await crudo([0xb0, 28, 63])
+  await expect(page.locator('.foco-midi')).toHaveCount(1)
+  await crudo([0xb0, 28, 63])
+  await crudo([0xb0, 28, 65])
+  await crudo([0xb0, 28, 65])
+  await expect(page.locator('.foco-midi')).toHaveText(/Empezar sesión 1/)
+  await crudo([0xb0, 28, 63])
+  const marcado = await page.locator('.foco-midi').textContent()
+  expect(marcado).not.toMatch(/Empezar sesión 1/)
 })

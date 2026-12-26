@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { appSuenaConTeclado, midiPorDefecto, reconectarMidi } from './audio/midi'
+import { alAccionMidi, appSuenaConTeclado, midiPorDefecto, reconectarMidi } from './audio/midi'
 import { desbloquearConGestos, prepararAudio, setSilencio, tocarNota } from './audio/piano'
 import { fechaLocal } from './core/fechas'
 import { fusionar } from './core/fusion'
@@ -10,6 +10,7 @@ import { AjustesPantalla } from './screens/Ajustes'
 import { Inicio } from './screens/Inicio'
 import { Sesion } from './screens/Sesion'
 import { useRecordatorio } from './ui/Recordatorio'
+import { ejecutarAccion } from './ui/accionesMidi'
 
 export type Ruta = { a: 'inicio' } | { a: 'ajustes' } | { a: 'sesion'; dia: number; id: number }
 
@@ -132,6 +133,7 @@ export function App() {
       void prepararAudio()
       tocarNota(m.nota, { volumen: 0.3 + (0.6 * m.velocidad) / 127 })
     })
+    alAccionMidi(ejecutarAccion)
     reconectarMidi()
     desbloquearConGestos()
   }, [])

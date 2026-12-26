@@ -13,9 +13,10 @@ import { completarSesion, leccionesCumplidas, nombreInsignia, pasoDeRepaso, regi
 import { calcularRacha } from '../core/racha'
 import { blancasEntre, claseDe, esNegra, nombreAcorde, nombreBemol, nombreClase, notaAMidi, notasConNombre, raizBemol, ventanaTeclas, type Clase, type Nombres } from '../core/teoria'
 import type { Leccion, Paso } from '../core/tipos'
-import { Teclado, type Marca } from '../ui/Teclado'
+import { Teclado, colorNota, type Marca } from '../ui/Teclado'
 import { Pentagrama, lugarEnPentagrama } from '../ui/Pentagrama'
 import { Ayuda, anclasEnTeclado } from '../ui/Ayuda'
+import { useMidi } from '../ui/TecladoMidi'
 import { Cerrar, Play, Repetir, Silencio, Sonido } from '../ui/Iconos'
 import { doble, otro, par, plural, primario, reloj, segundos } from '../ui/textos'
 
@@ -56,6 +57,8 @@ export function Sesion(ctx: Ctx & { dia: number }) {
   const [cancionElegida, setCancionElegida] = useState(false)
   const progresoRef = useRef(progreso)
   progresoRef.current = progreso
+  // con teclado MIDI, el de la pantalla queda chico: solo para mostrar
+  const midi = useMidi()
 
   const nombres = primario(progreso.ajustes, leccion.fase)
   const etapa = etapas[i]
@@ -215,7 +218,7 @@ export function Sesion(ctx: Ctx & { dia: number }) {
     )
   }
   return (
-    <main class="pantalla jugando" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+    <main class={`pantalla jugando${midi.estado === 'conectado' ? ' con-midi' : ''}`} style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
       {barra}
       {paso.grabar ? (
         <Grabar key={`${i}-${intento}`} paso={paso} teclas={ventanaTeclas(48, blancasVisibles())} onTerminar={(r) => terminarPaso(paso, r, etapa.repaso)} />
@@ -248,6 +251,10 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
   // Lo que se ve: la ronda queda en pantalla hasta que termina el destello del acierto.
   const [vista, setVista] = useState(() => ({ ronda: ej.rondaActual, numero: ej.numeroRonda }))
   const [marcas, setMarcas] = useState<Record<number, Marca>>({})
+  // notas acertadas de la ronda, en el orden en que se tocaron (casilleros con teclado MIDI)
+  const [hallados, setHallados] = useState<number[]>([])
+  useEffect(() => setHallados([]), [vista.numero])
+  const conMidi = useMidi().estado === 'conectado'
   const [aviso, setAviso] = useState<{ tipo: 'bien' | 'mal'; texto: string } | null>(null)
   const [bloqueado, setBloqueado] = useState(false)
   const [ayuda, setAyuda] = useState(false)
@@ -378,6 +385,7 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
     const nombre = par(claseDe(midi), nombres, ronda.bemol || ronda.escala === 'F' || bemolEnAcorde(ronda.acorde, claseDe(midi))) // en Fa mayor, la negra es Si♭
     const marca: Marca = { estado: 'ok', nombre: nombreAlAcertar ? nombre : undefined }
     setMarcas((m) => ({ ...m, [midi]: marca }))
+    setHallados((h) => (h.includes(midi) ? h : [...h, midi]))
     if (ev.tipo === 'parcial') {
       const r = ej.rondaActual
       const faltan = r.acorde ? r.faltan!.length : r.escala ? r.exacta!.length : r.pendientes.length
@@ -408,6 +416,8 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
     for (const nota of notas) {
       if (fis.current.numero !== vista.numero) fis.current = { ...fis.current, numero: vista.numero, anterior: null }
       const r = ej.rondaActual
+      // si el teclado de la pantalla cambió (se giró el teléfono), la nota anterior ya no sirve de referencia
+      if (fis.current.anterior && !r.ventana.includes(fis.current.anterior.pantalla)) fis.current.anterior = null
       const esperadas = r.exacta ?? (r.pendientes.length ? r.pendientes : r.acorde?.bajo && r.primera === undefined ? r.ventana.filter((k) => claseDe(k) === r.acorde!.bajo) : undefined)
       const pantalla = ubicarEnVentana(nota, { ventana: r.ventana, esperadas }, fis.current.anterior)
       fis.current.anterior = { fisica: nota, pantalla }
@@ -565,6 +575,13 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
           <>
             <h1 class={paso.textoObjetivo || ronda.intervalo || a?.grado || ronda.escala || ronda.oido ? 'texto' : ''}>{pedido}</h1>
             <p class="equivalente">{equivalente}</p>
+            {conMidi && (a || ronda.escala) && (
+              <Casilleros
+                total={a ? a.clases.length + (a.conBajo ? 1 : 0) : 7}
+                hallados={hallados}
+                nombre={(m) => par(claseDe(m), nombres, ronda.escala === 'F' || bemolEnAcorde(a, claseDe(m)))[0]}
+              />
+            )}
           </>
         )}
       </div>
@@ -615,6 +632,27 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
         <Teclado teclas={ronda.ventana} marcas={marcasVista} onTocar={(m) => tocar(m)} deshabilitado={bloqueado} />
       )}
     </>
+  )
+}
+
+/** Una casilla por nota: se llenan con lo que se va acertando, en el orden tocado. Las que faltan no se nombran. */
+function Casilleros({ total, hallados, nombre }: { total: number; hallados: number[]; nombre: (m: number) => string }) {
+  const n = Math.max(total, hallados.length)
+  return (
+    <div class="casilleros" aria-label={`${hallados.length} de ${total} notas`}>
+      {Array.from({ length: n }, (_, k) => {
+        const m = hallados[k]
+        return m === undefined ? (
+          <span key={k} class="casillero" aria-hidden="true">
+            ?
+          </span>
+        ) : (
+          <span key={k} class="casillero ok" style={colorNota(m)}>
+            {nombre(m)}
+          </span>
+        )
+      })}
+    </div>
   )
 }
 
