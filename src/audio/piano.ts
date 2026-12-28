@@ -209,6 +209,16 @@ export function tocarPasos(pasos: number[][], bpm: number) {
   return pasos.length * paso * 1000
 }
 
+/** Una frase como suena en la canción (tiempos en ms desde la primera nota). lento: 1 normal, más es más lento. Devuelve cuánto dura en ms. */
+export function tocarFrase(notas: number[], tiemposMs?: number[], durMs?: number[], lento = 1) {
+  const paso = 600
+  notas.forEach((m, k) =>
+    tocarNota(m, { cuando: ((tiemposMs?.[k] ?? k * paso) * lento) / 1000, duracion: Math.max(0.3, Math.min(2, ((durMs?.[k] ?? paso * 0.9) * lento) / 1000)) }),
+  )
+  const k = notas.length - 1
+  return ((tiemposMs?.[k] ?? k * paso) + (durMs?.[k] ?? paso)) * lento
+}
+
 /** Sonido corto de acierto: la nota y su octava suave. */
 export function sonidoAcierto(midi: number) {
   tocarNota(midi, { duracion: 0.9 })

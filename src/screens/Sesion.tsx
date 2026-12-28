@@ -3,7 +3,7 @@ import type { Ctx } from '../app'
 import type { EstadoSync } from '../store/sync'
 import { aprendidoAntes, lecciones, pistas, plan } from '../content'
 import { alTocarMidi, appSuenaConTeclado, type MensajeNota } from '../audio/midi'
-import { metronomo, prepararAudio, sonidoAcierto, tocarNota, tocarPasos } from '../audio/piano'
+import { metronomo, prepararAudio, sonidoAcierto, tocarFrase, tocarNota, tocarPasos } from '../audio/piano'
 import { ubicarEnVentana, type Anterior } from '../core/fisico'
 import { ElegirCancion, pasoConCancion } from './Cancion'
 import { Grabar } from './Grabar'
@@ -17,6 +17,7 @@ import { Teclado, colorNota, type Marca } from '../ui/Teclado'
 import { Pentagrama, lugarEnPentagrama } from '../ui/Pentagrama'
 import { Ayuda, anclasEnTeclado } from '../ui/Ayuda'
 import { useMidi } from '../ui/TecladoMidi'
+import { sugerenciaPractica, useCanciones } from '../ui/practica'
 import { Cerrar, Play, Repetir, Silencio, Sonido } from '../ui/Iconos'
 import { doble, otro, par, plural, primario, reloj, segundos } from '../ui/textos'
 
@@ -59,6 +60,8 @@ export function Sesion(ctx: Ctx & { dia: number }) {
   progresoRef.current = progreso
   // con teclado MIDI, el de la pantalla queda chico: solo para mostrar
   const midi = useMidi()
+  const [canciones] = useCanciones()
+  const sugerencia = canciones ? sugerenciaPractica(canciones, leccionesCumplidas(progreso)) : null
 
   const nombres = primario(progreso.ajustes, leccion.fase)
   const etapa = etapas[i]
@@ -196,6 +199,8 @@ export function Sesion(ctx: Ctx & { dia: number }) {
           onReintentar={() => ir({ a: 'sesion', dia: ctx.dia, id: Date.now() })}
           onRepetirMeta={repetirMeta}
           onInicio={() => ir({ a: 'inicio' })}
+          practica={sugerencia ? { texto: sugerencia.texto, onIr: () => ir({ a: 'practica', ...sugerencia.ruta, volver: 'inicio' }) } : null}
+          onCanciones={() => ir({ a: 'canciones' })}
         />
       </main>
     )
@@ -243,7 +248,7 @@ function blancasVisibles() {
   return matchMedia(HORIZONTAL).matches ? 15 : 8
 }
 
-function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; repaso?: boolean; leccion: Leccion; nombres: Nombres; onTerminar: (r: Resultado) => void }) {
+export function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; repaso?: boolean; leccion: Leccion; nombres: Nombres; onTerminar: (r: Resultado) => void }) {
   const ej = useMemo(
     () => new Ejercicio(paso, { rng: Math.random, blancas: blancasVisibles(), aprendido: [...aprendidoAntes(leccion.id), ...leccion.introduce.filter((x) => x.startsWith('nota:')).map((x) => x.slice(5))], pistas }),
     [paso],
@@ -304,12 +309,33 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
   const despues = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms))
   const ronda = vista.ronda
 
+  // de oído (canción o acorde): no se ve qué tocar; se marca la primera nota o la de abajo
+  const deOido = !!paso.deOido
+  const [lento, setLento] = useState(false)
+  const lentoRef = useRef(lento)
+  lentoRef.current = lento
+  const raizOido =
+    deOido && ronda.acorde
+      ? ronda.ventana.find((m) => claseDe(m) === ronda.acorde!.raiz && ronda.acorde!.clases.every((c) => c === ronda.acorde!.raiz || ronda.ventana.some((x) => x > m && claseDe(x) === c)))
+      : undefined
+  const sonidoOido = () => {
+    if (ronda.melodia) {
+      const datos = paso.melodias![(vista.numero - 1) % paso.melodias!.length]
+      tocarFrase(ronda.melodia.notas, datos.tiemposMs, datos.duracionesMs, lentoRef.current ? 1.7 : 1)
+    } else if (ronda.acorde && raizOido !== undefined) {
+      const notas = [raizOido, ...ronda.acorde.clases.filter((c) => c !== ronda.acorde!.raiz).map((c) => ronda.ventana.find((x) => x > raizOido && claseDe(x) === c)!)]
+      // junto y después de a una
+      tocarPasos([notas, ...notas.map((n) => [n])], lentoRef.current ? 40 : 66)
+    }
+  }
+
   // oído: cada ronda nueva suena sola; se puede volver a escuchar
   const escucharRonda = () => {
-    if (ronda.oido) tocarPasos(ronda.oido.sonido, 70)
+    if (deOido) sonidoOido()
+    else if (ronda.oido) tocarPasos(ronda.oido.sonido, 70)
   }
   useEffect(() => {
-    if (!ronda.oido) return
+    if (!ronda.oido && !deOido) return
     const t = window.setTimeout(escucharRonda, 250)
     return () => clearTimeout(t)
   }, [vista.numero])
@@ -353,6 +379,15 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
   }
   const nombreAlAcertar = paso.nombreAlAcertar !== false
 
+  /** De oído, al errar: si la que sigue sube o baja, sin decir cuál es. */
+  const pistaDeOido = (midi: number) => {
+    const sigue = ej.rondaActual.exacta?.[0]
+    if (sigue === undefined) return paso.pistas?.['*'] ?? ''
+    if (ej.rondaActual.exacta!.length === ronda.melodia!.notas.length) return 'Empieza en la tecla marcada.'
+    if (claseDe(midi) === claseDe(sigue)) return 'Esa nota, pero en otra octava: buscala más cerca.'
+    return midi < sigue ? 'Esa no: la que sigue es más aguda (más a la derecha).' : 'Esa no: la que sigue es más grave (más a la izquierda).'
+  }
+
   /** fisica: con teclado MIDI. La tecla real ya sonó al apretarla, acá no suena nada. */
   const tocar = (midi: number, fisica?: boolean) => {
     const sonar = !fisica
@@ -362,7 +397,7 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
       errores.current++
       if (sonar) tocarNota(midi, { error: true })
       setMarcas((m) => ({ ...m, [midi]: { estado: 'mal' } }))
-      setAviso({ tipo: 'mal', texto: ev.pista! })
+      setAviso({ tipo: 'mal', texto: deOido && ronda.melodia ? pistaDeOido(midi) : ev.pista! })
       despues(450, () =>
         setMarcas((m) => {
           const n = { ...m }
@@ -517,6 +552,8 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
   }
   const marcasVista: Record<number, Marca> = { ...guia, ...marcas }
   if (ronda.referencia !== undefined && !marcas[ronda.referencia]) marcasVista[ronda.referencia] = { estado: 'ref' }
+  if (deOido && ronda.melodia && !hallados.length) marcasVista[ronda.melodia.notas[0]] = { estado: 'ref' }
+  if (raizOido !== undefined && !marcas[raizOido]) marcasVista[raizOido] = { estado: 'ref' }
 
   return (
     <>
@@ -548,7 +585,23 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
         data-respuesta={ronda.oido ? ronda.oido.respuesta : undefined}
       >
         <p class="consigna">{repaso ? `Repaso de lo anterior. ${paso.consigna}` : paso.consigna}</p>
-        {ronda.melodia ? (
+        {deOido ? (
+          <>
+            <h1 class="texto">{ronda.melodia ? `Empieza en ${par(claseDe(ronda.melodia.notas[0]), nombres).join(' (')})` : '¿Qué acorde suena?'}</h1>
+            <p class="equivalente">
+              {ronda.melodia
+                ? `${ronda.melodia.notas.length} notas · la primera está marcada`
+                : a
+                  ? `La de abajo es ${par(a.raiz, nombres, bemolEnAcorde(a, a.raiz))[0]}: está marcada`
+                  : ''}
+            </p>
+            <Casilleros
+              total={ronda.melodia ? ronda.melodia.notas.length : (a?.clases.length ?? 0)}
+              hallados={hallados}
+              nombre={(m) => par(claseDe(m), nombres, bemolEnAcorde(a, claseDe(m)))[0]}
+            />
+          </>
+        ) : ronda.melodia ? (
           <>
             <Pentagrama
               clave={ronda.melodia.notas.every((m) => m >= 60) ? 'sol' : 'fa'}
@@ -594,9 +647,11 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
             </>
           )}
         </div>
-        <button class="chip boton-ayuda" aria-expanded={ayuda} onClick={() => setAyuda((x) => !x)}>
-          {ayuda ? 'Ocultar ayuda' : 'Ayuda'}
-        </button>
+        {!deOido && (
+          <button class="chip boton-ayuda" aria-expanded={ayuda} onClick={() => setAyuda((x) => !x)}>
+            {ayuda ? 'Ocultar ayuda' : 'Ayuda'}
+          </button>
+        )}
       </div>
       </div>
       {ayuda ? <Ayuda paso={paso} ronda={ronda} nombres={nombres} onCerrar={() => setAyuda(false)} /> : <span class="espacio" />}
@@ -609,6 +664,16 @@ function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Paso; rep
           ) : (
             <Pulsos t0={t0} pulsoMs={pulsoMs} ahora={ahora} />
           )}
+        </div>
+      )}
+      {deOido && (
+        <div class="fila escuchar-oido">
+          <button class="boton2 fila" style={{ justifyContent: 'center', flex: 1 }} onClick={escucharRonda}>
+            <Play /> Escuchar otra vez
+          </button>
+          <button class="chip" aria-pressed={lento} onClick={() => setLento((x) => !x)}>
+            {lento ? 'Más lento: sí' : 'Más lento'}
+          </button>
         </div>
       )}
       {ronda.oido ? (
@@ -815,6 +880,9 @@ function Resumen(props: {
   onReintentar: () => void
   onRepetirMeta: () => void
   onInicio: () => void
+  /** "Ahora a tocar": una práctica de oído corta, o null si todavía no hay ninguna. */
+  practica: { texto: string; onIr: () => void } | null
+  onCanciones: () => void
 }) {
   const { leccion, hechos, evaluacion: ev, nombres } = props
   const meta = leccion.meta
@@ -906,6 +974,24 @@ function Resumen(props: {
           ))}
         </section>
       )}
+      <section class="tarjeta ahora-a-tocar" aria-labelledby="a-tocar-titulo" style={{ padding: '14px 16px', display: 'grid', gap: '8px' }}>
+        <h3 id="a-tocar-titulo" style={{ fontSize: '20px' }}>
+          Ahora a tocar
+        </h3>
+        {props.practica ? (
+          <>
+            <p class="suave" style={{ fontSize: '15px' }}>
+              {props.practica.texto}. Unos 2 minutos, no cuenta para la meta.
+            </p>
+            <button class="boton2" onClick={props.practica.onIr}>
+              Practicar de oído
+            </button>
+          </>
+        ) : null}
+        <button class="enlace" style={{ justifySelf: 'start' }} onClick={props.onCanciones}>
+          Cargar una canción que te guste (MIDI)
+        </button>
+      </section>
       <span class="espacio" />
       {cumplida ? (
         <>

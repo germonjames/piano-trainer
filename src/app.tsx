@@ -9,10 +9,16 @@ import { cargarConfig, conectar, guardarConfig, mensajeDeError, sincronizar, typ
 import { AjustesPantalla } from './screens/Ajustes'
 import { Inicio } from './screens/Inicio'
 import { Sesion } from './screens/Sesion'
+import { CancionesPantalla, PracticaPantalla } from './screens/Canciones'
 import { useRecordatorio } from './ui/Recordatorio'
 import { ejecutarAccion } from './ui/accionesMidi'
 
-export type Ruta = { a: 'inicio' } | { a: 'ajustes' } | { a: 'sesion'; dia: number; id: number }
+export type Ruta =
+  | { a: 'inicio' }
+  | { a: 'ajustes' }
+  | { a: 'sesion'; dia: number; id: number }
+  | { a: 'canciones' }
+  | { a: 'practica'; modo: 'cancion' | 'acordes'; id?: string; volver: 'inicio' | 'canciones' }
 
 /** Fecha de hoy. Para probar se puede forzar con ?hoy=AAAA-MM-DD. */
 function hoy(): string {
@@ -170,6 +176,10 @@ export function App() {
       return <AjustesPantalla {...ctx} />
     case 'sesion':
       return <Sesion {...ctx} dia={ruta.dia} key={ruta.id} />
+    case 'canciones':
+      return <CancionesPantalla {...ctx} />
+    case 'practica':
+      return <PracticaPantalla {...ctx} modo={ruta.modo} id={ruta.id} volver={ruta.volver} key={`${ruta.modo}-${ruta.id ?? ''}`} />
     default:
       return <Inicio {...ctx} />
   }

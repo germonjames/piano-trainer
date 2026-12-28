@@ -355,3 +355,11 @@ p { margin: 0; }
   .pantalla.jugando.con-midi .pedido h1.texto { font-size: clamp(32px, 7vh, 64px); }
   .casillero { min-width: 84px; height: 84px; font-size: 30px; }
 }
+
+/* canciones propias y práctica de oído */
+.barra-avance { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.barra-avance i { display: block; height: 100%; background: var(--brand); border-radius: 99px; }
+.lista-pistas { display: grid; gap: 8px; }
+.pista-midi { gap: 8px; border-top: 2px solid var(--line); padding-top: 8px; font-size: 15px; }
+.escuchar-oido { gap: var(--s2); }
+.escuchar-oido .chip { flex: none; }

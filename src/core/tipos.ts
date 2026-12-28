@@ -38,7 +38,9 @@ export interface Paso {
   /** Oído: suena algo y se elige qué es entre opciones. Las raíces salen de objetivos. */
   oido?: { opciones: OpcionOido[] }
   /** Melodías: estas teclas exactas, en orden. dedos: número de dedo de cada nota (1 pulgar, 5 meñique). */
-  melodias?: { notas: string[]; dedos?: number[] }[]
+  melodias?: { notas: string[]; dedos?: number[]; /** Para hacerla sonar como en la canción: inicio y duración de cada nota. */ tiemposMs?: number[]; duracionesMs?: number[] }[]
+  /** De oído: no se muestra qué tocar; suena y se marca solo la primera nota (o la fundamental). */
+  deOido?: boolean
   /** Con acordes: primero la fundamental abajo (mano izquierda) y después el acorde arriba (mano derecha). */
   conBajo?: boolean
   /** Con acordes: a tiempo con el metrónomo. tiempos: cuánto dura cada acorde; golpes: cuántas veces se toca cada uno. */

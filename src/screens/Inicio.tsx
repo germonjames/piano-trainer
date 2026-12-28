@@ -64,6 +64,9 @@ export function Inicio({ progreso, hoy, ir, actualizar }: Ctx) {
         </div>
         <span class="suave">{progreso.puntos} pts</span>
         <span class="espacio" />
+        <button class="chip" onClick={() => ir({ a: 'canciones' })}>
+          Mis canciones
+        </button>
         <button class="icono" aria-label="Ajustes" onClick={() => ir({ a: 'ajustes' })}>
           <Ajustes />
         </button>

@@ -75,3 +75,18 @@ export async function guardarRecordatorio(r: DatosRecordatorio): Promise<void> {
     /* sin IndexedDB no hay recordatorio en segundo plano */
   }
 }
+
+// ---------- canciones MIDI propias: solo en este dispositivo (no se suben ni se exportan) ----------
+import type { Cancion } from '../core/cancionMidi'
+
+export async function leerCanciones(): Promise<Cancion[]> {
+  try {
+    return ((await (await db()).get('estado', 'canciones')) as Cancion[] | undefined) ?? []
+  } catch {
+    return []
+  }
+}
+
+export async function guardarCanciones(c: Cancion[]): Promise<void> {
+  await (await db()).put('estado', c, 'canciones')
+}

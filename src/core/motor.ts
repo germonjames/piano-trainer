@@ -391,8 +391,11 @@ export class Ejercicio {
     const misma = (x: { notas: number[] }, y: { notas: number[] }) => x.notas.join() === y.notas.join()
     let melodia = mantener?.melodia
     if (!melodia) {
-      const opciones = anterior?.melodia && lista.length > 1 ? lista.filter((x) => !misma(x, anterior.melodia!)) : lista
-      melodia = opciones[Math.floor(this.opc.rng() * opciones.length)]
+      if (this.paso.secuencia) melodia = lista[this.indice % lista.length]
+      else {
+        const opciones = anterior?.melodia && lista.length > 1 ? lista.filter((x) => !misma(x, anterior.melodia!)) : lista
+        melodia = opciones[Math.floor(this.opc.rng() * opciones.length)]
+      }
     }
     const lo = Math.min(...melodia.notas)
     const hi = Math.max(...melodia.notas)

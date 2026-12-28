@@ -338,6 +338,20 @@ describe('fase 2: melodías con dedos', () => {
   })
 })
 
+describe('canción propia de oído: pedacitos en orden', () => {
+  it('con secuencia, las melodías salen en el orden de la lista', () => {
+    const frases = [{ notas: ['E4', 'E4', 'F4', 'G4'] }, { notas: ['G4', 'F4', 'E4', 'D4'] }, { notas: ['C4', 'C4', 'D4', 'E4'] }]
+    const e = new Ejercicio(base({ objetivos: ['C'], melodias: frases, secuencia: true, rondas: 3 }), opc)
+    const vistas: number[][] = []
+    while (!e.terminado) {
+      const notas = e.rondaActual.melodia!.notas
+      vistas.push(notas)
+      for (const m of notas) e.tocar(m, 0)
+    }
+    expect(vistas).toEqual([[64, 64, 65, 67], [67, 65, 64, 62], [60, 60, 62, 64]])
+  })
+})
+
 describe('fase 2: fundamental con la izquierda', () => {
   const tecla = (e: Ejercicio, c: string, arribaDe = -1) => e.rondaActual.ventana.find((m) => claseDe(m) === c && m > arribaDe)!
   it('primero la fundamental abajo; después el acorde completo arriba de ella', () => {

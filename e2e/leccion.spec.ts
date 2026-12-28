@@ -853,3 +853,81 @@ test('botones del teclado MIDI: se asignan tocándolos y manejan la app; con tec
   const marcado = await page.locator('.foco-midi').textContent()
   expect(marcado).not.toMatch(/Empezar sesión 1/)
 })
+
+test('mis canciones: se carga un MIDI, se elige la pista y se saca de oído de a pedacitos', async ({ page }) => {
+  const { odaMidi, ODA } = await import('../tests/escribirMidi')
+  await abrirDia(page, 9, { L13: { cumplidaEn: '2026-12-08' } })
+  await page.getByRole('button', { name: 'Mis canciones' }).click()
+  await expect(page.getByRole('heading', { name: 'Mis canciones' })).toBeVisible()
+
+  // un archivo que no es MIDI: se avisa
+  await page.getByLabel('Archivo MIDI').setInputFiles({ name: 'nota.mid', mimeType: 'audio/midi', buffer: Buffer.from('hola') })
+  await expect(page.getByRole('alert')).toContainText('No es un archivo MIDI')
+
+  await page.getByLabel('Archivo MIDI').setInputFiles({ name: 'oda_a_la_alegria.mid', mimeType: 'audio/midi', buffer: Buffer.from(odaMidi()) })
+  // la batería y una pista de un solo acorde no aparecen: no tienen melodía
+  const pistas = page.getByRole('radiogroup', { name: 'Pistas del archivo' }).getByRole('radio')
+  await expect(pistas).toHaveCount(1)
+  await expect(pistas.first()).toBeChecked()
+  await expect(page.getByText('Melodia (15 notas, de C4 a G4)')).toBeVisible()
+  await expect(page.getByLabel('Nombre')).toHaveValue('oda a la alegria')
+  await page.getByLabel('Nombre').fill('Oda')
+  await page.getByRole('button', { name: 'Guardar canción' }).click()
+  await expect(page.getByText('0 de 4 pedacitos')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Sacarla de oído' }).click()
+  await expect(page.getByRole('heading', { name: 'Empieza en Mi (E)' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Escuchar otra vez' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ayuda' })).toHaveCount(0)
+  // no se ve qué tocar: solo la primera tecla marcada
+  await expect(page.locator('.tecla[data-midi="64"]')).toHaveAttribute('aria-label', /marcada/)
+  await expect(page.locator('.tecla[aria-label*="marcada"]')).toHaveCount(1)
+
+  // error: dice para dónde va, sin nombrar la nota
+  const frases = [ODA.slice(0, 5), ODA.slice(5, 8), ODA.slice(8, 13), ODA.slice(13)]
+  await tocar(page, 64)
+  await tocar(page, 60)
+  await expect(page.getByRole('status')).toContainText('Esa no: la que sigue es más aguda')
+  for (const f of frases) {
+    await expect(page.locator('.casillero')).toHaveCount(f.length)
+    const desde = f === frases[0] ? 1 : 0
+    for (const m of f.slice(desde)) await tocar(page, m)
+  }
+  await expect(page.getByRole('heading', { name: '¡Sacaste la canción entera!' })).toBeVisible()
+  await expect(page.getByText('Con 1 error')).toBeVisible()
+  await page.getByRole('button', { name: 'Volver' }).last().click()
+  await expect(page.getByText('Sacada entera')).toBeVisible()
+
+  // queda guardada en el dispositivo
+  await page.reload()
+  await page.getByRole('button', { name: 'Mis canciones' }).click()
+  await expect(page.getByText('Oda', { exact: true })).toBeVisible()
+  await expect(page.getByText('Sacada entera')).toBeVisible()
+
+  // el acorde que suena: la de abajo marcada y se completa de oído
+  await page.getByRole('button', { name: 'Practicar de oído' }).click()
+  await expect(page.getByRole('heading', { name: '¿Qué acorde suena?' })).toBeVisible()
+  await expect(page.locator('.tecla[aria-label*="marcada"]')).toHaveCount(1)
+  for (let k = 0; k < 6; k++) {
+    await expect(page.getByText(`${k + 1}/6`)).toBeVisible()
+    for (let n = 0; n < 3; n++) {
+      const [m] = await correctas(page)
+      if (m === undefined) break
+      await tocar(page, m)
+    }
+  }
+  await expect(page.getByRole('heading', { name: '¡Listo!' })).toBeVisible()
+  await expect(page.getByText('Sin errores.')).toBeVisible()
+})
+
+test('ahora a tocar: al terminar una lección se ofrece una práctica de oído', async ({ page }) => {
+  await abrirDia(page, 9, { L13: { cumplidaEn: '2026-12-08' } })
+  await page.getByRole('button', { name: /Empezar|Seguir/ }).first().click()
+  await jugarHastaResumen(page)
+  const tarjeta = page.getByRole('region', { name: 'Ahora a tocar' })
+  await expect(tarjeta).toContainText('El acorde que suena')
+  await tarjeta.getByRole('button', { name: 'Practicar de oído' }).click()
+  await expect(page.getByRole('heading', { name: '¿Qué acorde suena?' })).toBeVisible()
+  await page.getByRole('button', { name: 'Volver' }).click()
+  await expect(page.getByRole('button', { name: 'Mis canciones' })).toBeVisible()
+})
