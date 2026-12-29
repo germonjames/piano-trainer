@@ -571,6 +571,8 @@ async function conTecladoMidi(page: Page) {
     w.midi = (notas) => notas.forEach((n) => entrada.onmidimessage?.({ data: new Uint8Array([0x90, n, 100]) }))
     // las notas juntas, en un momento de performance.now()
     w.midiEn = (notas, t) => setTimeout(() => w.midi(notas), Math.max(0, t - performance.now()))
+    // como un teclado real: cada evento trae el momento en que se apretó la tecla, aunque llegue más tarde
+    ;(w as unknown as { midiConMomento: (n: number, t: number) => void }).midiConMomento = (n, t) => entrada.onmidimessage?.({ data: new Uint8Array([0x90, n, 100]), timeStamp: t } as { data: Uint8Array })
   })
 }
 
@@ -606,7 +608,9 @@ async function jugarConTeclado(page: Page) {
     const d = await caja.evaluate((e) => ({ ...(e as HTMLElement).dataset })).catch(() => ({}) as Record<string, string>)
     if (d.objetivo) {
       const objetivo = Number(d.objetivo)
-      if (objetivo !== programado && d.faltan) {
+      // si el acorde no entró (se perdió en el camino), se vuelve a tocar: no hay que esperar al límite
+      const vencido = objetivo === programado && (await page.evaluate(() => performance.now())) > objetivo + 2500
+      if ((objetivo !== programado || vencido) && d.faltan) {
         programado = objetivo
         await page.evaluate(([notas, t]) => (window as unknown as { midiEn: (n: number[], t: number) => void }).midiEn(notas as number[], t as number), [notasDeAcorde(d), objetivo] as const)
       }
@@ -930,4 +934,29 @@ test('ahora a tocar: al terminar una lección se ofrece una práctica de oído',
   await expect(page.getByRole('heading', { name: '¿Qué acorde suena?' })).toBeVisible()
   await page.getByRole('button', { name: 'Volver' }).click()
   await expect(page.getByRole('button', { name: 'Mis canciones' })).toBeVisible()
+})
+
+test('a tiempo con teclado: cuenta cuando se aprieta la tecla, aunque las manos no caigan exactas ni el aviso llegue enseguida', async ({ page }, info) => {
+  test.skip(info.project.name !== 'celular', 'alcanza con un tamaño')
+  await conTecladoMidi(page)
+  await abrirDia(page, 18)
+  await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+  await page.getByRole('button', { name: /^Empezar: 4 clics/ }).click()
+  for (let k = 0; k < 4; k++) {
+    const caja = page.locator('.pedido[data-objetivo]')
+    await expect(caja).toHaveCount(1)
+    const d = await caja.evaluate((e) => ({ ...(e as HTMLElement).dataset }))
+    const objetivo = Number(d.objetivo)
+    // el acorde cae justo en el tiempo, nota por nota con 30 ms entre cada una; los eventos llegan 120 ms tarde
+    await page.evaluate(
+      ([notas, t]) => {
+        const w = window as unknown as { midiConMomento: (n: number, t: number) => void }
+        ;(notas as number[]).forEach((n, i) => setTimeout(() => w.midiConMomento(n, (t as number) + 30 * i), Math.max(0, (t as number) + 30 * i + 120 - performance.now())))
+      },
+      [notasDeAcorde(d), objetivo] as const,
+    )
+    await expect(page.getByRole('status')).toContainText('¡a tiempo!', { timeout: 8000 })
+    await expect(page.locator('.pedido[data-objetivo]')).not.toHaveAttribute('data-objetivo', d.objetivo!, { timeout: 8000 }).catch(() => {})
+  }
 })

@@ -389,10 +389,11 @@ export function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Pa
   }
 
   /** fisica: con teclado MIDI. La tecla real ya sonó al apretarla, acá no suena nada. */
-  const tocar = (midi: number, fisica?: boolean) => {
+  /** momento: cuándo se apretó la tecla real (teclado MIDI); si no, ahora. */
+  const tocar = (midi: number, fisica?: boolean, momento?: number) => {
     const sonar = !fisica
     if (bloqueado) return
-    const ev = ej.tocar(midi, performance.now())
+    const ev = ej.tocar(midi, momento ?? performance.now())
     if (ev.tipo === 'error') {
       errores.current++
       if (sonar) tocarNota(midi, { error: true })
@@ -444,10 +445,13 @@ export function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Pa
 
   // teclado MIDI: cada tecla real suena al apretarla y se ubica en la ventana de la pantalla.
   // Las que llegan juntas (un acorde) se ordenan de grave a agudo: la de abajo entra primero.
-  const fis = useRef<{ numero: number; anterior: Anterior | null; cola: number[]; timer: number }>({ numero: 0, anterior: null, cola: [], timer: 0 })
+  const fis = useRef<{ numero: number; anterior: Anterior | null; cola: { nota: number; t: number }[]; timer: number }>({ numero: 0, anterior: null, cola: [], timer: 0 })
   const vaciarCola = () => {
-    const notas = fis.current.cola.sort((x, y) => x - y)
+    const cola = fis.current.cola
     fis.current.cola = []
+    // un acorde cuenta cuando cae: el momento de su primera tecla, no el de la última ni el de la espera para juntarlas
+    const momento = Math.min(...cola.map((x) => x.t))
+    const notas = cola.map((x) => x.nota).sort((x, y) => x - y)
     for (const nota of notas) {
       if (fis.current.numero !== vista.numero) fis.current = { ...fis.current, numero: vista.numero, anterior: null }
       const r = ej.rondaActual
@@ -456,16 +460,17 @@ export function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Pa
       const esperadas = r.exacta ?? (r.pendientes.length ? r.pendientes : r.acorde?.bajo && r.primera === undefined ? r.ventana.filter((k) => claseDe(k) === r.acorde!.bajo) : undefined)
       const pantalla = ubicarEnVentana(nota, { ventana: r.ventana, esperadas }, fis.current.anterior)
       fis.current.anterior = { fisica: nota, pantalla }
-      tocarRef.current(pantalla, true)
+      tocarRef.current(pantalla, true, momento)
     }
   }
   const tocarFisica = (m: MensajeNota) => {
     if (!m.on) return
     if (appSuenaConTeclado()) tocarNota(m.nota, { volumen: 0.3 + (0.6 * m.velocidad) / 127 })
     if (ronda.oido) return
-    fis.current.cola.push(m.nota)
+    fis.current.cola.push({ nota: m.nota, t: m.t ?? performance.now() })
+    // se juntan las que llegan casi juntas (las dos manos nunca caen exactas); el tiempo es el de la tecla, no el de esta espera
     clearTimeout(fis.current.timer)
-    fis.current.timer = window.setTimeout(() => vaciarRef.current(), 40)
+    fis.current.timer = window.setTimeout(() => vaciarRef.current(), paso.pulso ? 80 : 40)
   }
   const tocarRef = useRef(tocar)
   tocarRef.current = tocar

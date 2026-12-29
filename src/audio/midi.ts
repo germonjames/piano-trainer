@@ -12,6 +12,13 @@ export interface MensajeNota {
   /** true al apretar, false al soltar. */
   on: boolean
   velocidad: number
+  /** Cuándo se apretó, en el reloj de performance.now(). */
+  t?: number
+}
+
+/** El momento real de la tecla: el del evento MIDI si es creíble; si no, ahora. */
+export function momentoDeNota(timeStamp: number | undefined, ahora: number): number {
+  return timeStamp && timeStamp <= ahora + 5 && ahora - timeStamp < 1000 ? timeStamp : ahora
 }
 
 /** Lee un mensaje MIDI. Solo interesan Note On y Note Off; Note On con velocidad 0 es soltar. */
@@ -113,6 +120,7 @@ function escuchar(a: MIDIAccess) {
       if (!ev.data || usarControl(ev.data)) return
       const m = leerMensaje(ev.data)
       if (!m) return
+      m.t = momentoDeNota(ev.timeStamp, performance.now())
       if (alNota.size) alNota.forEach((f) => f(m))
       else porDefecto?.(m)
     }

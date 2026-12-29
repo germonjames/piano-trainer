@@ -225,10 +225,21 @@ export function sonidoAcierto(midi: number) {
 }
 
 /** Clic del metrónomo en un momento de performance.now(). Suena aunque la app esté en silencio: con un teclado que tiene parlante, se silencian las notas pero el pulso hace falta. */
+/**
+ * El tiempo del contexto de audio en que hay que programar un sonido para que SE OIGA en cuandoMs (reloj de performance.now()).
+ * Lo que se programa en currentTime sale por el parlante más tarde (latencia de salida; con auriculares bluetooth, 0,2 s o más).
+ */
+export function tiempoDeAudio(c: AudioContext, cuandoMs: number): number {
+  const ts = c.getOutputTimestamp?.()
+  if (ts && ts.contextTime && ts.performanceTime) return ts.contextTime + (cuandoMs - ts.performanceTime) / 1000
+  const latencia = (c.outputLatency || 0) + (c.baseLatency || 0)
+  return c.currentTime + (cuandoMs - performance.now()) / 1000 - latencia
+}
+
 function clic(cuandoMs: number, fuerte: boolean) {
   const c = contexto()
   if (!salida) return
-  const t = Math.max(c.currentTime, c.currentTime + (cuandoMs - performance.now()) / 1000)
+  const t = Math.max(c.currentTime, tiempoDeAudio(c, cuandoMs))
   const o = c.createOscillator()
   const g = c.createGain()
   o.frequency.value = fuerte ? 1760 : 1100
@@ -245,7 +256,7 @@ export function metronomo(desde: number, pulsoMs: number, fuerte: (n: number) =>
   let n = 0
   const programar = () => {
     const ahora = performance.now()
-    while (desde + n * pulsoMs < ahora + 200) {
+    while (desde + n * pulsoMs < ahora + 500) {
       const t = desde + n * pulsoMs
       if (t >= ahora - 15) clic(t, fuerte(n))
       n++
