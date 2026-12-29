@@ -19,6 +19,15 @@ export interface Cancion {
   /** Pedacitos ya sacados. */
   avance: number
   creada: string
+  /** Todas las notas de la pista (acordes incluidos), para tocarla con las notas cayendo. */
+  todas?: NotaCancion[]
+  /** Mejores puntos con las notas cayendo, por modo y velocidad. */
+  records?: Record<string, number>
+}
+
+/** Todas las notas de una pista, sin quitar acordes. */
+export function todasDe(notas: NotaMidi[]): NotaCancion[] {
+  return [...notas].sort((a, b) => a.inicioMs - b.inicioMs || a.midi - b.midi).map((n) => ({ m: n.midi, t: Math.round(n.inicioMs), d: Math.max(1, Math.round(n.durMs)) }))
 }
 
 /** Notas que empiezan juntas (menos de 40 ms) cuentan como un acorde: de cada una queda la más aguda. */

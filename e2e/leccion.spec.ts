@@ -960,3 +960,32 @@ test('a tiempo con teclado: cuenta cuando se aprieta la tecla, aunque las manos 
     await expect(page.locator('.pedido[data-objetivo]')).not.toHaveAttribute('data-objetivo', d.objetivo!, { timeout: 8000 }).catch(() => {})
   }
 })
+
+test('notas que caen: una canción propia se toca entera con el teclado, me espera, y queda el récord', async ({ page }) => {
+  const { odaMidi, ODA } = await import('../tests/escribirMidi')
+  await conTecladoMidi(page)
+  await abrirDia(page, 3)
+  await page.getByRole('button', { name: 'Mis canciones' }).click()
+  await page.getByLabel('Archivo MIDI').setInputFiles({ name: 'oda.mid', mimeType: 'audio/midi', buffer: Buffer.from(odaMidi()) })
+  await page.getByRole('button', { name: 'Guardar canción' }).click()
+  await page.getByRole('button', { name: 'Tocarla con notas cayendo' }).click()
+  await expect(page.getByRole('heading', { name: 'oda' })).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Me espera' })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('radio', { name: '100%' }).click()
+  await page.getByRole('button', { name: 'Empezar' }).click()
+  const lienzo = page.locator('.lienzo-cascada')
+  // una equivocada corta la racha
+  await expect(lienzo).toHaveAttribute('data-esperadas', '64', { timeout: 5000 })
+  await midi(page, [61])
+  await expect(page.getByRole('status').filter({ hasText: 'Esa no' })).toBeVisible()
+  for (const [k, nota] of ODA.entries()) {
+    await expect(lienzo, `nota ${k + 1}`).toHaveAttribute('data-esperadas', String(nota), { timeout: 5000 })
+    await midi(page, [nota])
+    // la misma nota dos veces seguidas: esperar a que la primera cuente
+    if (ODA[k + 1] === nota) await expect(lienzo).not.toHaveAttribute('data-esperadas', String(nota), { timeout: 2000 }).catch(() => {})
+  }
+  await expect(page.getByRole('heading', { name: '¡Récord nuevo!' })).toBeVisible({ timeout: 10000 })
+  await expect(page.getByText('100% de las notas')).toBeVisible()
+  await page.getByRole('button', { name: 'Otra vez' }).click()
+  await expect(page.getByText(/Tu récord así: \d+ puntos/)).toBeVisible()
+})

@@ -10,6 +10,7 @@ import { AjustesPantalla } from './screens/Ajustes'
 import { Inicio } from './screens/Inicio'
 import { Sesion } from './screens/Sesion'
 import { CancionesPantalla, PracticaPantalla } from './screens/Canciones'
+import { CascadaPantalla } from './screens/Cascada'
 import { useRecordatorio } from './ui/Recordatorio'
 import { ejecutarAccion } from './ui/accionesMidi'
 
@@ -18,6 +19,7 @@ export type Ruta =
   | { a: 'ajustes' }
   | { a: 'sesion'; dia: number; id: number }
   | { a: 'canciones' }
+  | { a: 'cascada'; id: string }
   | { a: 'practica'; modo: 'cancion' | 'acordes'; id?: string; volver: 'inicio' | 'canciones' }
 
 /** Fecha de hoy. Para probar se puede forzar con ?hoy=AAAA-MM-DD. */
@@ -178,6 +180,8 @@ export function App() {
       return <Sesion {...ctx} dia={ruta.dia} key={ruta.id} />
     case 'canciones':
       return <CancionesPantalla {...ctx} />
+    case 'cascada':
+      return <CascadaPantalla {...ctx} id={ruta.id} key={ruta.id} />
     case 'practica':
       return <PracticaPantalla {...ctx} modo={ruta.modo} id={ruta.id} volver={ruta.volver} key={`${ruta.modo}-${ruta.id ?? ''}`} />
     default:

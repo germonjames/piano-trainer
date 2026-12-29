@@ -363,3 +363,14 @@ p { margin: 0; }
 .pista-midi { gap: 8px; border-top: 2px solid var(--line); padding-top: 8px; font-size: 15px; }
 .escuchar-oido { gap: var(--s2); }
 .escuchar-oido .chip { flex: none; }
+
+/* notas que caen */
+.pantalla.cascada { gap: var(--s2); }
+.hud-cascada { display: flex; gap: var(--s2); align-items: center; }
+.hud-cascada .stat { flex: none; min-width: 84px; }
+.hud-cascada .racha-alta b { color: var(--ok); }
+.aviso-cascada { flex: 1; text-align: center; font-weight: 700; font-size: 17px; min-height: 1.4em; }
+.lienzo-cascada { flex: 1; min-height: 260px; width: 100%; border-radius: var(--r-md); background: var(--surface); border: 2px solid var(--line); touch-action: none; display: block; }
+.controles-cascada { padding: 14px 16px; display: grid; gap: 10px; }
+.controles-cascada .chip[aria-checked="true"] { background: var(--brand); color: #fff; border-color: var(--brand); }
+.resultado-cascada { padding: 16px; display: grid; gap: 8px; }

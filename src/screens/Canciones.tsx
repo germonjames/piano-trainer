@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from 'preact/hooks'
 import type { Ctx } from '../app'
 import { prepararAudio, tocarFrase } from '../audio/piano'
-import { describirPista, melodiaDe, pasoAcordesDeOido, pasoDeOido, pedacitos, puntajeMelodia, type Cancion } from '../core/cancionMidi'
+import { describirPista, melodiaDe, todasDe, pasoAcordesDeOido, pasoDeOido, pedacitos, puntajeMelodia, type Cancion } from '../core/cancionMidi'
 import type { Resultado } from '../core/motor'
 import { leccionesCumplidas } from '../core/progreso'
 import { ErrorMidi, leerSmf, type PistaMidi } from '../core/smf'
@@ -41,6 +41,8 @@ export function CancionesPantalla({ ir, progreso, hoy }: Ctx) {
       const pistas = leerSmf(new Uint8Array(await f.arrayBuffer()))
         .filter((p) => pedacitos(melodiaDe(p.notas)).length > 0)
         .sort((a, b) => puntajeMelodia(b) - puntajeMelodia(a))
+      // con varias pistas, también todas juntas (por ejemplo, las dos manos del piano)
+      if (pistas.length > 1) pistas.push({ nombre: 'Todas juntas', canal: 0, notas: pistas.flatMap((p) => p.notas).sort((a, b) => a.inicioMs - b.inicioMs) })
       if (!pistas.length) return setError('Ese archivo no tiene una melodía que se pueda sacar: no encontré notas fuera de la batería.')
       setEligiendo({ titulo: f.name.replace(/\.(mid|midi)$/i, '').replace(/[_-]+/g, ' ').trim(), pistas, elegida: 0 })
     } catch (x) {
@@ -51,7 +53,7 @@ export function CancionesPantalla({ ir, progreso, hoy }: Ctx) {
   const guardarElegida = () => {
     if (!eligiendo || !canciones) return
     const p = eligiendo.pistas[eligiendo.elegida]
-    const c: Cancion = { id: Date.now().toString(36), titulo: eligiendo.titulo.trim() || 'Mi canción', notas: melodiaDe(p.notas), avance: 0, creada: hoy }
+    const c: Cancion = { id: Date.now().toString(36), titulo: eligiendo.titulo.trim() || 'Mi canción', notas: melodiaDe(p.notas), todas: todasDe(p.notas), avance: 0, creada: hoy }
     guardar([...canciones, c])
     setEligiendo(null)
   }
@@ -127,6 +129,9 @@ export function CancionesPantalla({ ir, progreso, hoy }: Ctx) {
                   <i style={{ width: `${(100 * Math.min(c.avance, total)) / total}%` }} />
                 </div>
                 <div class="fila" style={{ flexWrap: 'wrap' }}>
+                  <button class="boton2" onClick={() => ir({ a: 'cascada', id: c.id })}>
+                    Tocarla con notas cayendo
+                  </button>
                   <button class="boton2" onClick={() => ir({ a: 'practica', modo: 'cancion', id: c.id, volver: 'canciones' })}>
                     {fin ? 'Tocarla otra vez' : c.avance ? 'Seguir sacándola' : 'Sacarla de oído'}
                   </button>

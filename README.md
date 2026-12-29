@@ -18,7 +18,7 @@ otro dispositivo "Importar progreso" con ese archivo.
 
 ## Mis canciones (de oído)
 
-Desde Inicio, **Mis canciones**: cargás un archivo MIDI (.mid) de una canción que te guste, elegís la pista de la melodía y la sacás de oído de a pedacitos (suena, se marca la primera nota y vos seguís). También está **El acorde que suena**: suena un acorde, la de abajo está marcada y lo completás. Al terminar cada lección, la tarjeta **Ahora a tocar** te ofrece una de estas prácticas.
+Desde Inicio, **Mis canciones**: cargás un archivo MIDI (.mid) de una canción que te guste, elegís la pista de la melodía y la sacás de oído de a pedacitos (suena, se marca la primera nota y vos seguís). Con **Tocarla con notas cayendo** la tocás entera: las notas caen sobre las teclas, con puntos y racha. En *Me espera* la canción se frena hasta que tocás las amarillas; en *A tiempo* sigue sola y cuenta qué tan justo caés. Se puede bajar la velocidad y empezar desde cualquier parte. También está **El acorde que suena**: suena un acorde, la de abajo está marcada y lo completás. Al terminar cada lección, la tarjeta **Ahora a tocar** te ofrece una de estas prácticas.
 
 Los archivos MIDI quedan solo en el dispositivo (IndexedDB): no se suben a GitHub, no entran en el progreso que se copia y no forman parte de la app. La prueba usa *Oda a la alegría*, que es de dominio público.
 
