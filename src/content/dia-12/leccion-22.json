@@ -3,7 +3,7 @@
   "dia": 12,
   "fase": 1,
   "titulo": "Los acordes de Do mayor por grado",
-  "minutos": 5,
+  "minutos": 6,
   "intro": {
     "texto": "Sobre cada nota de la escala de Do se arma un acorde con blancas. Los grados van en números romanos: I Do, ii Re menor, iii Mi menor, IV Fa, V Sol, vi La menor. Mayúscula: mayor. Minúscula: menor.",
     "ejemplo": {
@@ -97,6 +97,66 @@
       "rondas": 6,
       "pistas": {
         "*": "Contá en la escala desde la tónica. Mayúscula: mayor. Minúscula: menor."
+      }
+    },
+    {
+      "id": "de-oido",
+      "tipo": "construir-acorde",
+      "consigna": "De oído: ¿qué acorde suena? Tocalo",
+      "objetivos": [
+        "C",
+        "E",
+        "G",
+        "D",
+        "F#",
+        "A",
+        "G#",
+        "B",
+        "F",
+        "C#"
+      ],
+      "rondas": 4,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Alegre es mayor: 4 semitonos y después 3. Triste es menor: 3 y después 4."
       }
     },
     {

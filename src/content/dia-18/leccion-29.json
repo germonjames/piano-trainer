@@ -3,7 +3,7 @@
   "dia": 18,
   "fase": 2,
   "titulo": "Cambios Do-Fa-Sol-Do sin mirar, a 60 bpm",
-  "minutos": 5,
+  "minutos": 6,
   "intro": {
     "texto": "Ahora con metrónomo. Suenan 4 clics para contar y después cada acorde va en el clic fuerte (el 1) y dura 4 tiempos. Mientras dura, mirá en la pantalla cuál viene y llevá la mano. Lo que cuenta es caer justo en el 1, no la velocidad.",
     "ejemplo": {
@@ -127,6 +127,310 @@
       },
       "pistas": {
         "*": "Contá 1, 2, 3, 4 con el clic y tocá el acorde justo en el 1, el clic fuerte."
+      }
+    },
+    {
+      "id": "de-oido",
+      "tipo": "melodia",
+      "consigna": "De oído: una frase entera",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F",
+        "E",
+        "D"
+      ],
+      "rondas": 3,
+      "melodias": [
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "G4",
+            "G4",
+            "A4",
+            "A4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "F4",
+            "F4",
+            "E4",
+            "E4",
+            "D4",
+            "D4",
+            "C4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "E4",
+            "F4",
+            "G4",
+            "G4",
+            "F4",
+            "E4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000,
+            3500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "D4",
+            "E4",
+            "E4",
+            "D4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2750.0,
+            3000.0
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            675,
+            225,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "D4",
+            "C4",
+            "D4",
+            "E4",
+            "E4",
+            "E4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "C4",
+            "D4",
+            "E4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            900,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "D4",
+            "E4",
+            "C4",
+            "C4",
+            "D4",
+            "E4",
+            "C4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000,
+            3500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "E4",
+            "E4",
+            "E4",
+            "E4",
+            "E4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            900,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "G4",
+            "C4",
+            "D4",
+            "E4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1750.0,
+            2000.0
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            675,
+            225,
+            1800
+          ]
+        },
+        {
+          "notas": [
+            "G4",
+            "A4",
+            "G4",
+            "F4",
+            "E4",
+            "F4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            750.0,
+            1000.0,
+            1500.0,
+            2000.0,
+            2500.0,
+            3000.0
+          ],
+          "duracionesMs": [
+            675,
+            225,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Antes de tocar, fijate si la que sigue sube, baja o se repite."
       }
     },
     {

@@ -3,7 +3,7 @@
   "dia": 2,
   "fase": 1,
   "titulo": "Las 7 notas blancas",
-  "minutos": 5,
+  "minutos": 6,
   "intro": {
     "texto": "Desde Do, las blancas siguen en orden: Do Re Mi Fa Sol La Si, y vuelve a empezar. En letras: C D E F G A B. Usá Do y Fa como anclas y contá hacia arriba.",
     "ejemplo": {
@@ -75,6 +75,93 @@
         "C3",
         "C6"
       ]
+    },
+    {
+      "id": "de-oido",
+      "tipo": "melodia",
+      "consigna": "De oído: escuchá 3 notas y tocalas",
+      "objetivos": [
+        "E",
+        "D",
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 3,
+      "melodias": [
+        {
+          "notas": [
+            "E4",
+            "D4",
+            "C4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "F4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "D4",
+            "E4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "G4",
+            "F4",
+            "E4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450
+          ]
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Antes de tocar, fijate si la que sigue sube, baja o se repite."
+      }
     },
     {
       "id": "mezcla",

@@ -60,3 +60,10 @@ npx gh-pages -d dist
 
 ## Al terminar
 Contale al usuario en pocas líneas: qué lecciones escribiste, qué metas pusiste, cómo las probaste, y qué quedó sin hacer y por qué (por ejemplo, lecciones que necesitan un ejercicio que el motor no tiene).
+
+## Paso "De oído" (días 2 en adelante)
+
+La última lección de cada día lleva un paso `"id": "de-oido"` con `"deOido": true`, justo antes del ejercicio final (nunca es el paso de la meta).
+- Melodías: `"tipo": "melodia"`, fragmentos de canciones de dominio público con `tiemposMs` y `duracionesMs` para que suenen con su ritmo; crecen de 3 notas a frases enteras.
+- Acordes (desde que se aprendió el acorde mayor): `"tipo": "construir-acorde"` con `acordes`; menores recién después de L15.
+- Nada con derechos de autor: la app es pública.

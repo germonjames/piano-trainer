@@ -3,7 +3,7 @@
   "dia": 28,
   "fase": 2,
   "titulo": "Examen de fase 2: I-V-vi-IV en 3 tonalidades a 80 bpm",
-  "minutos": 6,
+  "minutos": 7,
   "intro": {
     "texto": "Examen de la fase 2: I-V-vi-IV en Do, Sol y Fa, una vuelta en cada una, con metrónomo a 80. Primero repasás cada tonalidad a 70. Si no sale, repetí solo el ejercicio final: no hace falta empezar de nuevo.",
     "ejemplo": {
@@ -129,6 +129,448 @@
       },
       "pistas": {
         "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    },
+    {
+      "id": "de-oido",
+      "tipo": "melodia",
+      "consigna": "De oído: sacá la frase",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F",
+        "E",
+        "D",
+        "B",
+        "F#"
+      ],
+      "rondas": 4,
+      "melodias": [
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "G4",
+            "G4",
+            "A4",
+            "A4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "F4",
+            "F4",
+            "E4",
+            "E4",
+            "D4",
+            "D4",
+            "C4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "E4",
+            "F4",
+            "G4",
+            "G4",
+            "F4",
+            "E4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000,
+            3500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "D4",
+            "E4",
+            "E4",
+            "D4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2750.0,
+            3000.0
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            675,
+            225,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "D4",
+            "C4",
+            "D4",
+            "E4",
+            "E4",
+            "E4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "C4",
+            "D4",
+            "E4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            900,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "D4",
+            "E4",
+            "C4",
+            "C4",
+            "D4",
+            "E4",
+            "C4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000,
+            3500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "E4",
+            "E4",
+            "E4",
+            "E4",
+            "E4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            900,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "G4",
+            "C4",
+            "D4",
+            "E4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1750.0,
+            2000.0
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            675,
+            225,
+            1800
+          ]
+        },
+        {
+          "notas": [
+            "G4",
+            "A4",
+            "G4",
+            "F4",
+            "E4",
+            "F4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            750.0,
+            1000.0,
+            1500.0,
+            2000.0,
+            2500.0,
+            3000.0
+          ],
+          "duracionesMs": [
+            675,
+            225,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "B4",
+            "B4",
+            "C5",
+            "D5",
+            "D5",
+            "C5",
+            "B4",
+            "A4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000,
+            3500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "G4",
+            "G4",
+            "D5",
+            "D5",
+            "E5",
+            "E5",
+            "D5"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "A4",
+            "B4",
+            "C5",
+            "A4",
+            "B4",
+            "B4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "F#4",
+            "G4",
+            "A4",
+            "B4",
+            "A4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "D5",
+            "C5",
+            "B4",
+            "A4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Antes de tocar, fijate si la que sigue sube, baja o se repite."
       }
     },
     {

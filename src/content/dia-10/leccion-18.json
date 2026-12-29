@@ -3,7 +3,7 @@
   "dia": 10,
   "fase": 1,
   "titulo": "Oído: intervalos de segunda y tercera",
-  "minutos": 4,
+  "minutos": 5,
   "intro": {
     "texto": "Ahora dos notas seguidas. En una segunda las notas están pegadas: suena como un paso. En una tercera hay un saltito: es la distancia entre las dos primeras notas de un acorde.",
     "ejemplo": {
@@ -85,6 +85,66 @@
       "rondas": 10,
       "pistas": {
         "*": "Segunda: un paso, las notas pegadas. Tercera: un saltito, como el comienzo de un acorde."
+      }
+    },
+    {
+      "id": "de-oido",
+      "tipo": "construir-acorde",
+      "consigna": "De oído: ¿qué acorde suena? Tocalo",
+      "objetivos": [
+        "C",
+        "E",
+        "G",
+        "D",
+        "F#",
+        "A",
+        "G#",
+        "B",
+        "F",
+        "C#"
+      ],
+      "rondas": 3,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Alegre es mayor: 4 semitonos y después 3. Triste es menor: 3 y después 4."
       }
     },
     {

@@ -3,7 +3,7 @@
   "dia": 16,
   "fase": 2,
   "titulo": "Mano izquierda: 5 notas en clave de fa",
-  "minutos": 5,
+  "minutos": 6,
   "intro": {
     "texto": "Ahora la izquierda, una octava más abajo. Meñique (5) en Do (C), después 4, 3, 2 y el pulgar (1) en Sol (G). Los números son los mismos que en la derecha: el pulgar siempre es 1. Por eso subir en la izquierda es ir del 5 al 1.",
     "ejemplo": {
@@ -172,6 +172,66 @@
           "F3",
           "G3"
         ]
+      }
+    },
+    {
+      "id": "de-oido",
+      "tipo": "construir-acorde",
+      "consigna": "De oído: ¿qué acorde suena? Tocalo",
+      "objetivos": [
+        "C",
+        "E",
+        "G",
+        "D",
+        "F#",
+        "A",
+        "G#",
+        "B",
+        "F",
+        "C#"
+      ],
+      "rondas": 4,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Alegre es mayor: 4 semitonos y después 3. Triste es menor: 3 y después 4."
       }
     },
     {

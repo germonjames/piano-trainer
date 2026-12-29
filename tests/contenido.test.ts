@@ -77,6 +77,15 @@ describe.each(archivos)('lección $ruta', ({ carpeta, archivo, leccion }) => {
       for (const texto of Object.values(p.pistas ?? {})) for (const o of p.objetivos) expect(texto).not.toContain(nombreClase(o, 'solfeo'))
     }
   })
+  it('de oído: los días 2 a 28 tienen un paso para sacar de oído, antes del ejercicio final', () => {
+    const oido = leccion.pasos.find((p) => p.deOido)
+    const ultima = plan.dias.find((d) => d.dia === leccion.dia)!.lecciones.at(-1)!.id === leccion.id
+    expect(!!oido, `${leccion.id}`).toBe(leccion.dia >= 2 && ultima)
+    if (oido) {
+      expect(leccion.pasos.indexOf(oido)).toBe(leccion.pasos.length - 2)
+      expect(leccion.meta.paso).not.toBe(oido.id)
+    }
+  })
   it('no es día de repaso con contenido nuevo', () => {
     if (leccion.dia % 7 === 0) expect(leccion.introduce).toEqual([])
   })
@@ -119,12 +128,14 @@ describe.each(archivos)('lección $ruta', ({ carpeta, archivo, leccion }) => {
         const midis = m.notas.map(notaAMidi)
         expect(Math.max(...midis) - Math.min(...midis), `${p.id}: la melodía abarca más de una octava`).toBeLessThanOrEqual(12)
         if (m.dedos) expect(m.dedos.length).toBe(m.notas.length)
+        if (m.tiemposMs) expect(m.tiemposMs.length).toBe(m.notas.length)
         expect(new Set(p.objetivos)).toEqual(new Set(p.melodias!.flatMap((x) => x.notas.map((n) => claseDe(notaAMidi(n))))))
       }
     }
   })
   it('lo de la fase 2 se toca con el teclado: pulso, bajo y melodías solo desde la fase 2', () => {
-    for (const p of leccion.pasos) if (p.pulso || p.conBajo || p.melodias || p.grabar || p.cancion) expect(leccion.fase).toBeGreaterThanOrEqual(2)
+    // las melodías de oído se pueden tocar en la pantalla: van desde la fase 1
+    for (const p of leccion.pasos) if (p.pulso || p.conBajo || (p.melodias && !p.deOido) || p.grabar || p.cancion) expect(leccion.fase).toBeGreaterThanOrEqual(2)
   })
 })
 
@@ -169,7 +180,7 @@ describe('enseñar antes de medir', () => {
     ...(p.acordes ?? []).map((a) => `acorde:${a.grado ? 'grado' : a.calidad}:${a.inversion ?? 0}`),
     ...(p.escalas ? ['escala:mayor'] : []),
     ...(p.oido?.opciones ?? []).map((o) => `oido:${o.nombre}`),
-    ...(p.melodias ?? []).map((m) => `mano:${notaAMidi(m.notas[0]) >= 60 ? 'derecha' : 'izquierda'}`),
+    ...(p.deOido ? [] : (p.melodias ?? [])).map((m) => `mano:${notaAMidi(m.notas[0]) >= 60 ? 'derecha' : 'izquierda'}`),
     ...(p.conBajo ? ['dos-manos'] : []),
     ...(p.pulso ? [`pulso:${p.pulso.tiempos < 1 ? "corcheas" : "negras"}`] : []),
   ]

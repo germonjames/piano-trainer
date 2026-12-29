@@ -433,6 +433,21 @@
                       5
                     ]
                   }
+                },
+                "tiemposMs": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "description": "Inicio de cada nota desde la primera, para que suene con su ritmo."
+                },
+                "duracionesMs": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 1
+                  }
                 }
               }
             }
@@ -481,6 +496,10 @@
           },
           "cancion": {
             "type": "boolean"
+          },
+          "deOido": {
+            "type": "boolean",
+            "description": "De oído: no se muestra qué tocar; suena y se marca la primera nota (o la de abajo del acorde)."
           }
         }
       }

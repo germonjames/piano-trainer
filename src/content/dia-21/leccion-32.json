@@ -3,7 +3,7 @@
   "dia": 21,
   "fase": 2,
   "titulo": "Repaso y grabación de 1 minuto para escucharte",
-  "minutos": 6,
+  "minutos": 7,
   "intro": {
     "texto": "Repaso de la semana: las dos manos en posición de Do, los 6 acordes y la progresión a tiempo. En el medio te grabás un minuto y te escuchás: se oye distinto que mientras tocás. Fijate si los cambios caen parejos.",
     "ejemplo": {
@@ -152,6 +152,310 @@
       "rondas": 1,
       "grabar": {
         "segundos": 60
+      }
+    },
+    {
+      "id": "de-oido",
+      "tipo": "melodia",
+      "consigna": "De oído: una frase entera",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F",
+        "E",
+        "D"
+      ],
+      "rondas": 4,
+      "melodias": [
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "G4",
+            "G4",
+            "A4",
+            "A4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "F4",
+            "F4",
+            "E4",
+            "E4",
+            "D4",
+            "D4",
+            "C4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "E4",
+            "F4",
+            "G4",
+            "G4",
+            "F4",
+            "E4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000,
+            3500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "D4",
+            "E4",
+            "E4",
+            "D4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2750.0,
+            3000.0
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            675,
+            225,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "D4",
+            "C4",
+            "D4",
+            "E4",
+            "E4",
+            "E4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "C4",
+            "D4",
+            "E4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            900,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "D4",
+            "E4",
+            "C4",
+            "C4",
+            "D4",
+            "E4",
+            "C4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000,
+            3500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "E4",
+            "E4",
+            "E4",
+            "E4",
+            "E4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            900,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "G4",
+            "C4",
+            "D4",
+            "E4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1750.0,
+            2000.0
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            675,
+            225,
+            1800
+          ]
+        },
+        {
+          "notas": [
+            "G4",
+            "A4",
+            "G4",
+            "F4",
+            "E4",
+            "F4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            750.0,
+            1000.0,
+            1500.0,
+            2000.0,
+            2500.0,
+            3000.0
+          ],
+          "duracionesMs": [
+            675,
+            225,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Antes de tocar, fijate si la que sigue sube, baja o se repite."
       }
     },
     {

@@ -3,7 +3,7 @@
   "dia": 22,
   "fase": 2,
   "titulo": "Inversiones para cambiar de acorde con poco movimiento",
-  "minutos": 5,
+  "minutos": 6,
   "intro": {
     "texto": "Para pasar de un acorde a otro sin saltar, se usan inversiones: la nota en común queda quieta y las otras se mueven un poco. De Do (C) a Fa (F) con Do abajo, y a Sol (G) con Si abajo: la mano casi no se mueve.",
     "ejemplo": {
@@ -167,6 +167,66 @@
       "secuencia": true,
       "pistas": {
         "*": "Dejá quieta la nota que se repite entre un acorde y el otro y mové solo las demás, lo menos posible."
+      }
+    },
+    {
+      "id": "de-oido",
+      "tipo": "construir-acorde",
+      "consigna": "De oído: ¿qué acorde suena? Tocalo",
+      "objetivos": [
+        "C",
+        "E",
+        "G",
+        "D",
+        "F#",
+        "A",
+        "G#",
+        "B",
+        "F",
+        "C#"
+      ],
+      "rondas": 4,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Alegre es mayor: 4 semitonos y después 3. Triste es menor: 3 y después 4."
       }
     },
     {

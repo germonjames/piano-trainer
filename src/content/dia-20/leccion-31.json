@@ -3,7 +3,7 @@
   "dia": 20,
   "fase": 2,
   "titulo": "Do-Sol-La menor-Fa (I-V-vi-IV) en Do",
-  "minutos": 5,
+  "minutos": 6,
   "intro": {
     "texto": "La progresión de cientos de canciones, ahora con metrónomo: Do (C), Sol (G), La menor (Am), Fa (F). Cada acorde en el 1. Si te perdés, no pares: esperá el próximo 1 y seguí desde ahí, como en una banda.",
     "ejemplo": {
@@ -130,6 +130,113 @@
       },
       "pistas": {
         "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    },
+    {
+      "id": "de-oido",
+      "tipo": "melodia",
+      "consigna": "De oído: una frase en Sol",
+      "objetivos": [
+        "B",
+        "C",
+        "D",
+        "A",
+        "G",
+        "E"
+      ],
+      "rondas": 3,
+      "melodias": [
+        {
+          "notas": [
+            "B4",
+            "B4",
+            "C5",
+            "D5",
+            "D5",
+            "C5",
+            "B4",
+            "A4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000,
+            3500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "G4",
+            "G4",
+            "D5",
+            "D5",
+            "E5",
+            "E5",
+            "D5"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "A4",
+            "B4",
+            "C5",
+            "A4",
+            "B4",
+            "B4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Antes de tocar, fijate si la que sigue sube, baja o se repite."
       }
     },
     {

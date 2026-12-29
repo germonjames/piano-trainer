@@ -3,7 +3,7 @@
   "dia": 17,
   "fase": 2,
   "titulo": "Acordes de Do, Fa y Sol con la derecha",
-  "minutos": 5,
+  "minutos": 6,
   "intro": {
     "texto": "Los tres acordes mayores más usados: Do (C), Fa (F) y Sol (G). Con la derecha van con los dedos 1, 3 y 5, dejando una blanca libre entre dedo y dedo. La mano tiene la misma forma en los tres: solo se mueve entera.",
     "ejemplo": {
@@ -106,6 +106,219 @@
       "secuencia": true,
       "pistas": {
         "*": "Dedos 1, 3 y 5: una tecla blanca libre entre cada dedo. La forma de la mano es la misma en los tres."
+      }
+    },
+    {
+      "id": "de-oido",
+      "tipo": "melodia",
+      "consigna": "De oído: escuchá y tocá lo mismo",
+      "objetivos": [
+        "E",
+        "F",
+        "G",
+        "D",
+        "C"
+      ],
+      "rondas": 3,
+      "melodias": [
+        {
+          "notas": [
+            "E4",
+            "E4",
+            "F4",
+            "G4",
+            "G4",
+            "F4",
+            "E4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000,
+            3500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "D4",
+            "E4",
+            "E4",
+            "D4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2750.0,
+            3000.0
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            675,
+            225,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "D4",
+            "C4",
+            "D4",
+            "E4",
+            "E4",
+            "E4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "C4",
+            "D4",
+            "E4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            900,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "D4",
+            "E4",
+            "C4",
+            "C4",
+            "D4",
+            "E4",
+            "C4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000,
+            3500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "D4",
+            "C4",
+            "D4",
+            "E4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "E4",
+            "F4",
+            "G4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Antes de tocar, fijate si la que sigue sube, baja o se repite."
       }
     },
     {

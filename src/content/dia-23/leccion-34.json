@@ -3,7 +3,7 @@
   "dia": 23,
   "fase": 2,
   "titulo": "I-V-vi-IV en Sol y en Fa",
-  "minutos": 5,
+  "minutos": 6,
   "intro": {
     "texto": "La misma progresión en otras dos tonalidades. En Sol mayor: Sol (G), Re (D), Mi menor (Em), Do (C). En Fa mayor: Fa (F), Do (C), Re menor (Dm), Si bemol (B♭). El Si♭ es el primer acorde con raíz negra: mirá bien dónde cae.",
     "ejemplo": {
@@ -161,6 +161,163 @@
       },
       "pistas": {
         "*": "I, V, vi, IV: cuarta, quinta y sexta nota de la escala desde la tónica. Fijate cuál viene mientras suena el actual."
+      }
+    },
+    {
+      "id": "de-oido",
+      "tipo": "melodia",
+      "consigna": "De oído: una frase en Sol, con Fa sostenido",
+      "objetivos": [
+        "B",
+        "C",
+        "D",
+        "A",
+        "G",
+        "E",
+        "F#"
+      ],
+      "rondas": 3,
+      "melodias": [
+        {
+          "notas": [
+            "B4",
+            "B4",
+            "C5",
+            "D5",
+            "D5",
+            "C5",
+            "B4",
+            "A4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000,
+            3500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "G4",
+            "G4",
+            "D5",
+            "D5",
+            "E5",
+            "E5",
+            "D5"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "A4",
+            "B4",
+            "C5",
+            "A4",
+            "B4",
+            "B4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "F#4",
+            "G4",
+            "A4",
+            "B4",
+            "A4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "D5",
+            "C5",
+            "B4",
+            "A4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Antes de tocar, fijate si la que sigue sube, baja o se repite."
       }
     },
     {

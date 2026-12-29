@@ -3,7 +3,7 @@
   "dia": 19,
   "fase": 2,
   "titulo": "Acordes menores: La, Re y Mi",
-  "minutos": 5,
+  "minutos": 6,
   "intro": {
     "texto": "Tres acordes menores que se tocan solo con blancas: La menor (Am), Re menor (Dm) y Mi menor (Em). Misma mano que antes: 1, 3 y 5 con una blanca libre entre dedos. Junto con Do, Fa y Sol ya tenés los 6 acordes de la tonalidad de Do.",
     "ejemplo": {
@@ -115,6 +115,66 @@
       ],
       "pistas": {
         "*": "Mayor o menor lo dice el nombre: la forma de la mano es la misma."
+      }
+    },
+    {
+      "id": "de-oido",
+      "tipo": "construir-acorde",
+      "consigna": "De oído: ¿qué acorde suena? Tocalo",
+      "objetivos": [
+        "C",
+        "E",
+        "G",
+        "D",
+        "F#",
+        "A",
+        "G#",
+        "B",
+        "F",
+        "C#"
+      ],
+      "rondas": 4,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Alegre es mayor: 4 semitonos y después 3. Triste es menor: 3 y después 4."
       }
     },
     {

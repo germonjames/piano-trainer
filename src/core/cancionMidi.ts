@@ -123,6 +123,6 @@ export function pasoAcordesDeOido(conMenores: boolean): Paso {
     acordes,
     deOido: true,
     rondas: 6,
-    pistas: { '*': 'Escuchalo otra vez. Si suena alegre es mayor (4 y 3); si suena triste, menor (3 y 4).' },
+    pistas: { '*': 'Escuchalo otra vez. Alegre es mayor (4 y 3); triste es menor (3 y 4).' },
   }
 }

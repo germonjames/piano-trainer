@@ -3,7 +3,7 @@
   "dia": 13,
   "fase": 1,
   "titulo": "Oído: reconocer la progresión",
-  "minutos": 4,
+  "minutos": 5,
   "intro": {
     "texto": "Ahora de oído. I-V-vi-IV tiene un acorde menor en el tercer lugar que le da un color más emotivo. I-IV-V-I suena a canción de siempre y termina en el mismo acorde del principio.",
     "ejemplo": {
@@ -92,6 +92,145 @@
       "rondas": 6,
       "pistas": {
         "*": "Escuchá el tercer acorde: en I-V-vi-IV es menor y suena más oscuro. I-IV-V-I termina en el mismo acorde del principio."
+      }
+    },
+    {
+      "id": "de-oido",
+      "tipo": "melodia",
+      "consigna": "De oído: una frase entera",
+      "objetivos": [
+        "C",
+        "G",
+        "A",
+        "F",
+        "E",
+        "D"
+      ],
+      "rondas": 3,
+      "melodias": [
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "G4",
+            "G4",
+            "A4",
+            "A4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "F4",
+            "F4",
+            "E4",
+            "E4",
+            "D4",
+            "D4",
+            "C4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "E4",
+            "F4",
+            "G4",
+            "G4",
+            "F4",
+            "E4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000,
+            3500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "D4",
+            "E4",
+            "E4",
+            "D4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2750.0,
+            3000.0
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            675,
+            225,
+            900
+          ]
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Antes de tocar, fijate si la que sigue sube, baja o se repite."
       }
     },
     {

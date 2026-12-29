@@ -3,7 +3,7 @@
   "dia": 27,
   "fase": 2,
   "titulo": "Mayores y menores en las 12 raíces, con ritmo",
-  "minutos": 5,
+  "minutos": 6,
   "intro": {
     "texto": "Los acordes sobre teclas negras: Re♭ (D♭), Mi♭ (E♭), Fa♯ (F♯), La♭ (A♭) y Si♭ (B♭), y sus menores. La fórmula es la misma de siempre: mayor, 4 y 3 semitonos; menor, 3 y 4. Al final, los 24 al azar con metrónomo.",
     "ejemplo": {
@@ -341,6 +341,254 @@
       },
       "pistas": {
         "*": "Desde la raíz: mayor es 4 semitonos y después 3; menor, 3 y después 4. Contá blancas y negras."
+      }
+    },
+    {
+      "id": "de-oido",
+      "tipo": "melodia",
+      "consigna": "De oído: sacá la frase",
+      "objetivos": [
+        "B",
+        "C",
+        "D",
+        "A",
+        "G",
+        "E",
+        "F#",
+        "F"
+      ],
+      "rondas": 3,
+      "melodias": [
+        {
+          "notas": [
+            "B4",
+            "B4",
+            "C5",
+            "D5",
+            "D5",
+            "C5",
+            "B4",
+            "A4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000,
+            3500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "G4",
+            "G4",
+            "D5",
+            "D5",
+            "E5",
+            "E5",
+            "D5"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "A4",
+            "B4",
+            "C5",
+            "A4",
+            "B4",
+            "B4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "F#4",
+            "G4",
+            "A4",
+            "B4",
+            "A4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "D5",
+            "C5",
+            "B4",
+            "A4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "G4",
+            "G4",
+            "A4",
+            "A4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "F4",
+            "F4",
+            "E4",
+            "E4",
+            "D4",
+            "D4",
+            "C4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            900
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "E4",
+            "F4",
+            "G4",
+            "G4",
+            "F4",
+            "E4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000,
+            2500,
+            3000,
+            3500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Antes de tocar, fijate si la que sigue sube, baja o se repite."
       }
     },
     {

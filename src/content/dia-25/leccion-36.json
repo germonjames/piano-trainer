@@ -3,7 +3,7 @@
   "dia": 25,
   "fase": 2,
   "titulo": "Ritmo: patrón de negras y de corcheas",
-  "minutos": 6,
+  "minutos": 7,
   "intro": {
     "texto": "Hasta ahora cada acorde sonaba una vez. Ahora se repite con ritmo. Negras: un golpe en cada clic, 4 por compás. Corcheas: dos golpes por clic, uno en el clic y otro en el medio; se cuenta \"1 y 2 y 3 y 4 y\".",
     "ejemplo": {
@@ -162,6 +162,66 @@
       },
       "pistas": {
         "*": "Van dos golpes por clic: uno en el clic y otro justo en el medio. Contá \"1 y 2 y 3 y 4 y\"."
+      }
+    },
+    {
+      "id": "de-oido",
+      "tipo": "construir-acorde",
+      "consigna": "De oído: ¿qué acorde suena? Tocalo",
+      "objetivos": [
+        "C",
+        "E",
+        "G",
+        "D",
+        "F#",
+        "A",
+        "G#",
+        "B",
+        "F",
+        "C#"
+      ],
+      "rondas": 4,
+      "acordes": [
+        {
+          "raiz": "C",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "F",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "G",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "mayor"
+        },
+        {
+          "raiz": "D",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "E",
+          "calidad": "menor"
+        },
+        {
+          "raiz": "A",
+          "calidad": "menor"
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Alegre es mayor: 4 semitonos y después 3. Triste es menor: 3 y después 4."
       }
     },
     {

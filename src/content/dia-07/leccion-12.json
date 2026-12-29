@@ -3,7 +3,7 @@
   "dia": 7,
   "fase": 1,
   "titulo": "Repaso de la semana y test de lectura",
-  "minutos": 6,
+  "minutos": 7,
   "intro": {
     "texto": "Día de repaso, sin nada nuevo. Las 12 teclas, los intervalos y las dos claves. Al final, un test de lectura con clave de sol y de fa mezcladas: esa es la meta de hoy.",
     "ejemplo": {
@@ -101,6 +101,235 @@
       "rondas": 6,
       "pistas": {
         "*": "La cuarta línea, entre los dos puntos de la clave, es Fa. Contá desde ahí."
+      }
+    },
+    {
+      "id": "de-oido",
+      "tipo": "melodia",
+      "consigna": "De oído: escuchá y tocá lo mismo",
+      "objetivos": [
+        "E",
+        "D",
+        "C",
+        "F",
+        "G",
+        "A"
+      ],
+      "rondas": 4,
+      "melodias": [
+        {
+          "notas": [
+            "E4",
+            "D4",
+            "C4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "D4",
+            "E4",
+            "C4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "E4",
+            "F4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "G4",
+            "F4",
+            "E4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "F4",
+            "F4",
+            "E4",
+            "E4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "C4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "G4",
+            "C4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1750.0
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            675,
+            225
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "D4",
+            "C4",
+            "D4",
+            "E4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "E4",
+            "F4",
+            "G4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "G4",
+            "G4",
+            "A4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500,
+            2000
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450,
+            450
+          ]
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Antes de tocar, fijate si la que sigue sube, baja o se repite."
       }
     },
     {

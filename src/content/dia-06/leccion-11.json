@@ -3,7 +3,7 @@
   "dia": 6,
   "fase": 1,
   "titulo": "Intervalos: cuarta y quinta",
-  "minutos": 5,
+  "minutos": 6,
   "intro": {
     "texto": "Cuarta: contás 4 blancas, con la de partida como 1. Quinta: 5. De Do, la cuarta es Fa y la quinta es Sol. La quinta suena abierta y firme: es el esqueleto de los acordes que vienen.",
     "ejemplo": {
@@ -93,6 +93,165 @@
       "rondas": 8,
       "pistas": {
         "*": "Contá solo las blancas, y la tecla marcada es la 1."
+      }
+    },
+    {
+      "id": "de-oido",
+      "tipo": "melodia",
+      "consigna": "De oído: escuchá 4 notas y tocalas",
+      "objetivos": [
+        "E",
+        "D",
+        "C",
+        "F",
+        "G"
+      ],
+      "rondas": 4,
+      "melodias": [
+        {
+          "notas": [
+            "E4",
+            "D4",
+            "C4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "D4",
+            "E4",
+            "C4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "E4",
+            "F4",
+            "G4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "G4",
+            "F4",
+            "E4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "F4",
+            "F4",
+            "E4",
+            "E4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "C4",
+            "C4",
+            "C4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1500
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            450,
+            450
+          ]
+        },
+        {
+          "notas": [
+            "E4",
+            "G4",
+            "C4",
+            "D4"
+          ],
+          "tiemposMs": [
+            0,
+            500,
+            1000,
+            1750.0
+          ],
+          "duracionesMs": [
+            450,
+            450,
+            675,
+            225
+          ]
+        }
+      ],
+      "deOido": true,
+      "pistas": {
+        "*": "Escuchalo otra vez. Antes de tocar, fijate si la que sigue sube, baja o se repite."
       }
     },
     {
