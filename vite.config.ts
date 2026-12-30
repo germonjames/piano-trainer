@@ -6,8 +6,12 @@ import { VitePWA } from 'vite-plugin-pwa'
 // GitHub Pages sirve la app en /<repo>/. Para Netlify o un dominio propio: BASE=/ npm run build
 const base = process.env.BASE ?? '/piano-trainer/'
 
+// la versión que se ve en Ajustes: cuándo se armó
+const version = new Date().toISOString().slice(0, 16).replace('T', ' ')
+
 export default defineConfig({
   base,
+  define: { __VERSION__: JSON.stringify(version) },
   plugins: [
     preact(),
     VitePWA({

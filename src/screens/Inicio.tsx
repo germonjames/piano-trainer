@@ -1,3 +1,4 @@
+import { useVersionNueva } from '../ui/version'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Ctx } from '../app'
 import { lecciones, plan } from '../content'
@@ -18,6 +19,7 @@ const ANCHO = 360
 const ARRIBA = 44 // lugar para el globo "Hoy" sobre el primer día
 
 export function Inicio({ progreso, hoy, ir, actualizar }: Ctx) {
+  const versionNueva = useVersionNueva()
   const estados = estadoDias(plan, progreso.dias, hoy, progreso.adelantos)
   const dia = diaDeHoy(estados)
   const midi = useMidi()
@@ -71,6 +73,11 @@ export function Inicio({ progreso, hoy, ir, actualizar }: Ctx) {
           <Ajustes />
         </button>
       </header>
+      {versionNueva && (
+        <button class="boton2 version-nueva" onClick={() => location.reload()}>
+          Hay una versión nueva de la app: tocá para actualizar
+        </button>
+      )}
 
       <div class="camino">
         {[1, 2, 3, 4].map((fase) => {

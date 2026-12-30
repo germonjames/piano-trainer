@@ -1020,3 +1020,14 @@ test('ajustar el tiempo: mide la demora del equipo y la descuenta en los ejercic
   )
   await expect(page.getByRole('status').filter({ hasText: '¡a tiempo!' })).toBeVisible({ timeout: 8000 })
 })
+
+test('versión: Ajustes dice cuál tenés y el inicio avisa cuando hay una nueva', async ({ page }) => {
+  await page.goto('./?hoy=2027-01-10')
+  await page.getByRole('button', { name: 'Ajustes' }).click()
+  await expect(page.getByText(/^Versión \d{4}-\d{2}-\d{2} \d{2}:\d{2}$/)).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Ajustar el tiempo' }).or(page.getByRole('button', { name: /Ajustar el tiempo/ }))).toBeVisible()
+  await page.getByRole('button', { name: 'Volver' }).click()
+  await expect(page.getByRole('button', { name: /Hay una versión nueva/ })).toHaveCount(0)
+  await page.evaluate(() => (window as unknown as { versionNueva: () => void }).versionNueva())
+  await expect(page.getByRole('button', { name: /Hay una versión nueva/ })).toBeVisible()
+})

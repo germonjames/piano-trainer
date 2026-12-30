@@ -1,3 +1,4 @@
+import { VersionApp } from '../ui/VersionApp'
 import { AjustarTiempo } from '../ui/AjustarTiempo'
 import { useRef, useState } from 'preact/hooks'
 import type { Ctx } from '../app'
@@ -264,6 +265,7 @@ export function AjustesPantalla({ progreso, actualizar, ir, hoy, sync }: Ctx) {
           Sonido de piano: Salamander Grand Piano, de Alexander Holm, licencia CC BY 3.0.
         </p>
       </section>
+      <VersionApp />
     </main>
   )
 }
