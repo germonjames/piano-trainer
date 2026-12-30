@@ -320,7 +320,9 @@ export function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Pa
       : undefined
   const sonidoOido = () => {
     if (ronda.melodia) {
-      const datos = paso.melodias![(vista.numero - 1) % paso.melodias!.length]
+      // el ritmo de la melodía que salió (se eligen al azar: no sirve el número de ronda)
+      const iguales = (x: { notas: string[] }) => x.notas.length === ronda.melodia!.notas.length && x.notas.every((n, k) => notaAMidi(n) === ronda.melodia!.notas[k])
+      const datos = paso.melodias!.find(iguales) ?? paso.melodias![(vista.numero - 1) % paso.melodias!.length]
       tocarFrase(ronda.melodia.notas, datos.tiemposMs, datos.duracionesMs, lentoRef.current ? 1.7 : 1)
     } else if (ronda.acorde && raizOido !== undefined) {
       const notas = [raizOido, ...ronda.acorde.clases.filter((c) => c !== ronda.acorde!.raiz).map((c) => ronda.ventana.find((x) => x > raizOido && claseDe(x) === c)!)]
