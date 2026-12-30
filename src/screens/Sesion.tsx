@@ -17,6 +17,8 @@ import { Teclado, colorNota, type Marca } from '../ui/Teclado'
 import { Pentagrama, lugarEnPentagrama } from '../ui/Pentagrama'
 import { Ayuda, anclasEnTeclado } from '../ui/Ayuda'
 import { useMidi } from '../ui/TecladoMidi'
+import { AjustarTiempo } from '../ui/AjustarTiempo'
+import { leerDesfase, tiemposDeDiferencia } from '../core/desfase'
 import { sugerenciaPractica, useCanciones } from '../ui/practica'
 import { Cerrar, Play, Repetir, Silencio, Sonido } from '../ui/Iconos'
 import { doble, otro, par, plural, primario, reloj, segundos } from '../ui/textos'
@@ -395,7 +397,8 @@ export function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Pa
   const tocar = (midi: number, fisica?: boolean, momento?: number) => {
     const sonar = !fisica
     if (bloqueado) return
-    const ev = ej.tocar(midi, momento ?? performance.now())
+    // a tiempo: se descuenta la demora de este equipo (Ajustar el tiempo)
+    const ev = ej.tocar(midi, (momento ?? performance.now()) - (paso.pulso ? leerDesfase() : 0))
     if (ev.tipo === 'error') {
       errores.current++
       if (sonar) tocarNota(midi, { error: true })
@@ -436,7 +439,14 @@ export function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Pa
       const lado = ev.desvioMs > 0 ? 'tarde' : 'antes'
       if (d > ej.unidadMs / 2) {
         errores.current++
-        setAviso({ tipo: 'mal', texto: `A destiempo: ${segundos(d)} ${lado}. Contá con el clic y tocá justo en el 1.` })
+        const n = tiemposDeDiferencia(ev.desvioMs, pulsoMs)
+        setAviso({
+          tipo: 'mal',
+          texto:
+            n >= 1
+              ? `A destiempo: ${n === 1 ? '1 tiempo' : `${n} tiempos`} ${lado}. Cada acorde dura ${paso.pulso!.tiempos} ${paso.pulso!.tiempos === 1 ? 'clic' : 'clics'}: tocá en el clic fuerte.`
+              : `A destiempo: ${segundos(d)} ${lado}. Contá con el clic y tocá justo en el 1. Si te pasa siempre igual, probá Ajustar el tiempo.`,
+        })
       } else setAviso({ tipo: 'bien', texto: d <= ej.unidadMs / 8 ? `${que}: ¡a tiempo!` : `${que}: un poco ${lado} (${segundos(d)}).` })
       cerrarRonda(ev.terminado)
       return
@@ -665,9 +675,12 @@ export function Jugar({ paso, repaso, leccion, nombres, onTerminar }: { paso: Pa
       {paso.pulso && (
         <div class="pulso">
           {t0 === null ? (
-            <button class="boton" onClick={empezarPulso}>
-              Empezar: 4 clics y tocás ({paso.pulso.bpm} por minuto)
-            </button>
+            <>
+              <button class="boton" onClick={empezarPulso}>
+                Empezar: 4 clics y tocás ({paso.pulso.bpm} por minuto)
+              </button>
+              <AjustarTiempo />
+            </>
           ) : (
             <Pulsos t0={t0} pulsoMs={pulsoMs} ahora={ahora} />
           )}

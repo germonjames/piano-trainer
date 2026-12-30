@@ -230,9 +230,10 @@ export function sonidoAcierto(midi: number) {
  * Lo que se programa en currentTime sale por el parlante más tarde (latencia de salida; con auriculares bluetooth, 0,2 s o más).
  */
 export function tiempoDeAudio(c: AudioContext, cuandoMs: number): number {
+  // la demora de salida: cuánto va adelantado el reloj del audio respecto de lo que ya sale por el parlante
   const ts = c.getOutputTimestamp?.()
-  if (ts && ts.contextTime && ts.performanceTime) return ts.contextTime + (cuandoMs - ts.performanceTime) / 1000
-  const latencia = (c.outputLatency || 0) + (c.baseLatency || 0)
+  const medida = ts && ts.contextTime ? c.currentTime - ts.contextTime : NaN
+  const latencia = Number.isFinite(medida) && medida >= 0 && medida <= 0.5 ? medida : Math.min(0.5, (c.outputLatency || 0) + (c.baseLatency || 0))
   return c.currentTime + (cuandoMs - performance.now()) / 1000 - latencia
 }
 

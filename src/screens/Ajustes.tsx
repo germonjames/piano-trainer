@@ -1,3 +1,4 @@
+import { AjustarTiempo } from '../ui/AjustarTiempo'
 import { useRef, useState } from 'preact/hooks'
 import type { Ctx } from '../app'
 import type { Ajustes, Progreso } from '../core/progreso'
@@ -102,6 +103,7 @@ export function AjustesPantalla({ progreso, actualizar, ir, hoy, sync }: Ctx) {
         <h2 style={{ fontSize: '20px', marginBottom: '8px' }}>Sonido</h2>
         <Opciones etiqueta="Sonido" valor={a.silencio ? 'no' : 'si'} onCambio={(v) => set({ silencio: v === 'no' })} opciones={[['si', 'Con sonido'], ['no', 'Silencio']]} />
         <ProbarSonido silencio={a.silencio} />
+        <AjustarTiempo />
       </section>
 
       <section aria-labelledby="recordatorio-titulo">

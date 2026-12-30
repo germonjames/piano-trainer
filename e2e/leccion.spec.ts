@@ -989,3 +989,34 @@ test('notas que caen: una canción propia se toca entera con el teclado, me espe
   await page.getByRole('button', { name: 'Otra vez' }).click()
   await expect(page.getByText(/Tu récord así: \d+ puntos/)).toBeVisible()
 })
+
+test('ajustar el tiempo: mide la demora del equipo y la descuenta en los ejercicios con metrónomo', async ({ page }, info) => {
+  test.skip(info.project.name !== 'celular', 'alcanza con un tamaño')
+  await conTecladoMidi(page)
+  await abrirDia(page, 18)
+  await page.getByRole('button', { name: 'Empezar sesión 1' }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+  await page.getByRole('button', { name: /Ajustar el tiempo/ }).click()
+  // un equipo que tarda 0,2 s: cada toque llega 200 ms después de su clic
+  await page.evaluate(() => {
+    const w = window as unknown as { midiConMomento: (n: number, t: number) => void }
+    const b = [...document.querySelectorAll('button')].find((x) => x.textContent === 'Empezar' && x.closest('.ajustar-tiempo'))!
+    b.click()
+    const desde = performance.now() + 600
+    for (let n = 0; n < 12; n++) setTimeout(() => w.midiConMomento(60, desde + n * 800 + 200), desde + n * 800 + 230 - performance.now())
+  })
+  await expect(page.locator('.estado-ajuste')).toContainText('tu equipo tarda 0,2 s', { timeout: 15000 })
+  // ahora un acorde que llega 0,2 s tarde cuenta a tiempo
+  await page.getByRole('button', { name: /^Empezar: 4 clics/ }).click()
+  const caja = page.locator('.pedido[data-objetivo]')
+  await expect(caja).toHaveCount(1)
+  const d = await caja.evaluate((e) => ({ ...(e as HTMLElement).dataset }))
+  await page.evaluate(
+    ([notas, t]) => {
+      const w = window as unknown as { midiConMomento: (n: number, t: number) => void }
+      ;(notas as number[]).forEach((n) => setTimeout(() => w.midiConMomento(n, (t as number) + 200), (t as number) + 230 - performance.now()))
+    },
+    [notasDeAcorde(d), Number(d.objetivo)] as const,
+  )
+  await expect(page.getByRole('status').filter({ hasText: '¡a tiempo!' })).toBeVisible({ timeout: 8000 })
+})

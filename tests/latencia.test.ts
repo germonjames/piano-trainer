@@ -12,9 +12,12 @@ describe('a tiempo con el metrónomo', () => {
     expect(momentoDeNota(10_500, 10_000)).toBe(10_000)
   })
   it('el clic se programa antes, para que se oiga justo en el tiempo a pesar de la latencia', () => {
-    // el navegador dice qué parte del audio está saliendo por el parlante ahora
-    const conMarca = { currentTime: 5.25, getOutputTimestamp: () => ({ contextTime: 5, performanceTime: 10_000 }) } as unknown as AudioContext
-    expect(tiempoDeAudio(conMarca, 11_000)).toBeCloseTo(6)
+    // el navegador dice qué parte del audio está saliendo por el parlante ahora: va 0,25 s atrás
+    const conMarca = { currentTime: 5.25, getOutputTimestamp: () => ({ contextTime: 5, performanceTime: 1 }) } as unknown as AudioContext
+    expect(tiempoDeAudio(conMarca, performance.now() + 1000)).toBeCloseTo(5.25 + 1 - 0.25, 1)
+    // una marca absurda no se usa
+    const rara = { currentTime: 9, outputLatency: 0.02, getOutputTimestamp: () => ({ contextTime: 1, performanceTime: 1 }) } as unknown as AudioContext
+    expect(tiempoDeAudio(rara, performance.now() + 1000)).toBeCloseTo(9 + 1 - 0.02, 1)
     // sin esa marca: lo programado en currentTime suena después de la latencia
     const sinMarca = { currentTime: 5, outputLatency: 0.2, baseLatency: 0.01, getOutputTimestamp: undefined } as unknown as AudioContext
     const ahora = performance.now()
